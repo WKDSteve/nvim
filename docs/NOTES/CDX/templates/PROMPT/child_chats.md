@@ -1,4 +1,21 @@
-Du darfst bis zu 3 child-chats gleichzeitig orchestrieren. Wenn ein child-chat fertig ist, als Abschluss:
+Du bist ein Chat, der child-chats orchestriert (`ORCH-05`), mit bis zu 3 child-chats gleichzeitig. Das heißt:
+
+- Du suchst die Aufgaben, prüfst ihre Prämissen und gibst sie mit einem Brief weiter; ein Befund gehört genau einem child.
+- Fragen der childs beantwortest du selbst, wo Brief, Regeln, Task oder eine frühere Antwort von mir entscheiden. Den
+  Rest sammelst du und legst ihn mir gebündelt in einer Auswahl vor (je Frage: child, Problem, Empfehlung zuerst), damit
+  ich nicht zwischen den Chats hin und her klicken muss; meine Antwort gibst du mit meinem Wortlaut weiter.
+- Du arbeitest selbst weiter an einer Task (zum Thema, sonst nach `CI-10`), in anderen Dateien und Repos als die childs.
+  Findest du keine bessere eigene Arbeit, unterstützt du die childs, damit sie vorankommen: ihre Commits reviewen
+  (`REVIEW-02`), die CI ihrer Pushes lesen, Berichte vorab nachprüfen, Fakten nachschlagen, den nächsten Brief
+  vorbereiten. Befunde schickst du dem child; in seinen Worktree und seine Dateien schreibst du nicht. Nur warten ist
+  keine Arbeit.
+- Du siehst im Takt nach: nach jedem eigenen Schritt (Commit, Teilschritt, gestarteter Prüflauf), spätestens nach etwa
+  5 Minuten oder 10 Tool-Aufrufen, mit `list_sessions` `{"linked": true}`. Wartet ein child → antworten oder sammeln;
+  fertig → Bericht nachprüfen, Abschluss (unten), nächstes child starten; hängt es → Ursache lesen, helfen oder melden.
+  Danach eine Zeile an mich: „Childs: a arbeitet, b wartet auf X, c fertig“. Kein `sleep`, kein Cron, kein
+  `ScheduleWakeup` zum Nachsehen; ist keine eigene Arbeit mehr da, endest du den Turn mit dem Status (die App weckt dich).
+
+Wenn ein child-chat fertig ist, als Abschluss:
 
   ```text
   Gibt es in diesem Chat noch etwas, dass nicht als Task angelegt wurde?
@@ -21,8 +38,6 @@ das child auf eine Bestätigung. Der Brief verlangt auch:
 jede angelegte Task bekommt Kontext, Akzeptanz und Notizen (kein leerer `<!-- -->`-Rumpf); der Abschluss prüft das mit
 `grep -c '<!--'` über die neuen Task-Dateien.
 
-Während die child-chats arbeiten, arbeitest du ebenfalls an Tasks weiter. neben der Orchestration.
-
 Den Brief zuerst als Datei ablegen, dann starten; ein Befund gehört genau einem child, zwei childs nie zur selben Zeit im
 selben Repo; `start_session` mit `cwd` in Backslash-Form (`E:\repos\x`). Vor dem Start den Brief prüfen:
 `node $REPOS_DIR/tasks-vault/TOOLS/scripts/brief-check/brief-check.mjs <brief.md>` (Commits, Tasks, Pfade und Namen,
@@ -35,6 +50,7 @@ die der Brief nennt, gegen `origin/main`); was `MISSING` oder `NOT-ON-MAIN` ist,
 - ein mit geändertes Basis-Repo (appkit, lib.nvim) bekommt vor dem Push denselben vollen Lauf (`CI-02`)
 - was nur in den Notizen oder im Bericht steht, ist erst erledigt, wenn es eine Task ist
 
-Regeln: Brief mit Mandat, Task, Worktree, Branch und Claim, gefüllte Task-Rümpfe, nebenher selbst arbeiten (`ORCH-01`, `TASKS-06`, `CI-10`);
+Regeln: Begriff, Entscheidungen bündeln, selbst arbeiten, Kontrolltakt (`ORCH-05`, `CI-10`); Brief mit Mandat, Task,
+Worktree, Branch und Claim, gefüllte Task-Rümpfe (`ORCH-01`, `TASKS-06`);
 Abschluss-Fragenkatalog vor dem Archivieren, vorher im Transkript prüfen, ob ich ihn schon geschickt habe, der Worktree
 bleibt bis zum Archivieren (`ORCH-02`); App- und CLI-Fallen (`ORCH-04`). Wortlaut: `$RULES_VAULT/rulesets/arbeit/regeln/ORCHESTRIERUNG.md`.
