@@ -80,6 +80,31 @@ if (-not $trustRoots) {
     Write-Host "  TESTING_TRUST_ROOTS bereits gesetzt: $trustRoots"
 }
 
+# Zustand ausserhalb von AppData: Die Claude-Desktop-App (MSIX) leitet neue Dateien ihrer Sitzungen unter
+# %LOCALAPPDATA% in ihren eigenen Ordner um (Packages\Claude_...\LocalCache\Local); Programme ausserhalb (der Hub von
+# testing-desktop, das Neovim im Terminal, Runner) sehen sie nie, und eine Sitzung sieht spaetere Laeufe von aussen
+# nicht mehr. XDG_STATE_HOME legt stdpath('state') jedes Neovim (testing.nvim: last.json, ci.json, Sperren) nach
+# %USERPROFILE%\.local\state\nvim-data, die Messwerte und den Export von testing.nvim nach .local\share\testing.
+# Neovim liest die Variable auch unter Windows; scripts/test.sh setzt sie fuer die Specs selbst um. Einmal umziehen:
+# node docs/NOTES/CDX/move-state-out-of-appdata.mjs (tasks-vault testing-desktop/hub-zeigt-alte-lokale-laeufe-...).
+# Eine schon gesetzte Variable bleibt stehen, solange sie nicht unter %LOCALAPPDATA% zeigt.
+$stateHome = Join-Path $HOME '.local\state'
+$testingShare = Join-Path $HOME '.local\share\testing'
+$localApp = [Environment]::GetFolderPath('LocalApplicationData').TrimEnd('\') + '\'
+foreach ($var in @(
+        @{ name = 'XDG_STATE_HOME'; value = $stateHome },
+        @{ name = 'TESTING_METRICS_FILE'; value = (Join-Path $testingShare 'metrics.jsonl') },
+        @{ name = 'TESTING_EXPORT_DIR'; value = (Join-Path $testingShare 'export') }
+    )) {
+    $current = [Environment]::GetEnvironmentVariable($var.name, 'User')
+    if ($current -and -not $current.StartsWith($localApp, [StringComparison]::OrdinalIgnoreCase)) {
+        Write-Host "  $($var.name) bereits gesetzt: $current"
+    } else {
+        Set-UserEnvVar -name $var.name -value $var.value
+    }
+}
+New-Item -ItemType Directory -Force -Path $stateHome, $testingShare | Out-Null
+
 # PATH: die Befehle der Lua-Plugins aus ihren Checkouts, die Meldungen und Doku nennen: `testing`
 # (z.B. "after a review: testing ci trust ..."), `tasks` und `rules` (je <repo>/bin/<befehl>.cmd). Ohne sie gibt es
 # die Befehle nicht. Die Befehle der nativen Apps (tasks-desktop, hub-desktop, ...) legt deren install an

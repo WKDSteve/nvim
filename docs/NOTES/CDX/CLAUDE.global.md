@@ -72,6 +72,14 @@ Gesetzt von `setup-claude-code.ps1` pro Maschine (User-Scope); Bedeutung:
   `$REPOS_DIR/{testing,tasks,rules}.nvim/bin` (Befehle `testing`, `tasks`,
   `rules`). Die Befehle der nativen Apps (`hub-desktop`, `tasks-desktop`, …)
   legt deren `install` in `%LOCALAPPDATA%\appkit-family\bin` an.
+- Zustand außerhalb von AppData: `$XDG_STATE_HOME` (`%USERPROFILE%\.local\state`,
+  `stdpath('state')` jedes Neovim), `$TESTING_METRICS_FILE` und
+  `$TESTING_EXPORT_DIR` (unter `.local\share\testing`). Grund: die
+  Claude-Desktop-App leitet neue Dateien ihrer Sitzungen unter
+  `%LOCALAPPDATA%` in ihren eigenen Ordner um; Programme außerhalb (Hub,
+  Terminal, Runner) sehen sie nie. Nichts, was Sitzungen und solche
+  Programme teilen, unter `%LOCALAPPDATA%` ablegen oder von dort aus einer
+  Sitzung installieren.
 - `$NVIM_MACHINE_ROLE` setzt das Skript nie, es zeigt sie nur an: auf einer
   (neuen) Workstation einmal von Hand setzen (`setx NVIM_MACHINE_ROLE
   workstation`, `WORKFLOW.md` Abschnitt 4) und die App neu starten.
