@@ -28,7 +28,8 @@
 -- (`DEPS=(...)`), handed over as `$<NAME>_DIR` (which test.sh looks at first). The shared checkouts are not touched
 -- (other sessions work in them); a worktree is removed after use with `git worktree remove` (never `--force`: one the
 -- suite left dirty stays and is named). Each run has a folder `<run>` of its own (`origin_base`): what an earlier run
--- left behind is never in its way.
+-- left behind is never in its way, and what a run killed hard left (its process is gone) is cleared at the start of
+-- the next one (`sweep_origin_runs`).
 --
 -- Usage:  nvim -l scripts/run_all_tests.lua [--only=a.nvim,b.nvim] [--timeout=SECONDS] [--fetch] [--at=origin]
 --
@@ -195,6 +196,55 @@ local function remove_worktree(dir, path)
   return ("worktree left at %s: %s"):format(path, first_line(res))
 end
 
+--- Is the process `pid` alive? (`kill(pid, 0)` sends no signal; EPERM is a process of another user: alive.)
+---@param pid integer
+---@return boolean
+local function pid_alive(pid)
+  local res, err = uv.kill(pid, 0)
+  return res == 0 or (type(err) == "string" and err:find("EPERM", 1, true) ~= nil)
+end
+
+--- Clear what earlier `--at=origin` runs left in `root` (`.run_all_tests-origin`): a run that was killed hard (on
+--- 2026-11-28 another session ended one with `taskkill /PID <pid> /T /F`) never reaches its own cleanup, and its
+--- worktrees stayed registered in the shared checkouts. A run folder `<pid>-<time>` is only touched when its process
+--- is gone (`alive`); the folder `own` (this run's) never. Each worktree in it is removed through the checkout it
+--- belongs to, without `--force` (one left dirty stays and is named); an empty folder (a removal that failed half way)
+--- goes; anything else stays and is named. A pid taken over by an unrelated process keeps its folder: safe, not clean.
+---@param root string the folder that holds the run folders (`dirname` of `origin_base`)
+---@param own string|nil this run's folder name, never touched
+---@param alive fun(pid: integer): boolean
+---@return string[] problems what stays, and why
+local function sweep_origin_runs(root, own, alive)
+  local problems = {}
+  if not uv.fs_stat(root) then
+    return problems
+  end
+  for run, kind in vim.fs.dir(root) do
+    local pid = tonumber(run:match("^(%d+)%-%d+$"))
+    if kind == "directory" and run ~= own and pid and not alive(pid) then
+      local dir = vim.fs.joinpath(root, run)
+      for name in vim.fs.dir(dir) do
+        local path = vim.fs.joinpath(dir, name)
+        local problem
+        if uv.fs_stat(path .. "/.git") then
+          local common = git(path, { "rev-parse", "--path-format=absolute", "--git-common-dir" })
+          if common.code ~= 0 then
+            problem = ("left at %s: %s"):format(path, first_line(common))
+          else
+            -- the checkout the worktree belongs to: the folder that holds its common `.git`
+            problem = remove_worktree(vim.fs.dirname(vim.trim(common.stdout or "")), path)
+          end
+        elseif not uv.fs_rmdir(path) then
+          problem = ("left at %s: not a worktree and not empty"):format(path)
+        end
+        problems[#problems + 1] = problem
+      end
+      uv.fs_rmdir(dir)
+    end
+  end
+  return problems
+end
+
 --- How many commits the checkout in `dir` is behind its upstream, or nil when that cannot be told (no upstream, not
 --- a repository). The run tests the shared checkouts as they are, and the sessions push from worktrees of their own:
 --- a checkout that lags `origin/main` shows reds that `main` fixed long ago (2026-11-28: casedesk.nvim 1 behind,
@@ -331,6 +381,11 @@ local function own_failures(out, limit)
   return cases, total
 end
 
+--- What the queue shows a waiting session (`waiting for <label> (pid N, for S s)`). The whole run takes about an hour:
+--- on 2026-11-28 a session that waited 48 minutes behind it took it for hung and ended it (`taskkill /PID … /T /F`),
+--- 22 repos in, with no table. The label says how long is normal.
+local QUEUE_LABEL = "run_all_tests (every personal plugin; normal: 45-70 min, not hung)"
+
 --- Take the queue of heavy runs of testing.nvim (one at a time per machine) for the WHOLE run, not per repo. Each
 --- repo's `scripts/test.sh` queues on its own; without this the Gesamtlauf left the slot between two repos, another
 --- session's suite ran in between, and the wait for it counted into the next repo's timeout (an INFRA row), or two
@@ -352,8 +407,7 @@ local function take_queue(testing_dir, say)
     say("run_all_tests: cannot load testing.queue: " .. tostring(queue) .. "\n")
     return nil, nil
   end
-  local handle, problem =
-    queue.acquire(queue.from_env(), "run_all_tests (every personal plugin)", say)
+  local handle, problem = queue.acquire(queue.from_env(), QUEUE_LABEL, say)
   if not handle then
     die("queue: " .. tostring(problem), 3)
   end
@@ -576,8 +630,11 @@ local function main()
     for _, p in ipairs(list) do
       checkouts[p.name] = p.dir
     end
-    local base =
-      origin_base(vim.env.REPOS_DIR, uv.os_tmpdir(), ("%d-%d"):format(uv.os_getpid(), os.time()))
+    local stamp = ("%d-%d"):format(uv.os_getpid(), os.time())
+    local base = origin_base(vim.env.REPOS_DIR, uv.os_tmpdir(), stamp)
+    for _, problem in ipairs(sweep_origin_runs(vim.fs.dirname(base), stamp, pid_alive)) do
+      io.stdout:write("run_all_tests: an earlier run's " .. problem .. "\n")
+    end
     pool = worktree_pool(checkouts, base)
     cleanup_worktrees = function()
       for _, problem in ipairs(pool.drop_all()) do
@@ -786,7 +843,12 @@ if rawget(_G, "RUN_ALL_TESTS_AS_LIBRARY") then
     origin_worktree = origin_worktree,
     origin_base = origin_base,
     remove_worktree = remove_worktree,
+    sweep_origin_runs = sweep_origin_runs,
+    pid_alive = pid_alive,
     worktree_pool = worktree_pool,
+    find_bash = find_bash,
+    run_testing = run_testing,
+    QUEUE_LABEL = QUEUE_LABEL,
   }
 end
 

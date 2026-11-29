@@ -187,6 +187,60 @@ return function(H)
     eq(lib.remove_worktree(b, left.path), nil, "the first run's leftover goes once it is clean")
     git(b, { "worktree", "prune" })
 
+    -- A run killed hard (2026-11-28: another session ended one with `taskkill /PID <pid> /T /F`) never reaches its own
+    -- cleanup: the next run clears what a dead run left, and leaves a live run's folder and its own alone.
+    local me = vim.uv.os_getpid()
+    eq(lib.pid_alive(me), true, "this process is alive")
+    local gone_proc = vim.system({ vim.v.progpath, "--version" }, { text = true })
+    local gone_pid = gone_proc.pid
+    gone_proc:wait(30000)
+    ok(
+      vim.wait(10000, function()
+        return not lib.pid_alive(gone_pid)
+      end, 50),
+      "a process that has ended is not alive"
+    )
+    local root = vim.fs.joinpath(H.tmpdir(), ".run_all_tests-origin")
+    local dead_base = vim.fs.joinpath(root, "999999991-100")
+    local dead_pool = lib.worktree_pool({ ["demo.nvim"] = b }, dead_base)
+    local dw = dead_pool.get("demo.nvim")
+    ok(dw.path ~= nil, "the dead run's worktree: " .. tostring(dw.err))
+    local dirty = lib.origin_worktree(b, "dirty.nvim", dead_base) or ""
+    H.write(dirty .. "/left-by-a-spec", "x")
+    vim.fn.mkdir(vim.fs.joinpath(dead_base, "empty.nvim"), "p") -- a removal that failed half way
+    local live_base = vim.fs.joinpath(root, me .. "-100")
+    local live = lib.origin_worktree(b, "live.nvim", live_base) or ""
+    local own_base = vim.fs.joinpath(root, "999999992-200")
+    vim.fn.mkdir(own_base, "p")
+    local function alive(pid)
+      return pid == me
+    end
+    local problems = lib.sweep_origin_runs(root, "999999992-200", alive)
+    eq(#problems, 1, "one thing stays: " .. table.concat(problems, " | "))
+    H.has(problems[1] or "", "dirty.nvim", "the worktree left dirty is named, not forced away")
+    ok(vim.uv.fs_stat(dirty .. "/left-by-a-spec") ~= nil, "and what is in it stays")
+    ok(vim.uv.fs_stat(dw.path or "") == nil, "the dead run's clean worktree is removed")
+    ok(
+      vim.uv.fs_stat(vim.fs.joinpath(dead_base, "empty.nvim")) == nil,
+      "an empty folder of a half removal goes"
+    )
+    ok(vim.uv.fs_stat(live) ~= nil, "a live run's worktree is not touched")
+    ok(vim.uv.fs_stat(own_base) ~= nil, "nor this run's own folder")
+    os.remove(dirty .. "/left-by-a-spec")
+    eq(lib.sweep_origin_runs(root, nil, alive), {}, "clean again, the rest goes")
+    ok(vim.uv.fs_stat(dead_base) == nil, "and the dead run's folder with it")
+    local listed = git(b, { "worktree", "list" })
+    ok(
+      not listed:find("999999991", 1, true),
+      "git forgot every worktree of the dead run:\n" .. listed
+    )
+    eq(lib.remove_worktree(b, live), nil, "the live run's worktree goes when that run is done")
+    eq(
+      lib.sweep_origin_runs(vim.fs.joinpath(H.tmpdir(), "none"), nil, alive),
+      {},
+      "no folder: nothing to do"
+    )
+
     local no_origin = H.tmpdir()
     git(no_origin, { "init", "-q", "-b", "main" })
     local none, why = lib.origin_worktree(no_origin, "x.nvim", base)
@@ -208,6 +262,56 @@ return function(H)
     "the DEPS line, in order (a comment does not count)"
   )
   eq(lib.test_deps(H.tmpdir()), {}, "no scripts/test.sh: no dependencies")
+
+  -- the label a waiting session sees says how long a whole run normally takes
+  H.has(lib.QUEUE_LABEL, "not hung", "the queue label says a long wait is normal")
+  H.has(lib.QUEUE_LABEL, "min", "and how long")
+
+  -- A repo run that outlasts its timeout, or dies hard: an INFRA row, and the caller (the whole run) goes on.
+  local bash = lib.find_bash()
+  local fake = H.tmpdir()
+  local slash = function(s)
+    return (s:gsub("\\", "/"))
+  end
+  local pidfile = slash(vim.fs.joinpath(H.tmpdir(), "editor.pid"))
+  H.write(
+    fake .. "/sleeper.lua",
+    "local f = assert(io.open(arg[1], 'w')) f:write(tostring(vim.uv.os_getpid())) f:close() vim.uv.sleep(60000)\n"
+  )
+  -- the editor is a grandchild (bash -> test.sh -> nvim), as a real suite's is
+  H.write(
+    fake .. "/scripts/test.sh",
+    '#!/usr/bin/env bash\n"$FAKE_NVIM" -n --clean --headless -u NONE -l sleeper.lua "$FAKE_PIDFILE"\n'
+  )
+  local started = vim.uv.hrtime()
+  local slow = lib.run_testing(
+    { name = "slow.nvim", dir = fake },
+    bash,
+    3000,
+    { FAKE_NVIM = slash(vim.v.progpath), FAKE_PIDFILE = pidfile }
+  )
+  local took = (vim.uv.hrtime() - started) / 1e9
+  eq(slow.kind, "infra", "a repo past its timeout is an INFRA row")
+  H.has(slow.note, "timed out after 3 s", "that says it timed out")
+  ok(took < 30, ("the run went on after the timeout, not after the editor (%.1f s)"):format(took))
+  local editor_pid
+  local pf = io.open(pidfile, "rb")
+  if pf then
+    editor_pid = tonumber(pf:read("*a"))
+    pf:close()
+  end
+  ok(editor_pid ~= nil, "the fake suite started its editor")
+  ok(
+    vim.wait(10000, function()
+      return not lib.pid_alive(editor_pid or 0)
+    end, 50),
+    "the timeout ended the grandchild editor too, not only test.sh"
+  )
+
+  H.write(fake .. "/scripts/test.sh", "#!/usr/bin/env bash\nkill -9 $$\n")
+  local died = lib.run_testing({ name = "dies.nvim", dir = fake }, bash, 30000, nil)
+  eq(died.kind, "infra", "a repo run that dies hard is an INFRA row: " .. died.note)
+  ok(died.note ~= "", "with a note")
 
   -- the queue: one slot for the whole run
   local found = vim.api.nvim_get_runtime_file("lua/testing/queue.lua", false)[1]
