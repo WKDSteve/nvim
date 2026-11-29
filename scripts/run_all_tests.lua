@@ -673,9 +673,13 @@ local function main()
 
   local known = {}
   local rows = {} ---@type RunRow[]
-  for _, p in ipairs(list) do
+  for i, p in ipairs(list) do
     known[p.name] = true
     if next(only) == nil or only[p.name] then
+      -- whoever waits for the slot sees which repo this run is at (a testing.nvim without queue.note: nothing)
+      if queue and handle and queue.note then
+        queue.note(handle, ("%s (%d of %d)"):format(p.name, i, #list))
+      end
       local row
       local env, problem, at_sha
       if pool and not NO_SPECS[p.name] then
