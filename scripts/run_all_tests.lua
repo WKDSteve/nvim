@@ -422,9 +422,15 @@ end
 ---@return table|nil result  # nil: timed out
 local function spawn(argv, opts, timeout_ms)
   local done, res = false, nil
-  local obj = vim.system(argv, vim.tbl_extend("force", opts, { text = true }), function(r)
-    res, done = r, true
-  end)
+  -- POSIX: the child leads a process group of its own (`detach` = setsid), so a timeout can end the whole group.
+  -- Killing only the child left the editor that `test.sh` started running (found by the spec in WSL2, 2026-11-29).
+  local obj = vim.system(
+    argv,
+    vim.tbl_extend("force", opts, { text = true, detach = not is_windows }),
+    function(r)
+      res, done = r, true
+    end
+  )
   vim.wait(timeout_ms, function()
     return done
   end, 50)
@@ -434,6 +440,9 @@ local function spawn(argv, opts, timeout_ms)
   if is_windows then
     -- by the PID of our own child, with its children: never by image name
     vim.system({ "taskkill", "/PID", tostring(obj.pid), "/T", "/F" }):wait(10000)
+  else
+    -- the group of our own child (its pid is the group id): never by name
+    pcall(uv.kill, -obj.pid, 9)
   end
   pcall(obj.kill, obj, 9)
   vim.wait(5000, function()
