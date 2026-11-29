@@ -478,8 +478,13 @@ local function run_testing(p, bash, timeout_ms, env)
     f:close()
   end
   os.remove(ir_file) -- on every path, a timed out run included
-  if not res or res.signal ~= 0 or res.code == 124 then
+  if not res or res.code == 124 then
     row.note = ("timed out after %d s"):format(timeout_ms / 1000)
+    return row
+  end
+  if res.signal ~= 0 then
+    -- not a timeout: the suite (or someone) killed it, and the row must not send anyone hunting a slow spec
+    row.note = ("killed by signal %d"):format(res.signal)
     return row
   end
   -- JSON null stays out of the tables (`luanil`): a null count must not pass for a number
@@ -543,8 +548,12 @@ local function run_own(p, sentinel, timeout_ms, bash)
     secs = (uv.hrtime() - started) / 1e9,
     note = "own runner",
   }
-  if not res or res.signal ~= 0 or res.code == 124 then
+  if not res or res.code == 124 then
     row.note = "own runner: timed out"
+    return row
+  end
+  if res.signal ~= 0 then
+    row.note = ("own runner: killed by signal %d"):format(res.signal)
     return row
   end
   local out = (res.stdout or "") .. (res.stderr or "")

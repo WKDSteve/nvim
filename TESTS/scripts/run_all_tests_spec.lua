@@ -312,6 +312,10 @@ return function(H)
   local died = lib.run_testing({ name = "dies.nvim", dir = fake }, bash, 30000, nil)
   eq(died.kind, "infra", "a repo run that dies hard is an INFRA row: " .. died.note)
   ok(died.note ~= "", "with a note")
+  ok(
+    not died.note:find("timed out", 1, true),
+    "a run that died is not reported as a timeout: " .. died.note
+  )
 
   -- the queue: one slot for the whole run
   local found = vim.api.nvim_get_runtime_file("lua/testing/queue.lua", false)[1]
