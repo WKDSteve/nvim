@@ -47,14 +47,14 @@ Repos: `lib.nvim`, `ui.nvim`, `filetree.nvim`, `replacer.nvim`, `sessions.nvim`,
 - [x] Danach `:Lib notify last` bzw. `:Lib notify history` öffnen — der volle
       Text sollte trotzdem vollständig da sein (History ist unconditional). _(auto 2026-11-30: dasselbe Blatt, beide Befehle getippt)_
   - Notiz:
-- [ ] **Wichtig zu entscheiden:** `:messages` selbst bekommt den Eintrag jetzt
+- [x] **Wichtig zu entscheiden:** `:messages` selbst bekommt den Eintrag jetzt
       NICHT mehr automatisch (globaler Default geändert, betrifft alle ~30
       Plugins die `lib.nvim.notify` nutzen). Prüfen, ob dir das für alle
       Fälle reicht, oder ob bestimmte Meldungen (z. B. git push/pull-Fehler)
       weiterhin zwingend in `:messages` stehen sollen — dafür müsste der
       jeweilige Call-Site `messages = true` explizit setzen (noch nicht
       fleet-weit auditiert, nur der globale Default wurde umgestellt).
-  - Notiz:
+  - Notiz: 2026-11-30 entschieden „Nur Fehler“: `messages_min_level = ERROR`, von einem Fehler geht die erste Zeile nach `:messages` (lib.nvim@8f0cba0, lib.nvim@4ba1750); geprüft vom Blatt lib.nvim/TESTS/sheets/notify-chip-quiet.sheet.lua.
 
 ---
 
