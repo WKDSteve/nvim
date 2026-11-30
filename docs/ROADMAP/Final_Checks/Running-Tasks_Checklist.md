@@ -28,24 +28,24 @@ Repos: `lib.nvim`, `ui.nvim`, `filetree.nvim`, `replacer.nvim`, `sessions.nvim`,
 
 ## T3 — lsp.nvim: keine Autocompletion bei `---`
 
-- [ ] In einer Markdown-Datei `---` tippen (z. B. Frontmatter-Trenner) — keine
-      Plugin-Namen-Liste sollte mehr aufploppen.
+- [x] In einer Markdown-Datei `---` tippen (z. B. Frontmatter-Trenner) — keine
+      Plugin-Namen-Liste sollte mehr aufploppen. _(auto 2026-11-30: Blatt lsp.nvim/TESTS/sheets/completion-punctuation.sheet.lua grün, auf der installierten Config; zwei Schichten: markdown.nvim hr_completion_guard und lsp.nvim@e047cf3)_
   - Notiz:
-- [ ] Zum Vergleich: "do" tippen — "documentation.nvim" (oder ähnliche
+- [x] Zum Vergleich: "do" tippen — "documentation.nvim" (oder ähnliche
       Plugin-Namen) sollte weiterhin ganz normal vorgeschlagen werden
-      (Regressions-Check, dass normales Tippen nicht kaputtgegangen ist).
+      (Regressions-Check, dass normales Tippen nicht kaputtgegangen ist). _(auto 2026-11-30: dasselbe Blatt; documentation.nvim heißt jetzt docmap.nvim und wird angeboten)_
   - Notiz:
 
 ---
 
 ## T4 — lib.nvim: Chip ohne "mehr"-Flackern (`messages`-Default jetzt `false`)
 
-- [ ] Eine beliebige Chip-Notification auslösen (z. B. `:Hover all off`, oder
+- [x] Eine beliebige Chip-Notification auslösen (z. B. `:Hover all off`, oder
       eine gitsuite-Dashboard-Aktion) — nur der Chip rechts oben sollte
-      erscheinen, kein zusätzliches Aufblitzen/Echo mehr unten am Bildschirm.
+      erscheinen, kein zusätzliches Aufblitzen/Echo mehr unten am Bildschirm. _(auto 2026-11-30: Blatt lib.nvim/TESTS/sheets/notify-chip-quiet.sheet.lua grün, installierte Config: eine Info steht weder in `:messages` noch in der untersten Zeile)_
   - Notiz:
-- [ ] Danach `:Lib notify last` bzw. `:Lib notify history` öffnen — der volle
-      Text sollte trotzdem vollständig da sein (History ist unconditional).
+- [x] Danach `:Lib notify last` bzw. `:Lib notify history` öffnen — der volle
+      Text sollte trotzdem vollständig da sein (History ist unconditional). _(auto 2026-11-30: dasselbe Blatt, beide Befehle getippt)_
   - Notiz:
 - [ ] **Wichtig zu entscheiden:** `:messages` selbst bekommt den Eintrag jetzt
       NICHT mehr automatisch (globaler Default geändert, betrifft alle ~30
@@ -60,87 +60,87 @@ Repos: `lib.nvim`, `ui.nvim`, `filetree.nvim`, `replacer.nvim`, `sessions.nvim`,
 
 ## T5 — lib.nvim: Chip-Titel aus der ersten Zeile
 
-- [ ] Eine echte mehrzeilige Fehlermeldung auslösen (z. B. gitsuite Dashboard
+- [x] Eine echte mehrzeilige Fehlermeldung auslösen (z. B. gitsuite Dashboard
       `p`/`P` push gegen ein absichtlich veraltetes Remote, oder ein `git
       push` das lokal fehlschlägt) — Chip-Titel sollte die erste Zeile zeigen
       (z. B. "[gitsuite] docmap-desktop: push failed"), NICHT mehr generisch
-      "[gitsuite] error"; der Rest der Meldung steht im Chip-Body darunter.
+      "[gitsuite] error"; der Rest der Meldung steht im Chip-Body darunter. _(auto 2026-11-30: Blatt lib.nvim/TESTS/sheets/notify-chip-quiet.sheet.lua grün; nur diese erste Zeile kommt nach `:messages`, lib.nvim@4ba1750)_
   - Notiz:
-- [ ] Eine normale einzeilige Meldung auslösen (z. B. `:CmpReloadWords`) —
-      Titel bleibt wie bisher "quelle level" (z. B. "lsp.completion.personal_names info").
+- [x] Eine normale einzeilige Meldung auslösen (z. B. `:CmpReloadWords`) —
+      Titel bleibt wie bisher "quelle level" (z. B. "lsp.completion.personal_names info"). _(auto 2026-11-30: dasselbe Blatt)_
   - Notiz:
 
 ---
 
 ## T9 — ui.nvim: Statusline-Hover Live-State + `:UI progress`
 
-- [ ] `plugin_progress`-Segment in der Statusline hovern, während z. B.
+- [x] `plugin_progress`-Segment in der Statusline hovern, während z. B.
       `:MyReposUpdate`, `:Reposcope update` oder ein `:Replace` mit Progress
       läuft — Tooltip zeigt den echten Live-Text, nicht nur die statische
-      Beschreibung "Whichever plugin is currently running…".
+      Beschreibung "Whichever plugin is currently running…". _(auto 2026-11-30: Blatt ui.nvim/TESTS/sheets/statusline-hover-live.sheet.lua grün, echte Mausbewegung, lib.nvim.progress-Operationen)_
   - Notiz:
-- [ ] Maus auf dem Segment stehen lassen (NICHT bewegen), während sich der
+- [x] Maus auf dem Segment stehen lassen (NICHT bewegen), während sich der
       Progress ändert — Tooltip sollte sich alle ~1s selbst aktualisieren
-      statt einzufrieren.
+      statt einzufrieren. _(auto 2026-11-30: dasselbe Blatt)_
   - Notiz:
-- [ ] Zwei Operationen gleichzeitig laufen lassen, falls möglich (z. B. zwei
+- [x] Zwei Operationen gleichzeitig laufen lassen, falls möglich (z. B. zwei
       Repo-Updates parallel anstoßen) — Tooltip zeigt sie als getrennte
-      Zeilen, nicht als einen verschmolzenen Textblock.
+      Zeilen, nicht als einen verschmolzenen Textblock. _(auto 2026-11-30: dasselbe Blatt)_
   - Notiz:
-- [ ] Während des Hovers normal im aktuellen Buffer weitertippen (Insert-Mode)
-      — der Cursor darf NICHT in den Tooltip springen, Fokus bleibt im Buffer.
+- [x] Während des Hovers normal im aktuellen Buffer weitertippen (Insert-Mode)
+      — der Cursor darf NICHT in den Tooltip springen, Fokus bleibt im Buffer. _(auto 2026-11-30: dasselbe Blatt, Tippen während eines Refreshs)_
   - Notiz:
-- [ ] `:UI progress` direkt ausführen (auch ohne zu hovern) — zeigt Popup mit
+- [x] `:UI progress` direkt ausführen (auch ohne zu hovern) — zeigt Popup mit
       allen laufenden Operationen, oder "No plugin operation is currently
-      running." wenn nichts läuft.
+      running." wenn nichts läuft. _(auto 2026-11-30: Blatt ui.nvim/TESTS/sheets/ui-bindings-commands.sheet.lua)_
   - Notiz:
 
 ---
 
 ## T1 — ui.kit Theme-System (`:UI kit-preset`, neuer `hacker`-Preset)
 
-- [ ] `:UI kit-presets` ausführen — Liste zeigt u. a. `ascii`, `dock_left`,
+- [x] `:UI kit-presets` ausführen — Liste zeigt u. a. `ascii`, `dock_left`,
       `double`, `hacker`, `menu`, `minimal`, `rounded`, `solid`; aktiver
-      Preset ist markiert.
+      Preset ist markiert. _(auto 2026-11-30: Blatt ui.nvim/TESTS/sheets/ui-bindings-commands.sheet.lua und kit_preset_cmd_spec.lua)_
   - Notiz:
 - [ ] `:UI kit-preset hacker` ausführen — danach ein Popup/Toast auslösen
       (z. B. `:UI notify on` + irgendeine Notification, oder ein
-      Confirm-Dialog) — sollte Matrix-Grün auf Schwarz + ASCII-Box zeigen.
+      Confirm-Dialog) — sollte Matrix-Grün auf Schwarz + ASCII-Box zeigen. _(2026-11-30: Rahmen und Farben prüft das Blatt ui.nvim/TESTS/sheets/kit-preset-hacker-shot.sheet.lua; das Aussehen bleibt Urteil, Bild: ui.nvim/TESTS/sheets/out/kit.preset-hacker-shot.hacker.100x24.png)_
   - Notiz:
 - [ ] Direkt danach die Tabline anschauen — Chips sollten automatisch auf den
       flush/eckigen "hacker"-Style gewechselt haben (kombinierter Schalter),
-      nicht mehr rounded.
+      nicht mehr rounded. _(2026-11-30: der Wechsel des Stils ist im selben Blatt geprüft, das Aussehen zeigt dasselbe Bild)_
   - Notiz:
 - [x] `:UI kit-preset rounded` (oder einen anderen Preset) danach ausführen —
       alles wechselt zurück, Tabline ebenfalls. _(auto 2026-10-29: ui.nvim/TESTS/kit_preset_cmd_spec.lua grün)_
   - Notiz:
-- [ ] Statusline-Hover-Tooltip (siehe T9 oben) während `hacker`-Preset aktiv
+- [x] Statusline-Hover-Tooltip (siehe T9 oben) während `hacker`-Preset aktiv
       ist erneut hovern — sollte jetzt AUCH grün/ASCII sein (vorher immer
-      hart auf "rounded" gepinnt, unabhängig vom aktiven Preset).
+      hart auf "rounded" gepinnt, unabhängig vom aktiven Preset). _(auto 2026-11-30: Blatt ui.nvim/TESTS/sheets/statusline-hover-live.sheet.lua)_
   - Notiz:
-- [ ] filetree.nvim Float-Preview (`<Tab>` im Tree bei `mode = "float"`)
-      während `hacker`-Preset aktiv öffnen — auch themed.
+- [x] filetree.nvim Float-Preview (`<Tab>` im Tree bei `mode = "float"`)
+      während `hacker`-Preset aktiv öffnen — auch themed. _(auto 2026-11-30: Blatt filetree.nvim/TESTS/sheets/preview-float-focus.sheet.lua)_
   - Notiz:
-- [ ] replacer.nvim `:ReplaceTest`-Panel während `hacker`-Preset aktiv öffnen
+- [x] replacer.nvim `:ReplaceTest`-Panel während `hacker`-Preset aktiv öffnen
       — auch themed UND weiterhin normal editierbar (Cursor landet im Panel,
-      Tippen in Pattern-/Sample-Zeile funktioniert).
+      Tippen in Pattern-/Sample-Zeile funktioniert). _(auto 2026-11-30: Blatt replacer.nvim/TESTS/sheets/replacetest-panel.sheet.lua, echte Tasten)_
   - Notiz:
-- [ ] sessions.nvim Marks-Preview (falls genutzt) öffnen — themed, wenn
-      ui.nvim installiert ist.
+- [x] sessions.nvim Marks-Preview (falls genutzt) öffnen — themed, wenn
+      ui.nvim installiert ist. _(auto 2026-11-30: Blatt sessions.nvim/TESTS/sheets/sessions-marks-kit.sheet.lua)_
   - Notiz:
 
 ---
 
 ## Fokus-Diebstahl-Fixes (aus dem ultracode-Review, wichtig zu bestätigen)
 
-- [ ] Statusline hovern, während im aktuellen Buffer normal weitergetippt
+- [x] Statusline hovern, während im aktuellen Buffer normal weitergetippt
       wird — Fokus bleibt im Buffer, Cursor springt NICHT in den Tooltip
-      (Duplikat von T9 oben, hier nochmal als eigener Fokus-Check).
+      (Duplikat von T9 oben, hier nochmal als eigener Fokus-Check). _(auto 2026-11-30: Blatt ui.nvim/TESTS/sheets/statusline-hover-live.sheet.lua)_
   - Notiz:
-- [ ] filetree.nvim im Float-Preview-Modus (`mode = "float"`): `<Tab>` auf
+- [x] filetree.nvim im Float-Preview-Modus (`mode = "float"`): `<Tab>` auf
       einem Datei-Knoten drücken, dann normal im Tree weiternavigieren
       (j/k) während die Preview offen ist — Cursor bleibt im Tree, landet
-      NICHT im Preview-Fenster.
+      NICHT im Preview-Fenster. _(auto 2026-11-30: Blatt filetree.nvim/TESTS/sheets/preview-float-focus.sheet.lua, die Preview folgt j/k)_
   - Notiz:
 
 ---
