@@ -150,15 +150,15 @@ Repos: `lib.nvim`, `ui.nvim`, `filetree.nvim`, `replacer.nvim`, `sessions.nvim`,
 Kein Code geändert, nur `docs/BINDINGS.md` ergänzt — bereits vorhandene
 fzf-lua-Features, die vorher nirgends dokumentiert waren:
 
-- [ ] `:Replace` ausführen (fzf-lua-Backend, Standard wenn installiert) —
-      `<S-Up>`/`<S-Down>` scrollt die Preview seitenweise.
+- [x] `:Replace` ausführen (fzf-lua-Backend, Standard wenn installiert) —
+      `<S-Up>`/`<S-Down>` scrollt die Preview seitenweise. _(auto 2026-11-30: Blatt replacer.nvim/TESTS/sheets/replace-fzf-keys.sheet.lua grün, installierte Config)_
+  - Notiz: diese Config pinnt `engine = "telescope"` (lua/plugins/personal/specs/edit.lua); fzf-lua nur mit `:Replace … --engine=fzf`, so prüft es auch das Blatt.
+- [x] `<F3>` in derselben Preview drücken — togglet Zeilenumbruch (löst das
+      "lange URL wird abgeschnitten"-Problem eleganter als Scrollen). _(auto 2026-11-30: dasselbe Blatt)_
   - Notiz:
-- [ ] `<F3>` in derselben Preview drücken — togglet Zeilenumbruch (löst das
-      "lange URL wird abgeschnitten"-Problem eleganter als Scrollen).
-  - Notiz:
-- [ ] `<F1>` drücken — öffnet das eingebaute fzf-lua-Cheatsheet mit allen
+- [x] `<F1>` drücken — öffnet das eingebaute fzf-lua-Cheatsheet mit allen
       aktiven Tasten (ersetzt den ursprünglich gewünschten eigenen
-      Legend-Popup).
+      Legend-Popup). _(auto 2026-11-30: dasselbe Blatt)_
   - Notiz:
 
 ---
