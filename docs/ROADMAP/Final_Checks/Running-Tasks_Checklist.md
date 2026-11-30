@@ -103,14 +103,14 @@ Repos: `lib.nvim`, `ui.nvim`, `filetree.nvim`, `replacer.nvim`, `sessions.nvim`,
       `double`, `hacker`, `menu`, `minimal`, `rounded`, `solid`; aktiver
       Preset ist markiert. _(auto 2026-11-30: Blatt ui.nvim/TESTS/sheets/ui-bindings-commands.sheet.lua und kit_preset_cmd_spec.lua)_
   - Notiz:
-- [ ] `:UI kit-preset hacker` ausführen — danach ein Popup/Toast auslösen
+- [x] `:UI kit-preset hacker` ausführen — danach ein Popup/Toast auslösen
       (z. B. `:UI notify on` + irgendeine Notification, oder ein
       Confirm-Dialog) — sollte Matrix-Grün auf Schwarz + ASCII-Box zeigen. _(2026-11-30: Rahmen und Farben prüft das Blatt ui.nvim/TESTS/sheets/kit-preset-hacker-shot.sheet.lua; das Aussehen bleibt Urteil, Bild: ui.nvim/TESTS/sheets/out/kit.preset-hacker-shot.hacker.100x24.png)_
-  - Notiz:
-- [ ] Direkt danach die Tabline anschauen — Chips sollten automatisch auf den
+  - Notiz: 2026-11-30 am Bild abgenommen (Stefan: „passt“).
+- [x] Direkt danach die Tabline anschauen — Chips sollten automatisch auf den
       flush/eckigen "hacker"-Style gewechselt haben (kombinierter Schalter),
       nicht mehr rounded. _(2026-11-30: der Wechsel des Stils ist im selben Blatt geprüft, das Aussehen zeigt dasselbe Bild)_
-  - Notiz:
+  - Notiz: 2026-11-30 am Bild abgenommen (Stefan: „passt“).
 - [x] `:UI kit-preset rounded` (oder einen anderen Preset) danach ausführen —
       alles wechselt zurück, Tabline ebenfalls. _(auto 2026-10-29: ui.nvim/TESTS/kit_preset_cmd_spec.lua grün)_
   - Notiz:
