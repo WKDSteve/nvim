@@ -1,0 +1,1 @@
+E:/repos/tasks-vault/casedesk.nvim/Backlog/CHEATSHEETS/01-neuer-case.md

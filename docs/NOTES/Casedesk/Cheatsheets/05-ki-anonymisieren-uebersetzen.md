@@ -1,0 +1,1 @@
+E:/repos/tasks-vault/casedesk.nvim/Backlog/CHEATSHEETS/05-ki-anonymisieren-uebersetzen.md

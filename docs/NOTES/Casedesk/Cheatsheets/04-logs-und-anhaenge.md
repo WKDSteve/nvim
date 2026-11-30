@@ -1,0 +1,1 @@
+E:/repos/tasks-vault/casedesk.nvim/Backlog/CHEATSHEETS/04-logs-und-anhaenge.md
