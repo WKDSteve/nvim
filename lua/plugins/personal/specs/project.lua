@@ -920,6 +920,12 @@ return {
       -- root = "<repo_root>/Cases/SAP_Support",
       -- The default area's case tree.
       -- cases_root = "<root>/Cases",
+      -- The SLA times (docs/SLA.md "Die SLA-Datei"): the table under `## SAP` of this
+      -- Markdown file is what the SLA clocks count with; changed there, read at start.
+      -- nil keeps the times built into casedesk. Default: nil.
+      sla_file = (vim.env.REPOS_DIR and vim.env.REPOS_DIR ~= "")
+          and (vim.env.REPOS_DIR .. "/WKDBook-Tricentis/Workflow/SLA_Times.md")
+        or nil,
       -- Hand-written reply blocks `:Case template` offers.
       -- workflow_templates_dir = "<repo_root>/Workflow/Templates",
       -- Files in that directory that are not reply blocks.
