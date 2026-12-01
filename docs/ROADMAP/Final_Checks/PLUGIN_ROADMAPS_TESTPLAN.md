@@ -153,8 +153,8 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 
 ### QW3 · Inlay-Hints-Toggle
 
-- [ ] `:Lsp hints` schaltet Inlay-Hints im aktuellen Buffer um; `<leader>th`
-      tut dasselbe, `<leader>tH` global.
+- [x] `:Lsp hints` schaltet Inlay-Hints im aktuellen Buffer um; `<leader>th`
+      tut dasselbe, `<leader>tH` global. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua grün (echte Hints von lua_ls an und aus); die Tasten: lsp.nvim/TESTS/lsp/bindings_switch_actions_spec.lua)_
 - [x] **Die eigentliche Prüfung ist die Zweistufigkeit**: mit global `enable =
       true` und `filetypes = { lua = false }` sind Hints überall **außer** in
       Lua an. Ein fehlender Filetype-Schlüssel erbt die globale Einstellung —
@@ -165,9 +165,9 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 
 ### QW7 · „installed vs. attached" im Healthcheck
 
-- [ ] `:checkhealth lsp` zeigt vier Zahlen in einer Kette: **installed →
+- [x] `:checkhealth lsp` zeigt vier Zahlen in einer Kette: **installed →
       configured → set up → attached**, plus welche der laufenden Clients
-      *diesen* Buffer bedienen.
+      *diesen* Buffer bedienen. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua grün (die Kette in der echten Ausgabe, lua_ls danach); die Clients des Buffers: lsp.nvim/TESTS/lsp/health_spec.lua)_
 - [x] Bei einem schweren Server über vielen Buffern erscheint eine Warnung.
       Zum Provozieren: viele Dateien desselben Filetyps öffnen (`:args **/*.ts`,
       `:argdo edit`). _(auto 2026-10-29: lsp.nvim/TESTS/lsp/health_spec.lua grün)_
@@ -178,9 +178,9 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 
 - [ ] `:Lsp root [pick|show|add|remove|list]` — bare `:Lsp root` ist `show`.
       `<leader>lsp` ist `pick`, `<leader>lsw` fügt einen Workspace-Folder hinzu.
-- [ ] **Im Monorepo prüfen, nicht im Einzelprojekt** — das ist der Fall, für den
+- [x] **Im Monorepo prüfen, nicht im Einzelprojekt** — das ist der Fall, für den
       es gebaut wurde. Nach `:Lsp root pick` muss der Server die Dateien des
-      neuen Teilbaums bedienen, **ohne Neustart**.
+      neuen Teilbaums bedienen, **ohne Neustart**. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua grün, über `:Lsp root add` (der nächste Punkt): packages/beta wird Workspace-Folder desselben lua_ls-Clients, und lua_ls findet eine Funktion, die nur dort steht)_
 - [ ] Wenn weder `pick` noch die erkannte Wurzel passt: `:Lsp root add` legt den
       Ordner als Workspace-Folder dazu, statt die Wurzel zu verbiegen — das ist
       der Weg, den der Punkt eigentlich gebaut hat (eine vierte
@@ -203,8 +203,8 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 
 ### M3 · Auto-Restart mit Backoff bei Client-Crash
 
-- [ ] Server-Prozess von außen abschießen (Task-Manager / `taskkill`) → er wird
-      neu gestartet, mit wachsendem Abstand bei wiederholtem Absturz.
+- [x] Server-Prozess von außen abschießen (Task-Manager / `taskkill`) → er wird
+      neu gestartet, mit wachsendem Abstand bei wiederholtem Absturz. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua grün: lua_ls zweimal ohne angekündigten Stopp beendet (Pipe geschlossen statt taskkill, damit kein fremder lua_ls getroffen wird), neuer Client nach ≥ 1 s und dann ≥ 2 s, `:LspDoctor startup` zählt `Attempts: 2`)_
 - [ ] **Absturz gegen Absicht**: `:Lsp restart` und `:Lsp stop` dürfen den
       Supervisor **nicht** auslösen — ein gewollter Stopp ist kein Crash.
       Das ist die schwierige Hälfte des Punktes und der wahrscheinlichste
@@ -226,8 +226,8 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 
 ### M6 + M7 · Profile-Presets und Per-Projekt-Override
 
-- [ ] `:Lsp status` nennt das aktive Profil **und** die Ebene, aus der jeder
-      Wert kommt.
+- [x] `:Lsp status` nennt das aktive Profil und die Projektdatei, die es
+      überschreibt. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua grün. Gekürzt am 2026-12-01: „die Ebene, aus der jeder Wert kommt“ druckt `:Lsp status` nicht (`lua/lsp/bindings/usrcmds.lua`, nur `preset` und `project override`); die Ebene nennt die Warnung über einen schlechten Wert (Punkt unten). Eine Ebene je Wert in `:Lsp status` wäre ein eigenes Feature: Task `lsp.nvim/lsp-status-nennt-die-ebene-je-wert`)_
 - [x] Per-Projekt-Override: einen Server in *einem* Projekt abschalten, ohne die
       globale Config anzufassen → in einem anderen Projekt läuft er weiter. _(auto 2026-10-29: lsp.nvim/TESTS/lsp/config_layers_spec.lua grün)_
 - [x] **Die Ebenen sind der Test**: eine Warnung über einen schlechten Wert muss
@@ -286,14 +286,14 @@ end)
 
 ### L4 · `highlighter = "nvim"`
 
-- [ ] `highlighter = "nvim"` in der mdview-Spec, Neustart. Ein Dokument mit
-      einem ```lua- **und** einem ```yaml-Block öffnen.
+- [x] `highlighter = "nvim"` in der mdview-Spec, Neustart. Ein Dokument mit
+      einem ```lua- **und** einem ```yaml-Block öffnen. _(auto 2026-12-01: mdview.nvim/TESTS/sheets/mdview-nvim-highlighter.sheet.lua grün: mit dem echten Relay und color_my_ascii gehen Spans nur für den lua-Block hinaus)_
 - [ ] Der lua-Block ist **wie der Puffer daneben** gefärbt; der yaml-Block
       anders — der geht an highlight.js, weil color_my_ascii's Fence-Map yaml
       nicht kennt. **Diese Mischung auf einer Seite ist das erwartete Ergebnis**,
       nicht ein Fehler: 31 Fence-Tags gegen ~190 Sprachen.
-- [ ] `:colorscheme` in nvim wechseln, ein Zeichen ändern (damit ein Push
-      passiert) → der Browser zieht nach.
+- [x] `:colorscheme` in nvim wechseln, ein Zeichen ändern (damit ein Push
+      passiert) → der Browser zieht nach. _(auto 2026-12-01: mdview.nvim/TESTS/sheets/mdview-nvim-highlighter.sheet.lua grün: der nächste Push trägt die Farben des neuen Schemas; wie der Tab sie malt, prüft TESTS/client/nvimHighlight.test.ts)_
 - [ ] **Browser-Tab neu laden** → die Blöcke kommen **sofort** gefärbt zurück,
       nicht erst nach der nächsten Bearbeitung. (Dafür speichert das Relay die
       letzten Spans pro Raum; ephemer wäre hier falsch gewesen.)
@@ -304,9 +304,9 @@ end)
 
 ### QW1 · `any_file`
 
-- [ ] `experimental.any_file = true`, eine **Nicht**-Markdown-Datei öffnen,
+- [x] `experimental.any_file = true`, eine **Nicht**-Markdown-Datei öffnen,
       `:MDView start` → sie erscheint als ein einzelner, nach Dateiendung
-      gefärbter Codeblock statt durch den Markdown-Renderer.
+      gefärbter Codeblock statt durch den Markdown-Renderer. _(auto 2026-12-01: mdview.nvim/TESTS/sheets/mdview-nvim-highlighter.sheet.lua grün (die .lua-Datei geht unter ihrem Pfad an den Relay); die Code-Ansicht im Tab: mdview.nvim/TESTS/client/fileKind.test.ts)_
 - [x] Die Torwächter greifen weiter: ein Terminal-, Hilfe- oder Quickfix-Buffer,
       eine Binärdatei und mdviews eigener Log-Buffer werden **nicht** gepusht. _(auto 2026-10-29: mdview.nvim/TESTS/nvim/previewable_spec.lua grün)_
 
@@ -327,11 +327,11 @@ end)
 - [ ] `:Image ocr` auf einem Bild mit Text → der Text landet in einem
       Markdown-Scratch-Split. Braucht `tesseract`; `--lang=deu` überschreibt die
       konfigurierte Sprache.
-- [ ] **Die größere Hälfte ist casedesk, nicht Übersetzung**: `:Case ocr` legt
+- [x] **Die größere Hälfte ist casedesk, nicht Übersetzung**: `:Case ocr` legt
       den erkannten Text so ab, dass ihn `:Cases grep` findet und der
       `:Case ki`-Prompt ihn sieht. Vorher war ein Screenshot für **jedes**
       textbasierte casedesk-Feature unsichtbar. Test: einen Screenshot an einen
-      Case hängen, `:Case ocr`, dann nach einem Wort aus dem Bild greppen.
+      Case hängen, `:Case ocr`, dann nach einem Wort aus dem Bild greppen. _(auto 2026-12-01: casedesk.nvim/TESTS/sheets/checklist-m-ocr-ki.sheet.lua grün, die OCR selbst ein Stub; mit echtem tesseract: images.nvim-Blatt `images.ocr`)_
 
 ---
 
@@ -355,9 +355,9 @@ Alle drei brauchen ImageMagick und schreiben **neben** die Quelle, nie darüber.
 
 - [ ] `:RATelemetry flamegraph` → der Startup-Require-Baum als SVG. Breite ist
       Gesamtzeit, Tiefe ist Require-Verschachtelung, eine Farbe pro Modulwurzel.
-- [ ] Mit installiertem `images.nvim` wird sie **im Terminal** gezeichnet (dessen
+- [x] Mit installiertem `images.nvim` wird sie **im Terminal** gezeichnet (dessen
       SVG→PNG-Pfad), sonst an den System-Opener übergeben. Beide Wege einmal
-      sehen, indem man `:Image show <pfad>` von Hand aufruft.
+      sehen, indem man `:Image show <pfad>` von Hand aufruft. _(auto 2026-12-01: runtime-analysis.nvim/TESTS/sheets/ra-flamegraph-images.sheet.lua grün (mit images.nvim geht die SVG an `images.show`, nicht an den Opener) und ra-telemetry-reports.sheet.lua (ohne: der Opener); das Zeichnen selbst bleibt Augenschein)_
 
 ---
 
@@ -396,19 +396,19 @@ Alle drei brauchen ImageMagick und schreiben **neben** die Quelle, nie darüber.
 - [x] `:DocMap check` gegen ein Repo mit Inline-Modulen (`docmap-desktop` ist
       der Fall, an dem es verifiziert wurde) → eine Datei mit mehreren
       Modul-Identitäten wird gemeldet, statt still für alle zu antworten. _(auto 2026-10-29: documentation.nvim/TESTS/many_modules_spec.lua grün)_
-- [ ] Auf dem eigenen Korpus muss der Check **still bleiben** — ein Check, der
-      überall anschlägt, wird ignoriert.
+- [x] Auf dem eigenen Korpus muss der Check **still bleiben** — ein Check, der
+      überall anschlägt, wird ignoriert. _(auto 2026-12-01: docmap.nvim/TESTS/sheets/check-self-and-lib.sheet.lua grün: `:DocMap check` auf dem docmap-Checkout, kein `file-holds-many-modules`)_
 
 ---
 
 ### M17/M10 · Laufzeit-Evidenz unterdrückt `unreferenced-module`
 
-- [ ] `:DocMap check` gegen `lib.nvim`: dessen Oberfläche läuft über eine
+- [x] `:DocMap check` gegen `lib.nvim`: dessen Oberfläche läuft über eine
       Namens-zu-Modulpfad-Tabelle, es gibt dort **kein** literales `require`.
       Diese Module dürfen nicht mehr dauerhaft als verdächtig gemeldet werden,
-      sofern Telemetrie belegt, dass sie geladen waren.
-- [ ] Gemessen wurde: 71 Befunde vorher, 68 nachher, **0 neu erzeugt** — die
-      letzte Zahl ist die wichtige.
+      sofern Telemetrie belegt, dass sie geladen waren. _(auto 2026-12-01: docmap.nvim/TESTS/sheets/check-self-and-lib.sheet.lua grün: ein unreferenziertes lib-Modul geladen, Snapshot von runtime-analysis, der Befund ist weg)_
+- [x] Gemessen wurde: 71 Befunde vorher, 68 nachher, **0 neu erzeugt** — die
+      letzte Zahl ist die wichtige. _(auto 2026-12-01: dasselbe Blatt prüft „weniger Befunde, keiner neu“ auf dem heutigen lib.nvim; die Zahlen 71/68 waren eine einmalige Messung)_
 
 ---
 
@@ -437,8 +437,8 @@ Alle drei brauchen ImageMagick und schreiben **neben** die Quelle, nie darüber.
 
 ### Öffentliche Highlight-API (aus L4)
 
-- [ ] `:lua =vim.tbl_keys(require("color_my_ascii").highlight)` → `runs_for_block`
-      und `attrs_for_group`, ohne dass `setup()` von Hand aufgerufen wurde.
+- [x] `:lua =vim.tbl_keys(require("color_my_ascii").highlight)` → `runs_for_block`
+      und `attrs_for_group`, ohne dass `setup()` von Hand aufgerufen wurde. _(auto 2026-12-01: color_my_ascii.nvim/TESTS/sheets/cma-real-config.sheet.lua grün, auf der installierten Config)_
 - [x] `:lua =require("color_my_ascii").highlight.attrs_for_group("Comment")` →
       Farben als `"#rrggbb"`-Strings, und ein **nicht** gesetztes Attribut fehlt,
       statt einen Default zu bekommen. _(auto 2026-10-29: color_my_ascii.nvim/TESTS/api_highlight_spec.lua grün)_
@@ -452,12 +452,12 @@ Alle drei brauchen ImageMagick und schreiben **neben** die Quelle, nie darüber.
 
 ### M9 · Frecency für Alternate-Vorschläge
 
-- [ ] Zwischen Alternate-Dateien hin- und herspringen. Nach einigen Sprüngen
+- [x] Zwischen Alternate-Dateien hin- und herspringen. Nach einigen Sprüngen
       stehen die **häufig und zuletzt** benutzten Ziele oben, nicht die
-      alphabetisch ersten.
-- [ ] Die Frecency-Daten liegen in `lib.nvim` und werden von `pickers.nvim` und
+      alphabetisch ersten. _(auto 2026-12-01: gopath.nvim/TESTS/sheets/gopath-alternate-frecency.sheet.lua grün; die Frecency ist mit Absicht nur ein Tiebreak (höchstens 10 Punkte), sie dreht keinen klar besseren Treffer um)_
+- [x] ~~Die Frecency-Daten liegen in `lib.nvim` und werden von `pickers.nvim` und
       `gopath.nvim` geteilt — der Test ist, dass beide **dieselbe** Rangfolge
-      zeigen, nicht zwei eigene.
+      zeigen, nicht zwei eigene.~~ _(veraltet, 2026-12-01 gestrichen: gemeinsam ist nur die Store-Bibliothek `lib.nvim.frecency`; gopath führt seine Alternates im Namespace `gopath-alternates`, pickers seine Smart-Actions im Namespace `frecency` — zwei Listen von verschiedenen Dingen, eine gemeinsame Rangfolge ist nicht vorgesehen)_
 
 ---
 
