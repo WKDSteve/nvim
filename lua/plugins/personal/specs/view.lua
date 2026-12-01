@@ -1134,6 +1134,19 @@ return {
       --     allow_download = false,
       --   },
       -- },
+      -- Active part: whisper.cpp's prebuilt BLAS binaries unpacked to C:/tools
+      -- (on PATH), with the GGML model beside them. Only where that folder
+      -- exists, so machines without it keep the defaults.
+      transcribe = (function()
+        local dir = "C:/tools/whisper-blas-bin-x64"
+        if not (vim.uv or vim.loop).fs_stat(dir .. "/ggml-base.bin") then
+          return nil
+        end
+        return {
+          lang = "de",
+          whisper_cpp = { model = dir .. "/ggml-base.bin", model_dir = dir },
+        }
+      end)(),
 
       -- Where rendered stills live: on disk, outliving the session (keyed by
       -- the source file's mtime, so a kept file is safe to serve forever).
