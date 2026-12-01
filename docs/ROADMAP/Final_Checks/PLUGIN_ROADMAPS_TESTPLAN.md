@@ -176,8 +176,8 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 
 ### QW8 · Multi-Root-/Monorepo-Workspace-Switcher
 
-- [ ] `:Lsp root [pick|show|add|remove|list]` — bare `:Lsp root` ist `show`.
-      `<leader>lsp` ist `pick`, `<leader>lsw` fügt einen Workspace-Folder hinzu.
+- [x] `:Lsp root [pick|show|add|remove|list]` — bare `:Lsp root` ist `show`.
+      `<leader>lsp` ist `pick`, `<leader>lsw` fügt einen Workspace-Folder hinzu. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua lokal grün mit echtem lua_ls (lsp.nvim@f94ba7d): bloßes `:Lsp root` zeigt packages/beta, `list` lässt den schon hinzugefügten Ordner weg, `remove` nimmt ihn heraus (derselbe Client), `<leader>lsw` fügt ihn wieder hinzu, `<leader>lsp` und `:Lsp root pick` schalten den Scope git → path → git)_
 - [x] **Im Monorepo prüfen, nicht im Einzelprojekt** — das ist der Fall, für den
       es gebaut wurde. Nach `:Lsp root pick` muss der Server die Dateien des
       neuen Teilbaums bedienen, **ohne Neustart**. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua grün, über `:Lsp root add` (der nächste Punkt): packages/beta wird Workspace-Folder desselben lua_ls-Clients, und lua_ls findet eine Funktion, die nur dort steht)_
@@ -217,10 +217,10 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 
 ### M4a + Call Hierarchy · Picker
 
-- [ ] `:TypeDefPick` und `<leader>wos` öffnen **dieselbe** Oberfläche (vorher
-      zwei verschiedene Backends).
-- [ ] `lsc` zeigt, wer das Symbol unter dem Cursor aufruft; `lsC`, was es
-      aufruft.
+- [x] `:TypeDefPick` und `<leader>wos` öffnen **dieselbe** Oberfläche (vorher
+      zwei verschiedene Backends). _(auto 2026-12-01: lsp.nvim/TESTS/sheets/typedefpick-fzf.sheet.lua auf der installierten Config grün (lsp.nvim@f94ba7d): beide öffnen ein fzf-lua-Fenster gleicher Größe und Lage, über fzf-lua `lsp_workspace_symbols` bzw. `lsp_live_workspace_symbols`. Dabei gefunden: pickers.nvim band `shift-enter`, das fzf 0.73.1 ablehnt; jeder fzf-lua-Picker mit diesen Aktionen ging sofort zu (behoben in pickers.nvim@0e7e6cf))_
+- [x] `lsc` zeigt, wer das Symbol unter dem Cursor aufruft; `lsC`, was es
+      aufruft. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua (Quickfix-Weg, Scan einmal je Projekt) und typedefpick-fzf.sheet.lua (fzf-lua-Fenster mit beiden Aufrufern) grün (lsp.nvim@f94ba7d). Dabei gefunden und behoben (lsp.nvim@466c616): das erste `lsc` eines Projekts tat nichts, und das erneute BufReadPost setzte über die Rücksprung-Autocmd der Config den Cursor auf Zeile 1)_
 
 ---
 
