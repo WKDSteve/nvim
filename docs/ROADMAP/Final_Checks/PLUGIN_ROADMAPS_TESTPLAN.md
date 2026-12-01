@@ -181,18 +181,18 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 - [x] **Im Monorepo prüfen, nicht im Einzelprojekt** — das ist der Fall, für den
       es gebaut wurde. Nach `:Lsp root pick` muss der Server die Dateien des
       neuen Teilbaums bedienen, **ohne Neustart**. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua grün, über `:Lsp root add` (der nächste Punkt): packages/beta wird Workspace-Folder desselben lua_ls-Clients, und lua_ls findet eine Funktion, die nur dort steht)_
-- [ ] Wenn weder `pick` noch die erkannte Wurzel passt: `:Lsp root add` legt den
+- [x] Wenn weder `pick` noch die erkannte Wurzel passt: `:Lsp root add` legt den
       Ordner als Workspace-Folder dazu, statt die Wurzel zu verbiegen — das ist
       der Weg, den der Punkt eigentlich gebaut hat (eine vierte
-      `root_scope`-Strategie hätte hier nichts getan).
+      `root_scope`-Strategie hätte hier nichts getan). _(auto 2026-12-01: lsp.nvim/TESTS/lsp/workspace_folders_spec.lua grün in der CI auf main (lsp.nvim@a394e8e); mit echtem lua_ls: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua)_
 
 ---
 
 ### M2 · Code-Action-Indikator
 
-- [ ] Cursor auf eine Zeile mit verfügbarer Code-Action (eine Diagnostic ist der
+- [x] Cursor auf eine Zeile mit verfügbarer Code-Action (eine Diagnostic ist der
       einfachste Fall) → Indikator erscheint. `<leader>tl` schaltet ihn um,
-      `<leader>tL` global.
+      `<leader>tL` global. _(auto 2026-12-01: lsp.nvim/TESTS/lsp/lightbulb_spec.lua und bindings_switch_actions_spec.lua grün in der CI auf main (lsp.nvim@a394e8e))_
 - [x] **Die Kind-Allowlist ist der Punkt, nicht ein Detail davon**: der
       Indikator darf *nicht* bei jeder beliebigen Action angehen (ungefiltert
       liefern viele Server ständig etwas). Auf einer unauffälligen Zeile ohne
@@ -205,13 +205,13 @@ für fast alles hier — `:Lsp status` sagt, ob einer da ist.
 
 - [x] Server-Prozess von außen abschießen (Task-Manager / `taskkill`) → er wird
       neu gestartet, mit wachsendem Abstand bei wiederholtem Absturz. _(auto 2026-12-01: lsp.nvim/TESTS/sheets/lua-ls-live.sheet.lua grün: lua_ls zweimal ohne angekündigten Stopp beendet (Pipe geschlossen statt taskkill, damit kein fremder lua_ls getroffen wird), neuer Client nach ≥ 1 s und dann ≥ 2 s, `:LspDoctor startup` zählt `Attempts: 2`)_
-- [ ] **Absturz gegen Absicht**: `:Lsp restart` und `:Lsp stop` dürfen den
+- [x] **Absturz gegen Absicht**: `:Lsp restart` und `:Lsp stop` dürfen den
       Supervisor **nicht** auslösen — ein gewollter Stopp ist kein Crash.
       Das ist die schwierige Hälfte des Punktes und der wahrscheinlichste
-      Regressionsort.
-- [ ] `:LspDoctor startup` zeigt den Versuchszähler; `:Lsp recover` den
+      Regressionsort. _(auto 2026-12-01: lsp.nvim/TESTS/lsp/usrcmds_supervisor_spec.lua und supervisor_spec.lua grün in der CI auf main (lsp.nvim@a394e8e))_
+- [x] `:LspDoctor startup` zeigt den Versuchszähler; `:Lsp recover` den
       manuellen Weg. Beide zählen **denselben** Zähler — zwei Stellen, die
-      unabhängig zählen und sich widersprechen, war die vermiedene Falle.
+      unabhängig zählen und sich widersprechen, war die vermiedene Falle. _(auto 2026-12-01: lsp.nvim/TESTS/lsp/supervisor_spec.lua („is what lspdoctor reports“) und recovery_spec.lua grün in der CI auf main (lsp.nvim@a394e8e); der Zähler in `:LspDoctor startup` mit echtem lua_ls: lua-ls-live.sheet.lua)_
 
 ---
 
@@ -294,11 +294,11 @@ end)
       nicht ein Fehler: 31 Fence-Tags gegen ~190 Sprachen.
 - [x] `:colorscheme` in nvim wechseln, ein Zeichen ändern (damit ein Push
       passiert) → der Browser zieht nach. _(auto 2026-12-01: mdview.nvim/TESTS/sheets/mdview-nvim-highlighter.sheet.lua grün: der nächste Push trägt die Farben des neuen Schemas; wie der Tab sie malt, prüft TESTS/client/nvimHighlight.test.ts)_
-- [ ] **Browser-Tab neu laden** → die Blöcke kommen **sofort** gefärbt zurück,
+- [x] **Browser-Tab neu laden** → die Blöcke kommen **sofort** gefärbt zurück,
       nicht erst nach der nächsten Bearbeitung. (Dafür speichert das Relay die
-      letzten Spans pro Raum; ephemer wäre hier falsch gewesen.)
-- [ ] Ohne `color_my_ascii.nvim`: alles fällt auf highlight.js zurück, nichts
-      bricht.
+      letzten Spans pro Raum; ephemer wäre hier falsch gewesen.) _(auto 2026-12-01: mdview.nvim/native/server/internal/relay/registry_test.go grün im Workflow native auf main (mdview.nvim@0afb884))_
+- [x] Ohne `color_my_ascii.nvim`: alles fällt auf highlight.js zurück, nichts
+      bricht. _(auto 2026-12-01: mdview.nvim/TESTS/nvim/fence_spans_spec.lua grün in der CI auf main (mdview.nvim@0afb884), TESTS/client/nvimHighlight.test.ts lokal grün (vitest, 10 Fälle))_
 
 ---
 
@@ -314,9 +314,9 @@ end)
 
 ### QW10 · Lokal gebautes Relay unter Windows
 
-- [ ] `npm run build:go`, dann `:MDView start` → das Relay startet aus dem
+- [x] `npm run build:go`, dann `:MDView start` → das Relay startet aus dem
       Checkout. Der Fehler damals war die fehlende `.exe`-Endung; wenn `:MDView
-      diagnose` den Pfad des gespawnten Binaries zeigt, ist er geprüft.
+      diagnose` den Pfad des gespawnten Binaries zeigt, ist er geprüft. _(auto 2026-12-01: mdview.nvim/TESTS/sheets/mdview-preview.sheet.lua lokal unter Windows grün (startet native/server/mdview-server.exe aus dem Checkout))_
 
 ---
 
@@ -324,9 +324,9 @@ end)
 
 ### M11 · OCR
 
-- [ ] `:Image ocr` auf einem Bild mit Text → der Text landet in einem
+- [x] `:Image ocr` auf einem Bild mit Text → der Text landet in einem
       Markdown-Scratch-Split. Braucht `tesseract`; `--lang=deu` überschreibt die
-      konfigurierte Sprache.
+      konfigurierte Sprache. _(auto 2026-12-01: images.nvim/TESTS/sheets/images-ocr.sheet.lua lokal grün mit echtem tesseract; `--lang=deu`: images.nvim/TESTS/usrcmds_spec.lua grün in der CI auf main (images.nvim@4d8e8bb))_
 - [x] **Die größere Hälfte ist casedesk, nicht Übersetzung**: `:Case ocr` legt
       den erkannten Text so ab, dass ihn `:Cases grep` findet und der
       `:Case ki`-Prompt ihn sieht. Vorher war ein Screenshot für **jedes**
@@ -341,13 +341,13 @@ Alle drei brauchen ImageMagick und schreiben **neben** die Quelle, nie darüber.
 
 - [x] `:Image scale 50%` → `photo.png` wird zu `photo.scaled.png`. Auch
       `800x600`, `800x`, `x600`, `800x600!` prüfen. _(auto 2026-10-29: images.nvim/TESTS/convert_spec.lua grün)_
-- [ ] `:Image optimise` → `photo.optimised.png`, kleiner. **Ein Ergebnis, das
+- [x] `:Image optimise` → `photo.optimised.png`, kleiner. **Ein Ergebnis, das
       nicht kleiner ist, wird gelöscht und gemeldet** — das ist die
-      interessante Zeile, nicht der Erfolgsfall.
+      interessante Zeile, nicht der Erfolgsfall. _(auto 2026-12-01: images.nvim/TESTS/convert_spec.lua („optimise: a result that is not smaller…“) grün in der CI auf main (images.nvim@4d8e8bb))_
 - [x] `:Image convert png` → gleicher Stamm, anderes Format. `convert pdf` nimmt
       denselben Weg wie `:Image export`. _(auto 2026-10-29: images.nvim/TESTS/convert_spec.lua grün)_
-- [ ] Ohne Argument arbeiten alle auf dem Bild **unter dem Cursor** — das ist
-      der Grund, warum sie unter `:Image` liegen und nicht unter `:File`.
+- [x] Ohne Argument arbeiten alle auf dem Bild **unter dem Cursor** — das ist
+      der Grund, warum sie unter `:Image` liegen und nicht unter `:File`. _(auto 2026-12-01: images.nvim/TESTS/sheets/images-convert.sheet.lua lokal grün mit echtem ImageMagick)_
 
 ---
 
@@ -365,19 +365,19 @@ Alle drei brauchen ImageMagick und schreiben **neben** die Quelle, nie darüber.
 
 ### M17/M8 · `:DocMap impact` nach Runtime-Reichweite
 
-- [ ] Ein paar Zeilen ändern, `:DocMap impact` → die betroffenen Funktionen,
+- [x] Ein paar Zeilen ändern, `:DocMap impact` → die betroffenen Funktionen,
       **nach tatsächlicher Aufrufhäufigkeit sortiert** statt alphabetisch. Ohne
-      Telemetriedaten bleibt es eine Liste; mit ihnen wird es eine Rangfolge.
+      Telemetriedaten bleibt es eine Liste; mit ihnen wird es eine Rangfolge. _(auto 2026-12-01: docmap.nvim/TESTS/runtime_joins_spec.lua §1.3 grün in der CI auf main (docmap.nvim@5a0c8a8))_
 
 ---
 
 ### M17/M9 · `:DocMap why` × Call-Trees
 
-- [ ] `:DocMap why <a> <b>` beantwortet **„was ruft was"**, nicht „was lädt was".
+- [x] `:DocMap why <a> <b>` beantwortet **„was ruft was"**, nicht „was lädt was".
       Die beiden Ketten sind leicht zu verwechseln — der require-Graph ist die
-      andere Frage.
-- [ ] Die Call-Kanten stecken in jeder erzeugten Karte; es braucht **keine**
-      Telemetrie und kein zusätzliches Plugin dafür.
+      andere Frage. _(auto 2026-12-01: docmap.nvim/TESTS/call_path_spec.lua grün in der CI auf main (docmap.nvim@5a0c8a8))_
+- [x] Die Call-Kanten stecken in jeder erzeugten Karte; es braucht **keine**
+      Telemetrie und kein zusätzliches Plugin dafür. _(auto 2026-12-01: docmap.nvim/TESTS/call_path_spec.lua (Karte aus Fixture-Dateien, ohne Telemetrie) grün in der CI auf main (docmap.nvim@5a0c8a8))_
 
 ---
 
