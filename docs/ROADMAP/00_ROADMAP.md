@@ -43,7 +43,7 @@ Schon erledigt/angelegt als task?:
 
 | Account  |    Sub Bis    | Week Reset Date |  Next 5h Reset  | Actual/Insgesamt |
 | -------- | ------------- | --------------- | --------------- | ---------------- |
-| **main** |   ~ 28. Sep   |   Fr., 11:00    |     20:50       |    98% / 39%     |
+| **main** |   ~ 28. Sep   |   Fr., 11:00    |     20:50       |    94% / 65%     |
 | **work** |   21. Sept    |   Sa., 06:00    |     10:45       |    10% / 53%     |
 | **free** | 22. Juli 2027 |   So., 09:00    |     00:00       |    99% / 13%     |
 
