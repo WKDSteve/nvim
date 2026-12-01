@@ -1517,6 +1517,12 @@ git -C C:/repos/pdfport.nvim pull
 Zwischenablage mit diesem Text füllen, in einem Wegwerf-Case `:Case activity`,
 dann `:Case anonymize`:
 
+> Nachgezogen 2026-12-01: `:Case anonymize` öffnet heute die Nebeneinander-Ansicht
+> (links der Text, rechts geschwärzt; früher `:Case anonymize diff`, der alte Name
+> leitet weiter). Wo unten „Viewer“ steht, ist diese Ansicht gemeint: die Zählung
+> (Punkt 1) steht in ihrer Übersicht (`N Telefon · N Arbeitszeiten`), der Warntext
+> (Punkt 6) unter dem geschwärzten Text rechts (Punkte 2 bis 5).
+
 ```text
 Please call me. Contact number: 0176 1234567
 Alternatively +49 30 12345678 or 0049 30 12345678.
@@ -1884,7 +1890,7 @@ _Seit dem 2026-10-07 neu oder geändert, Details in K: `:Case new --form|--steps
 
 | # | Was testen | Erwartung | Status | Notizen |
 | --- | --- | --- | --- | --- |
-| D1 | Globale Keymaps | **Keine** — `:verbose map <leader>` zeigt nichts von casedesk | ❌ | |
+| D1 | Globale Keymaps | Die Standard-Keymaps unter `<leader>c` (`cf`/`cg`/`cF`/`cG`/`cm`/`cD`, `<C-A-c>`, mit Worklog `cw`): `:verbose map <leader>c` zeigt sie mit `bindings/keymaps.lua`; `keymaps = { … }` in der Config ändert oder nimmt sie | ❌ | Erwartung 2026-12-01 nachgezogen: „keine“ war veraltet, casedesk bindet heute Standard-Keymaps (`lua/casedesk/bindings/keymaps.lua`, Spec `keymaps_spec`) |
 | D2 | `:Cases list` Viewer | `m` (n/x) markiert, `c` schließt Markierte, `q`/`Esc` schließt | ❌ | |
 | D3 | `:Case info` Viewer | `e` Formular, `s` Summary, `o` Ordner | ❌ | |
 | D4 | `:Case reply check` Viewer | `c` (nur bei Emojis) entfernt sie, `s` Spellcheck | ❌ | |
@@ -1893,7 +1899,7 @@ _Seit dem 2026-10-07 neu oder geändert, Details in K: `:Case new --form|--steps
 | D7 | **neu:** `:Case imp` / `:Cases imp` Viewer ★ | Schließt mit `q`/`Esc`, bei Fokusverlust | ❌ | |
 | D8 | Autocmd `FocusGained` (`CasedeskSlaNotify`) | Zurück zu Neovim mit überfälligem P1/P2-Case offen → Warnung | ❌ | |
 | D9 | Autocmd `BufEnter`/`BufWinEnter`/`WinEnter` (`CasedeskPin`) | Zwischen zwei Case-Buffern wechseln → Pin-Chip zeigt den neuen Case sofort | ❌ | |
-| D10 | `:Case imp` im **Pin-Chip** | Noch **nicht** gebaut (Folgepunkt) — nichts erwarten | ❌ | |
+| D10 | `:Case imp` im **Pin-Chip** | Mit `imp` in `content` der Pin-Config zeigt der Chip die Notizen des Falls | ❌ | Erwartung 2026-12-01 nachgezogen: das Feld `imp` gibt es inzwischen (Spec `pin_spec` „imp field“) |
 | D11 | `:checkhealth casedesk` | Siehe V2 | ❌ | |
 | D12 | `:Lib deps show casedesk.nvim` | Zeigt die deklarierten Werkzeuge (pandoc, Chromium, tesseract, curl, ripgrep) mit Status | ❌ | |
 | D13 | Statusline | SLA-Badge und Case-Label arbeiten weiter | ❌ | |
