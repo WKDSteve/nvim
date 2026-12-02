@@ -621,6 +621,13 @@ return {
       { "<leader>lg", "<cmd>Git ui lazygit<cr>", desc = "[gitsuite.nvim] Open lazygit" },
     },
     opts = {
+      -- Opt-in launchers of foreign TUIs (both off by default): `:Git ui lazygit`, its key
+      -- `<leader>lg` and `L` on a dashboard row need `lazygit = true`; `:Git ui neogit` needs `neogit`.
+      launchers = {
+        lazygit = true,
+        neogit = false,
+      },
+
       -- Toggle whole feature families off; a disabled family registers no routes
       -- at all (`:Git conflict ours` then fails like an unknown scope).
       -- Values: true | false for each. Default: all true.
@@ -712,6 +719,16 @@ return {
         -- about 7 s with "github" (77 of 83 fetches saved). See task
         -- gitsuite.nvim/abnahme-github-vorabcheck-an-den-80-repos-messen-vorher-nach.
         fetch_precheck = "github",
+        -- Opt-in background check: every `fetch_poll_interval` seconds, with no dashboard
+        -- open, the same GitHub query runs for the default page. It only remembers (never
+        -- runs git, never fetches): the dashboard shows `⇣` behind a clone GitHub is ahead
+        -- of, and a fetch reuses a verdict that is at most one interval old. Pauses while
+        -- Neovim is out of focus; backs off after failures. Off on the workstation (no
+        -- background network traffic there until the Falcon check of fetch_on_open passes).
+        -- Values: true | false. Default: false (here: on, except on the workstation).
+        fetch_poll = not require("machine").is("workstation"),
+        -- Seconds between two background checks. Values: 60 to 86400. Default: 900.
+        -- fetch_poll_interval = 900,
         -- `gP` (pull the whole page) asks "Only behind" or "All"; this picks the
         -- focused default. "behind" = only repositories behind their upstream
         -- (as of the last fetch); "all" = every repository on the page.
