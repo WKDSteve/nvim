@@ -77,8 +77,9 @@ return function(H)
       H.write(
         dir .. "/testing.nvim/scripts/testing.lua",
         table.concat({
-          'local f = assert(io.open(os.getenv("FAKE_LOG"), "a"))',
-          'f:write(table.concat(arg, " "), "\\n")',
+          'local f = assert(io.open(os.getenv("FAKE_LOG"), "ab"))',
+          -- one argument per line: an argument list passed on as one string would show
+          'f:write(table.concat(arg, "\\n"), "\\n")',
           "f:close()",
         }, "\n")
       )
@@ -135,10 +136,11 @@ return function(H)
       return (vim.trim(H.read(log) or ""):gsub("\\", "/")), vault, out
     end
     local function want(vault, trust)
-      return "ci hook install --run=push --verify=fast --snapshot"
+      local line = "ci hook install --run=push --verify=fast --snapshot"
         .. (trust and " --auto-trust" or "")
         .. " --root="
         .. vault
+      return (line:gsub(" ", "\n"))
     end
 
     local called, vault = run({})
