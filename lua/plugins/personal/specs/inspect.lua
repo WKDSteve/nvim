@@ -1563,8 +1563,13 @@ return {
     opts = {
       -- Prefix of every message the plugin shows.
       -- notify_prefix = "[testing]",
-      -- Moves or drops named keymap actions; false binds no key (docs/BINDINGS.md).
-      -- keymaps = {},
+      -- Moves or drops named keymap actions; false binds no key (docs/BINDINGS.md). The actions
+      -- are the `:Testing` subcommands of the same name, none has a default key: run, nearest,
+      -- file, last, failed, watch, debug (dap.nvim + osv) and hover.
+      -- keymaps = {}, -- e.g. { nearest = "<leader>tn", file = "<leader>tf", debug = "<leader>td" }
+      -- Red cases of a run started from the editor as diagnostics at the failing assertion
+      -- (namespace `testing`); false leaves them to the quickfix list.
+      -- diagnostics = true,
       -- Size of the hover over a test (hover.nvim `:Hover show` and `:Testing hover`). Bind
       -- `keymaps = { hover = "<lhs>" }` for a key (none by default).
       -- hover = {

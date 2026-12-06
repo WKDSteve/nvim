@@ -64,6 +64,7 @@ return {
         -- "terminal_count",
         "undo_depth",
         "tasks_counter",
+        "testing_run",
         "testing_ci",
         "sync_issues",
         "plugin_progress",
@@ -102,6 +103,23 @@ return {
           end
           local ok, text = pcall(function()
             return require("testing.ci.editor").statusline()
+          end)
+          if not ok or type(text) ~= "string" or text == "" then
+            return ""
+          end
+          return " %#St_Lsp#" .. text:gsub("%%", "%%%%")
+        end,
+
+        -- testing.nvim: the last test run of the buffer's project ("test: ✓ 42", "test: ✗ 3", "stale" when a
+        -- spec file changed since its result, "watch" while `:Testing watch` is on, "…" while a watch run goes);
+        -- empty without a result. Reads a cache, one stat of the stored result every 5 s (testing.nvim
+        -- docs/BINDINGS.md, "Statusline"). Like `testing_ci`, only once testing.nvim is loaded.
+        testing_run = function()
+          if not package.loaded["testing"] then
+            return ""
+          end
+          local ok, text = pcall(function()
+            return require("testing.statusline").statusline()
           end)
           if not ok or type(text) ~= "string" or text == "" then
             return ""
