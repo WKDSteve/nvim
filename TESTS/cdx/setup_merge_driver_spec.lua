@@ -146,13 +146,10 @@ return function(H)
       local dir, vault = fixture(state)
       local log = base .. "/log" .. n
       local res = vim
-        .system(
-          argv_of(dir, vault),
-          {
-            env = vim.tbl_extend("force", env, { FAKE_LOG = log, FAKE_EXIT = fake_exit or "0" }),
-            text = true,
-          }
-        )
+        .system(argv_of(dir, vault), {
+          env = vim.tbl_extend("force", env, { FAKE_LOG = log, FAKE_EXIT = fake_exit or "0" }),
+          text = true,
+        })
         :wait()
       local out = (res.stdout or "") .. (res.stderr or "")
       eq(res.code, 0, kind .. " " .. state .. ": the step never fails the setup: " .. out)
