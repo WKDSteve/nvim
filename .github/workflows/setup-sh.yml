@@ -4,7 +4,7 @@ name: setup-sh
 # no secrets, and checks what it leaves behind: the variables in a new shell, CLAUDE.md, settings.json, and the
 # pre-push hook of the vault, pushed through under the system shell (/bin/sh is the bash 3.2 of macOS; the
 # script itself is started with /bin/bash, also 3.2 there). tasks-vault is private, so a stand-in vault with a
-# one-step `fast` profile takes its place; testing.nvim and lib.nvim are the real public repos. Not covered here:
+# one-step `fast` profile (and `push`, the one the hook runs) takes its place; testing.nvim and lib.nvim are the real public repos. Not covered here:
 # the global hooks (they come from the private vault) and a person's own machine.
 on:
   workflow_dispatch:
@@ -54,7 +54,7 @@ jobs:
           return {
             ci = {
               default = "fast",
-              profiles = { fast = { "probe" } },
+              profiles = { fast = { "probe" }, push = { "probe" } },
               steps = { probe = { run = { "touch", "$RUNNER_TEMP/pre-push-ran" } } },
             },
           }
@@ -87,6 +87,10 @@ jobs:
           test -f "$HOME/.claude/settings.json" || { echo "::error::~/.claude/settings.json is missing"; exit 1; }
           test "$(git config --global --get merge.ours.driver)" = true || { echo "::error::merge.ours.driver"; exit 1; }
           test -x "$REPOS_DIR/tasks-vault/.git/hooks/pre-push" || { echo "::error::no pre-push hook in the vault"; exit 1; }
+          # --auto-trust is given by hand only: a fresh clone gets a hook without it
+          if grep -q trust_pushed "$REPOS_DIR/tasks-vault/.git/hooks/pre-push"; then
+            echo "::error::the script granted --auto-trust"; exit 1
+          fi
 
       - name: The pre-push hook runs under the system shell
         run: |
@@ -99,5 +103,5 @@ jobs:
           # Trust has to come from the TESTING_TRUST_ROOTS the script wrote, not from CI=true of the runner.
           # shellcheck disable=SC2016
           env -u CI -u GITHUB_ACTIONS /bin/sh -c '. "$HOME/.claude/env.sh" && git push origin main'
-          test -f "$RUNNER_TEMP/pre-push-ran" || { echo "::error::the pre-push hook did not run the fast profile"; exit 1; }
-          echo "pre-push ran the fast profile"
+          test -f "$RUNNER_TEMP/pre-push-ran" || { echo "::error::the pre-push hook did not run the push profile"; exit 1; }
+          echo "pre-push ran the push profile"

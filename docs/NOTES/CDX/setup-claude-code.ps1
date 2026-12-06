@@ -314,19 +314,31 @@ git config --global merge.ours.driver true
 Write-Host "  merge.ours.driver gesetzt."
 
 # Der pre-push des Vaults liegt in .git/hooks (nicht versioniert, der globale Hook ruft ihn auf): prueft den gepushten
-# Commit im Snapshot, nicht den geteilten Arbeitsbaum. Auf der Workstation wird testing ci abgelehnt, der Hook wuerde
-# dort jeden Push blockieren.
+# Commit im Snapshot, nicht den geteilten Arbeitsbaum. Profil push (gate-own): nur die Areas des Pushs zaehlen. Auf
+# jeder Maschine: auf der Workstation laesst der Hook selbst nur den Land-Guard laufen (NVIM_MACHINE_ROLE).
+# --auto-trust (Freigabe der gepushten Commits fuer den runner-guard) gibt nur Stefan, einmal je Klon von Hand: das
+# Skript uebernimmt es nur, wenn der installierte Hook es schon hat (trust_pushed), erteilt es nie und nimmt es nie
+# zurueck.
 Write-Host "`n[git] pre-push-Gate von tasks-vault"
 $vaultRoot = if ($reposDir) { Join-Path $reposDir 'tasks-vault' } else { $null }
 $testingDriver = if ($reposDir) { Join-Path $reposDir 'testing.nvim/scripts/testing.lua' } else { $null }
-if ($isWorkstation) {
-    Write-Host "  Workstation: nicht installiert (dort prueft nur die CI)."
-} elseif (-not $vaultRoot -or -not (Test-Path $vaultRoot) -or -not (Test-Path $testingDriver)) {
+if (-not $vaultRoot -or -not (Test-Path $vaultRoot) -or -not (Test-Path $testingDriver)) {
     Write-Host "  tasks-vault oder testing.nvim fehlt unter '$reposDir': klonen, dann das Skript erneut ausfuehren." -ForegroundColor Yellow
 } elseif (-not (Get-Command nvim -ErrorAction SilentlyContinue)) {
     Write-Host "  nvim nicht auf dem PATH: Hook nicht installiert." -ForegroundColor Yellow
 } else {
-    & nvim -n -i NONE --headless -u NONE -l $testingDriver ci hook install --run=fast --verify=fast --snapshot "--root=$vaultRoot"
+    # The repository's own hook (<git-common-dir>/hooks/pre-push): a global core.hooksPath hook only hands over to it.
+    $hookArgs = @('--run=push', '--verify=fast', '--snapshot')
+    $commonDir = $null
+    try { $commonDir = (& git -C $vaultRoot rev-parse --git-common-dir 2>$null) } catch { $commonDir = $null }
+    # relative to the vault (".git") unless git says otherwise; no --path-format, that needs git 2.31
+    if ($commonDir -and -not [System.IO.Path]::IsPathRooted($commonDir)) { $commonDir = Join-Path $vaultRoot $commonDir }
+    $vaultHook = if ($commonDir) { Join-Path $commonDir 'hooks/pre-push' } else { $null }
+    if ($vaultHook -and (Test-Path $vaultHook) -and (Get-Content -Raw $vaultHook).Contains('trust_pushed')) {
+        $hookArgs += '--auto-trust'
+        Write-Host "  --auto-trust bleibt (im installierten Hook freigegeben)."
+    }
+    & nvim -n -i NONE --headless -u NONE -l $testingDriver ci hook install @hookArgs "--root=$vaultRoot"
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  Hook nicht installiert (Exit $LASTEXITCODE), siehe Ausgabe oben." -ForegroundColor Yellow
     }

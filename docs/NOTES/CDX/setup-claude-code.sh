@@ -197,19 +197,35 @@ git config --global merge.ours.driver true
 echo "  merge.ours.driver gesetzt."
 
 # The pre-push of the vault lives in .git/hooks (not versioned, the global hook calls it): it checks the pushed commit
-# on a snapshot, not the shared working tree. testing ci is refused on the workstation, the hook would block every push
-# there. Same step as in setup-claude-code.ps1. A failure here only warns, under `set -e` too.
+# on a snapshot, not the shared working tree. Profile push (gate-own): only the areas the push changes count. On every
+# machine: on the workstation the hook itself runs only the land guard (NVIM_MACHINE_ROLE). --auto-trust (releasing the
+# pushed commits for the runner guard) is Stefan's, given once per clone by hand: the script keeps it only when the
+# installed hook has it (trust_pushed), never grants it and never takes it back. Same step as in setup-claude-code.ps1.
+# A failure here only warns, under `set -e` too.
 echo
 echo "[git] pre-push-Gate von tasks-vault"
 VAULT_ROOT="${REPOS_DIR_VALUE:+$REPOS_DIR_VALUE/tasks-vault}"
 TESTING_DRIVER="${REPOS_DIR_VALUE:+$REPOS_DIR_VALUE/testing.nvim/scripts/testing.lua}"
-if [ "$MACHINE_ROLE" = "workstation" ]; then
-  echo "  Workstation: nicht installiert (dort prueft nur die CI)."
-elif [ -z "$VAULT_ROOT" ] || [ ! -d "$VAULT_ROOT" ] || [ ! -f "$TESTING_DRIVER" ]; then
+HOOK_ARGS=(--run=push --verify=fast --snapshot)
+if [ -n "$VAULT_ROOT" ] && [ -d "$VAULT_ROOT" ]; then
+  # the repository's own hook (<git-common-dir>/hooks/pre-push): a global core.hooksPath hook only hands over to it
+  VAULT_COMMON="$(git -C "$VAULT_ROOT" rev-parse --git-common-dir 2> /dev/null || true)"
+  # relative to the vault (".git") unless git says otherwise; no --path-format, that needs git 2.31
+  case "$VAULT_COMMON" in
+    "" | /* | [A-Za-z]:*) ;;
+    *) VAULT_COMMON="$VAULT_ROOT/$VAULT_COMMON" ;;
+  esac
+  if [ -n "$VAULT_COMMON" ] && [ -f "$VAULT_COMMON/hooks/pre-push" ] \
+    && [[ "$(cat "$VAULT_COMMON/hooks/pre-push")" == *trust_pushed* ]]; then
+    HOOK_ARGS+=(--auto-trust)
+    echo "  --auto-trust bleibt (im installierten Hook freigegeben)."
+  fi
+fi
+if [ -z "$VAULT_ROOT" ] || [ ! -d "$VAULT_ROOT" ] || [ ! -f "$TESTING_DRIVER" ]; then
   echo "  tasks-vault oder testing.nvim fehlt unter '$REPOS_DIR_VALUE': klonen, dann das Skript erneut ausfuehren."
 elif ! command -v nvim > /dev/null 2>&1; then
   echo "  nvim nicht auf dem PATH: Hook nicht installiert."
-elif ! nvim -n -i NONE --headless -u NONE -l "$TESTING_DRIVER" ci hook install --run=fast --verify=fast --snapshot "--root=$VAULT_ROOT"; then
+elif ! nvim -n -i NONE --headless -u NONE -l "$TESTING_DRIVER" ci hook install "${HOOK_ARGS[@]}" "--root=$VAULT_ROOT"; then
   echo "  Hook nicht installiert, siehe Ausgabe oben."
 fi
 
