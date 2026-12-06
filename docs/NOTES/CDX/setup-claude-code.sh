@@ -213,6 +213,28 @@ elif ! nvim -n -i NONE --headless -u NONE -l "$TESTING_DRIVER" ci hook install -
   echo "  Hook nicht installiert, siehe Ausgabe oben."
 fi
 
+# The merge driver tasks-index (tasks.nvim, vault_merge.lua): ROADMAP/TASKS.md is generated, a conflict in it is none.
+# The driver lives in the git config of the vault clone (per machine), the .gitattributes lines are committed in the
+# vault. Only when the vault's HEAD has them: else `install` writes them uncommitted into the shared working tree.
+# Idempotent (rewrites only the config); on every machine, the workstation too. Same step as in setup-claude-code.ps1.
+echo
+echo "[git] Merge-Treiber von tasks-vault (tasks-index)"
+TASKS_DRIVER="${REPOS_DIR_VALUE:+$REPOS_DIR_VALUE/tasks.nvim/scripts/tasks.lua}"
+# into a variable, not `| grep -q`: under pipefail an early grep exit can fail git with SIGPIPE
+VAULT_ATTRS=""
+if [ -n "$VAULT_ROOT" ] && [ -e "$VAULT_ROOT/.git" ]; then
+  VAULT_ATTRS="$(git -C "$VAULT_ROOT" show HEAD:.gitattributes 2> /dev/null || true)"
+fi
+if [ -z "$VAULT_ROOT" ] || [ ! -e "$VAULT_ROOT/.git" ] || [ -z "$TASKS_DRIVER" ] || [ ! -f "$TASKS_DRIVER" ]; then
+  echo "  tasks-vault oder tasks.nvim fehlt unter '$REPOS_DIR_VALUE': uebersprungen (klonen, dann das Skript erneut ausfuehren)."
+elif ! command -v nvim > /dev/null 2>&1; then
+  echo "  nvim nicht auf dem PATH: Treiber nicht installiert."
+elif [[ "$VAULT_ATTRS" != *"merge=tasks-index"* ]]; then
+  echo "  .gitattributes im HEAD von tasks-vault ohne merge=tasks-index: Vault pullen, dann das Skript erneut ausfuehren."
+elif ! nvim -n -i NONE --headless -u NONE -l "$TASKS_DRIVER" merge-driver install "--vault=$VAULT_ROOT"; then
+  echo "  Treiber nicht installiert, siehe Ausgabe oben."
+fi
+
 echo
 echo "[git] Commit-Signatur (Geraete-Registry fuer den runner-guard von testing.nvim)"
 bash "$SCRIPT_DIR/setup-git-signing.sh" || echo "  Signatur nicht eingerichtet (siehe oben)."

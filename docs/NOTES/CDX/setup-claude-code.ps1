@@ -332,6 +332,30 @@ if ($isWorkstation) {
     }
 }
 
+# Merge-Treiber tasks-index (tasks.nvim, vault_merge.lua): ROADMAP/TASKS.md ist generiert, ein Konflikt darin ist
+# keiner. Der Treiber steht in der Git-Config des Vault-Klons (pro Maschine), die .gitattributes-Zeilen sind im Vault
+# committet. Nur, wenn HEAD des Vaults die Zeilen schon hat: sonst schreibt `install` sie uncommittet in den geteilten
+# Arbeitsbaum. Idempotent (schreibt nur die Config neu); auf jeder Maschine, auch der Workstation.
+Write-Host "`n[git] Merge-Treiber von tasks-vault (tasks-index)"
+$tasksDriver = if ($reposDir) { Join-Path $reposDir 'tasks.nvim/scripts/tasks.lua' } else { $null }
+# try/catch: under ErrorActionPreference Stop, PowerShell 5.1 turns git's stderr (no HEAD yet) into a terminating error
+$vaultAttrs = $null
+if ($vaultRoot -and (Test-Path (Join-Path $vaultRoot '.git'))) {
+    try { $vaultAttrs = (& git -C $vaultRoot show 'HEAD:.gitattributes' 2>$null) -join "`n" } catch { $vaultAttrs = $null }
+}
+if (-not $vaultRoot -or -not (Test-Path (Join-Path $vaultRoot '.git')) -or -not $tasksDriver -or -not (Test-Path $tasksDriver)) {
+    Write-Host "  tasks-vault oder tasks.nvim fehlt unter '$reposDir': uebersprungen (klonen, dann das Skript erneut ausfuehren)." -ForegroundColor Yellow
+} elseif (-not (Get-Command nvim -ErrorAction SilentlyContinue)) {
+    Write-Host "  nvim nicht auf dem PATH: Treiber nicht installiert." -ForegroundColor Yellow
+} elseif (-not $vaultAttrs -or -not $vaultAttrs.Contains('merge=tasks-index')) {
+    Write-Host "  .gitattributes im HEAD von tasks-vault ohne merge=tasks-index: Vault pullen, dann das Skript erneut ausfuehren." -ForegroundColor Yellow
+} else {
+    & nvim -n -i NONE --headless -u NONE -l $tasksDriver merge-driver install "--vault=$vaultRoot"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "  Treiber nicht installiert (Exit $LASTEXITCODE), siehe Ausgabe oben." -ForegroundColor Yellow
+    }
+}
+
 # WKDBook-Tricentis und tricentis-vault werden nur von Hand gepusht (Kundendaten, Arbeitsaufgaben): der pre-push fragt
 # nach (Terminal oder Neovim) und weist jeden unbestaetigten Push ab - Claude, Agenten, Plugin-Jobs, GUI-Clients.
 # Auf jeder Maschine, auch der Workstation. Ein fremder pre-push bleibt, wie er ist (install.sh meldet ihn).
