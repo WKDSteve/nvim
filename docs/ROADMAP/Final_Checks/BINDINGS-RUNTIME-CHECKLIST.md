@@ -80,14 +80,14 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [ ] `lsp` -- LSP: Peek definition (floating, editable)
 - [ ] `lsT` -- LSP: Peek type definition (floating, editable)
 - [ ] `<leader>do` -- LSP: Picker: document diagnostics
-- [ ] `<leader>dos` -- LSP: Picker: document symbols
+- [ ] `<leader>dS` -- LSP: Picker: document symbols
 - [ ] `lsf` -- LSP: Picker: finder (references + implementations + definitions)
 - [ ] `lsc` -- LSP: Picker: incoming calls (who calls this)
 - [ ] `lsC` -- LSP: Picker: outgoing calls (what this calls)
 - [ ] `lsH` -- LSP: Picker: subtypes of this type
 - [ ] `lsh` -- LSP: Picker: supertypes of this type
 - [ ] `<leader>wo` -- LSP: Picker: workspace diagnostics
-- [ ] `<leader>wos` -- LSP: Picker: workspace symbols (live)
+- [ ] `<leader>wS` -- LSP: Picker: workspace symbols (live)
 - [ ] `]q` -- LSP: Next quickfix entry
 - [ ] `[q` -- LSP: Prev quickfix entry
 - [ ] `grn` -- LSP: Rename symbol
