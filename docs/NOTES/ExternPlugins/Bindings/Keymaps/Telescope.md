@@ -74,12 +74,11 @@ Quelldatei. Ihre Tasten sind heute engine-agnostische pickers.nvim-`mappings`
 `plugins/personal/specs/navigate.lua`); `<leader>col` und `<leader>bu` gibt es
 nicht mehr, Colorschemes liegen auf `<leader>ch`.
 
-**Prefix-Kollision `<leader>s`** (headless belegt 2026-12-07, `timeoutlen`
-1000 ms, kein `nowait`): `<leader>s` ist Prefix von zwölf weiteren Maps
-(`sC`, `sK`, `sL`, `sM`, `sS`, `sT`, `sW`, `sk`, `spf`, `spg`, `sq`, `ss` aus
-spotlight, language, insights, spickzettel und pickers.nvim). Der Tab-Picker
-öffnet deshalb erst nach `timeoutlen`. Die Verlegung ist offen (Entscheidung
-bei Stefan).
+**Tab-Picker seit 2026-12-07 auf `<leader>st`:** Ein blankes `<leader>s` war
+Prefix von zwölf weiteren Maps (`sC`, `sK`, `sL`, `sM`, `sS`, `sT`, `sW`,
+`sk`, `spf`, `spg`, `sq`, `ss` aus spotlight, language, insights,
+spickzettel und pickers.nvim; headless belegt, `timeoutlen` 1000 ms, kein
+`nowait`) und öffnete erst nach `timeoutlen`.
 
 ### Verwandte Keymaps außerhalb dieser Datei (Cross-Reference)
 
@@ -95,7 +94,7 @@ registriert werden, nicht hier.
 | `gC` / `gL` / `gP` (Astro-Buffer) | Astro-Komponenten/-Layouts/-Pages finden (`telescope.builtin.find_files`) | `lsp/languages/webdev/astro/keymaps.lua` |
 | (LSP-Tool, kein festes Leader-Mapping) | Workspace-Symbol-Picker (eigener Telescope-Picker über `telescope.pickers`/`finders`/`previewers`) | `lsp/tools/ts_type_lookup/ts_telescope_picker.lua` |
 | (Neotest-Command, kein festes Leader-Mapping) | Neotest-Actions-Picker | `config/neotest/telescope/init.lua`, `config/neotest/commands/init.lua` |
-| `<leader>s` | `:Pickers tabs default` — Tab-Gruppe Files / All Files / Grep / Buffers über pickers.nvim (löste `search.nvim` am 2026-10-01 ab; `<Tab>`/`<S-Tab>` wechseln, Query wandert mit) | `bindings/mappings/telescope.lua`, `pickers.tabs` in `specs/navigate.lua` |
+| `<leader>st` | `:Pickers tabs default` — Tab-Gruppe Files / All Files / Grep / Buffers über pickers.nvim (löste `search.nvim` am 2026-10-01 ab; `<Tab>`/`<S-Tab>` wechseln, Query wandert mit) | `bindings/mappings/telescope.lua`, `pickers.tabs` in `specs/navigate.lua` |
 
 Diese nutzen Telescope nur als Backend/Picker-Engine für eine fremde Domäne
 (Astro, LSP-Tooling, Neotest) — sie sind keine "Telescope-Bindings" im

@@ -242,6 +242,20 @@ simply unused, so it was dropped too rather than kept as the sole survivor.
 `ibhagwan/fzf-lua` the plugin stays installed — `pickers.nvim`'s own engine
 option, and `replacer`/`cmdlog`/`lsp` still reach it directly.
 
+### Pickers grep and tabbed search (`telescope.lua`)
+
+Both dispatch through pickers.nvim, whichever engine is active; the module
+name is historical.
+
+| Key | Mode | Effect | desc | Source |
+| --- | --- | --- | --- | --- |
+| `<leader>tg` | n | Own prompt first, then pickers.nvim's live grep in the cwd seeded with the text; telescope's `grep_string` only without pickers.nvim | `[Pickers] Grep (own prompt)` | `telescope.lua` |
+| `<leader>st` | n | `:Pickers tabs default` — Files / All Files / Grep / Buffers, `<Tab>`/`<S-Tab>` switch, the query travels along | `[Pickers] Tabbed search (files/all/grep/buffers)` | `telescope.lua` |
+
+`<leader>st` was a bare `<leader>s` until 2026-12-07: that was the prefix of
+a dozen `<leader>s*` maps (spotlight, language, insights, spickzettel) and
+only fired after `timeoutlen`.
+
 ### which-key
 
 **Checked, and there is none for these prefixes.** This config registers no

@@ -37,10 +37,11 @@ function M.setup()
 
   -- Tabbed search (was search.nvim): Files / All Files / Grep / Buffers, cycled with
   -- <Tab>/<S-Tab> inside the picker, the typed query travelling along. Groups:
-  -- pickers.nvim `tabs` in plugins/personal/specs/navigate.lua.
+  -- pickers.nvim `tabs` in plugins/personal/specs/navigate.lua. On <leader>st since 2026-12-07: a bare <leader>s
+  -- was the prefix of a dozen <leader>s* maps (spotlight, language, insights, ...) and only fired after timeoutlen.
   map(
     "n",
-    "<leader>s",
+    "<leader>st",
     "<cmd>Pickers tabs default<CR>",
     { desc = "[Pickers] Tabbed search (files/all/grep/buffers)" }
   )
