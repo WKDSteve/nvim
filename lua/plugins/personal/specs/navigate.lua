@@ -136,11 +136,13 @@ return {
       --   },
       -- },
 
-      -- A commit hash under the cursor (`a02ddae`, `repo@a02ddae`) opens that commit. `open` is where `gP` shows it:
-      -- "float" | "split" | "vsplit" | "tab" | "current" (`git show` in a read-only buffer) or "web" (the commit page
-      -- of the remote, in the browser). `g|`, `g\` and `g}` pick a split, a vsplit and a tab whatever `open` says.
+      -- A commit hash under the cursor (`a02ddae`, `repo@a02ddae`) opens that commit.
+      -- `g|`, `g\` and `g}` pick a split, a vsplit and a tab whatever `open` says.
       -- commit = {
       --   enable = true,
+      --   -- Where `gP` shows it: "float" | "split" | "vsplit" | "tab" | "current"
+      --   -- (`git show` in a read-only buffer) or "web" (the commit page of the
+      --   -- remote, in the browser).
       --   open = "float",
       -- },
 
@@ -256,6 +258,20 @@ return {
       -- integrations = {
       --   ui_menu = true,
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from gopath's docs/BINDINGS.md).
+      -- Keymaps are the `keymaps` option above (gP, g|, g\, g}, gM, gT, gY,
+      -- g?, gC, <leader>pc, <leader>pp).
+      -- :Gopath open [edit|split|vsplit|tab|explorer] | copy | debug | check |
+      --   probe [edit|split|vsplit|explorer|filetree] |
+      --   commit [ask|web|float|split|vsplit|tab|current] |
+      --   cache build|info|add-root <dir> (with truncated.enable) |
+      --   to-repos-dir | to-nvim-dir (both take a visual range)
+      -- Aliases (each switchable in `commands` above): :GopathResolve,
+      --   :GopathOpen [mode], :GopathCopy, :GopathDebug, :GopathCheck,
+      --   :GopathProbe[!] (always on), :GopathCacheBuild, :GopathCacheInfo,
+      --   :GopathCacheAddRoot <dir> (with truncated.enable), :GopathToReposDir,
+      --   :GopathToNvimDir.
     },
   },
 
@@ -535,6 +551,15 @@ return {
         -- bare_paths = nil, -- boolean
         -- deprecated -- folded into links (hover -> web, fetch, timeout_ms).
         -- url = nil, -- { hover?: boolean, fetch?: boolean, timeout_ms?: integer }
+
+        -- COMMANDS AND KEYMAPS (reference, from hover's docs/BINDINGS.md).
+        -- No global key by default (`keymaps.show` above); the *_keys options
+        -- are borrowed only while a float is on screen.
+        -- :Hover {route} [on|off] (a missing state toggles), registered from
+        --   plugin/hover.lua before setup(): show, why, pin, focus, next, open,
+        --   copy; zen, resize, zoom, nav, border; mode, toggle, all, auto,
+        --   dashboard; links [web [fetch [pdf]|shot [eager]]], paths [missing
+        --   [notify]|code], positions, images, office; links cache clear.
       })
       require("hover").enable()
     end,
@@ -610,6 +635,13 @@ return {
       --   mdlinks_output = "clipboard", -- sink for `out=mdlinks`
       --   open_file = "split", -- handler for a picked local file: "split" | "vsplit" | "tab"
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from open.nvim's docs/BINDINGS.md).
+      -- No keymaps unless `keymaps` above names some.
+      -- :Open [target] [scope]                     -- open with a handler
+      -- :Open viewer [kind] [scope] [options]      -- list the links of a scope
+      -- :UrlView / :MDLinksView [scope] [options]  -- the viewer pinned to
+      --   urls / mdlinks (names from viewer.commands)
     },
   },
 
@@ -632,6 +664,10 @@ return {
         engine = "snacks",
         -- One-time "which CLI tools does this plugin want" popup on first setup().
         -- deps_popup = true,
+        -- snacks engine: double click in the preview jumps to the line (after a
+        -- confirmation), right click in the preview or the list opens a context
+        -- menu (split/tab, copy, gopath, copy/export the list); false: neither.
+        -- preview_mouse = true,
         -- Root directory of the git repositories (the "repos" scope and the base
         -- of every collection below). Passed explicitly so it also works through
         -- the local-checkout fallback when $REPOS_DIR is unset.
@@ -990,6 +1026,18 @@ return {
         --     toggle_preview = "p",
         --   },
         -- },
+
+        -- COMMANDS AND KEYMAPS (reference, from pickers' docs/BINDINGS.md).
+        -- Keymaps are `keymaps` above (<leader>dp, <leader>., <leader>fb,
+        -- <leader>fc, <leader>gc, <leader>li by default) plus the generated
+        -- collection keys; <leader>ff / <leader><leader> are set below.
+        -- :Pickers [scope] [nav|action] [action] -- action: files | grep |
+        --   smart | filegrep (always registered)
+        -- Aliases (`usercmds`): :DirPicker, :FindConfig, :GrepConfig,
+        --   :FindInFolder, :LiveGrep, :AllDrives, :AllDrivesGrep, :FindOnSystem,
+        --   :RepoFiles [repo], :RepoGrep [repo], :FileGrep [query],
+        --   :FileGrepConfig [query], :PickersRepeat (the last :Pickers action),
+        --   :PickersScopes (list the scopes), :PickersResume (engine resume).
       })
 
       -- Find files / grep in the cwd, except inside WKDBook-Tricentis: there the cwd
@@ -1079,7 +1127,7 @@ return {
         -- deps_popup = true,
         -- Progress indicator for batch operations (trash, paste, ...).
         -- Values: "auto" (fidget if installed, else notify) | "notify" | "statusline" |
-        -- "fidget" | "float" | "kit".
+        -- "echo" | "fidget" | "float" | "kit".
         -- progress_style = "auto",
         -- Cap on nodes collected in one walk of the rendered tree (a guard against a
         -- directory expanded with tens of thousands of entries).
@@ -1122,7 +1170,7 @@ return {
           -- What happens once references are found: "ask" (chooser) | "auto" (update
           -- everything) | "off" (do not scan).
           -- on_rename = "ask",
-          -- on_move = "ask",
+          -- on_move = "ask", -- "ask" | "auto" | "off", as on_rename
           -- on_delete = "ask", -- trash: mark the now-dangling links as REF!
           -- copy = false, -- a copy leaves the original in place, so nothing breaks
           -- Backend of the "Select..." multi-select: "auto" | "telescope" | "fzf-lua" | "quickfix".
@@ -1803,6 +1851,14 @@ return {
           --   silent = true, -- false: debug note whenever a corrupt subtree is healed
           -- },
         },
+
+        -- COMMANDS AND KEYMAPS (reference, from filetree's docs/BINDINGS.md and
+        -- docs/BINDINGS/*.md). The tree keys (86 across 43 features) are
+        -- buffer-local to the tree window and listed by `?` in the tree; global
+        -- keys come only from the opt-in `tree_toggle` and `quickpick` options
+        -- and, with native.ai on, <leader>at / <leader>aT (native.ai.keys).
+        -- :Filetree {group} ... (alias :Ft; name and aliases from `command`) --
+        --   one composer command, 27 sub-command groups, <Tab> at every level.
       })
     end,
   },
@@ -1965,6 +2021,15 @@ return {
       -- gitsuite_events = {
       --   enable = true,
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from fileops' docs/BINDINGS.md).
+      -- Keymaps: the `keymaps.lhs` defaults above (<leader>nf/pf, nfn/pfn,
+      -- nF/pF, NF/PF cycle; <leader>dcf delete), all honouring v:count1;
+      -- the other `lhs` keys are unbound unless named.
+      -- :File {sub} (one command, gated by `commands`): new, write, save,
+      --   saveas, writeto, mkdir, touch, rename, move, duplicate, copy,
+      --   delete, next, prev, first, last, open, path, info, bulk rename, cd,
+      --   help; the writing/moving forms take a `!`.
     },
   },
 
@@ -2140,7 +2205,8 @@ return {
           -- "bottom-left" | "bottom-right" | "top-left" | "top-right".
           -- anchor = "bottom-left",
           -- "dock_left" (rounded except the left edge, meant to sit flush on
-          -- the screen's left edge) | "rounded_chip" | "chip" | "classic".
+          -- the screen's left edge) | "rounded_chip" | "chip" | "classic"; the
+          -- old spellings "rounded" | "rect" | "text" still map to the last three.
           -- shape = "dock_left",
           -- Sit flush on the statusline row instead of floating above it;
           -- degrades to the ordinary placement without a real statusline row.
@@ -2201,6 +2267,18 @@ return {
           -- pulse_color = nil, -- Sessions.Chip.Color; nil = kit.chip.pulse's "DiagnosticWarn"
           -- pulse_duration_ms = nil, -- integer; nil = kit.chip.pulse's 300
         },
+
+        -- COMMANDS AND KEYMAPS (reference, from sessions' docs/BINDINGS.md).
+        -- Keymaps: none by default; each `keymaps.<action>` lhs is opt-in
+        -- (save, load, save_ts, list, current, chip_toggle, picker,
+        -- toggle_track, save_tab, load_tab, save_layout, load_layout,
+        -- marks_*), plus the `marks.select_key` / `marks.preview_key`
+        -- templates (<leader>1..9, <M-1>..<M-9>).
+        -- :Session {sub}: save, save-timestamp, load, delete, rename, list,
+        --   current, chip-toggle, toggle-track, save-tab, load-tab,
+        --   save-layout, load-layout, marks [...].
+        -- :LastSession -- load the "last" snapshot every exit writes.
+        -- :SessionLoad -- session picker with live preview.
       }
     end,
   },
