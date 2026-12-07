@@ -10,7 +10,7 @@ sind praktisch **alle** hier gelisteten Bindings **[custom]** — es gibt in
 diesem Config keine Snacks-Keymap, die "einfach nur der Plugin-Default" wäre.
 
 **`snacks.setup()` läuft.** `lua/plugins/snacks.lua` hat bewusst **keinen**
-eigenen `config`-Block mehr (siehe Kommentar dort, Zeilen 70-79): der Spec
+eigenen `config`-Block mehr (siehe Kommentar am Ende des Specs): der Spec
 setzt nur `opts = function(_) … end`, und lazy.nvim ruft für Specs ohne
 eigenes `config` automatisch `require("snacks").setup(opts)` selbst auf. Ein
 expliziter `config`-Stub hier würde diesen impliziten Call **ersetzen** und
@@ -20,9 +20,14 @@ Bindings) stillschweigend verwerfen — deshalb fehlt er absichtlich.
   `dim.enabled = false`, `profiler.enabled = false`,
   `quickfile.enabled = true`, `scope.enabled = false`,
   `scratch.enabled = false`, `toggle.enabled = false`, `words.enabled = false`,
-  `image.enabled = true`, `bigfile.enabled = false`, `notifier.enabled = false`,
-  `picker = picker_config.get_config()`) greifen also **wirklich** — sie
-  werden über den impliziten `setup(opts)`-Call an Snacks durchgereicht.
+  `image.enabled = false`, `bigfile.enabled = false`, `notifier.enabled = false`,
+  `picker = { enabled = true, ui_select = false }`) greifen also **wirklich** —
+  sie werden über den impliziten `setup(opts)`-Call an Snacks durchgereicht.
+- `image` ist aus: snacks.image zeichnet über das Kitty-Grafikprotokoll, und
+  das kommt aus nativem Windows-Neovim in WezTerm nie auf den Schirm; Bilder
+  zeichnet images.nvim über OSC 1337 (Kommentar im Spec).
+- `ui_select = false`: `vim.ui.select` gehört ui.nvims `vim_ui`-Provider,
+  nicht Snacks.
 - Es gibt in diesem Spec kein `dashboard`-Flag mehr und keinen
   `config/snacks/custom_dashboard/*`-Modulbaum: der wurde zusammen mit dem
   Fix entfernt (Commit *"fix(snacks): restore setup() and drop the custom
@@ -39,25 +44,22 @@ Bindings) stillschweigend verwerfen — deshalb fehlt er absichtlich.
 | Modul | Zweck | Quelle der Keymaps |
 |---|---|---|
 | `snacks.explorer` | Datei-Explorer | [mappings/extended.lua](../../../../../lua/config/snacks/mappings/extended.lua) |
-| `snacks.picker` | Picker-Backend — alle Picker-Bindings laufen über **pickers.nvim**, nicht direkt über Snacks | `pickers.setup({ mappings })` in [plugins/personal/init.lua](../../../../../lua/plugins/personal/init.lua) |
+| `snacks.picker` | Picker-Backend — alle Picker-Bindings laufen über **pickers.nvim**, nicht direkt über Snacks | `pickers.setup({ mappings })` in [plugins/personal/specs/navigate.lua](../../../../../lua/plugins/personal/specs/navigate.lua) |
 | `snacks.debug` | Inspector/Overlay | [mappings/extended.lua](../../../../../lua/config/snacks/mappings/extended.lua) |
-| `snacks.dim` | Focus-Scope-Dimmer | dito |
-| `snacks.profiler` | Lua-Profiler | dito |
 | `snacks.quickfile` | Schnelles File-Rendering beim Start | dito |
-| `snacks.scope` | Scope-Jump (Treesitter-Scope) | dito |
-| `snacks.scratch` | Scratch-Buffer | dito |
 
-Nicht in `keys` gebunden, aber in `opts` erwähnt bzw. im Ökosystem relevant:
-`image` (Inline-Bildrendering, kein eigenes Keymap nötig), `words`, `toggle`,
-`bigfile`, `notifier`. Kein `dashboard`-Eintrag (mehr) in `opts` — Snacks'
-Dashboard bleibt auf Upstream-Default (aus).
+In `opts` ausgeschaltet und ohne Tasten: `dim`, `profiler`, `scope`,
+`scratch`, `toggle`, `words`, `image`, `bigfile`, `notifier`. Kein
+`dashboard`-Eintrag (mehr) in `opts` — Snacks' Dashboard bleibt auf
+Upstream-Default (aus).
 
 ---
 
 ## Gruppe: Top Pickers & Explorer
 
-Quelle: `pickers.setup({ mappings })` in [plugins/personal/init.lua](../../../../../lua/plugins/personal/init.lua)
-(seit 2026-09-26 dort deklariert; vorher `config/snacks/mappings/standard.lua` als
+Quelle: `pickers.setup({ mappings })` in [plugins/personal/specs/navigate.lua](../../../../../lua/plugins/personal/specs/navigate.lua)
+(seit 2026-09-26 als pickers.nvim-`mappings` deklariert, zuerst in
+`plugins/personal/init.lua`; vorher `config/snacks/mappings/standard.lua` als
 lazy-`keys` des Snacks-Specs, die Datei ist gelöscht). Alles dispatcht über
 `pickers.nvim`; nur `<leader>F` ruft `snacks.explorer()` direkt
 ([mappings/extended.lua](../../../../../lua/config/snacks/mappings/extended.lua)).
@@ -72,21 +74,32 @@ lazy-`keys` des Snacks-Specs, die Datei ist gelöscht). Alles dispatcht über
 
 | Mapping | Aktion | Status | Ziel |
 |---|---|---|---|
-| `<leader>ff` | Find Files (cwd) | [custom] | `pickers.command` scope `cwd`/`files` |
+| `<leader>ff` | Find Files (cwd) | [custom] | `:Pickers cwd files`; in WKDBook-Tricentis ab dessen Wurzel (`casedesk.picker_root`) |
+| `<leader>fa` | Find Files (cwd, mit hidden/ignored/follow) | [custom] | pickers.nvim `keymaps.cwd_find_all` → `:Pickers cwd files all` |
 | `<leader>pro` | Projects | [custom] | `pickers.builtins.run("projects")` |
-| `<leader>old` | Recent Files | [custom] | `pickers.builtins.run("recent")` |
+| `<leader>fo` / `<leader>old` | Recent Files (ein Picker auf zwei Tasten) | [custom] | `pickers.builtins.run("recent")` |
+| `<leader>fq` | Quickfix | [custom] | `pickers.builtins.run("quickfix")` |
+| `<leader>ftf` | Tree-sitter-Symbole | [custom] | `pickers.builtins.run("treesitter")` |
+| `<leader>UN` | Undo History | [custom] | `pickers.builtins.run("undo")` |
+| `<leader>mp` | Files+`grep=` (cwd) | [custom] | pickers.nvim `keymaps.cwd_filegrep` |
+| `<leader>mC` / `<leader>mF` | Files+`grep=` (nvim-Config / gewählter Ordner) | [custom] | `config_filegrep` / `folder_filegrep` |
+
+`<leader>ff` und `<leader><leader>` stehen nicht in `mappings`, sondern werden
+nach `pickers.setup()` per `vim.keymap.set` gesetzt (Weiche auf
+`casedesk.picker_root`).
 
 ## Gruppe: Git
 
 | Mapping | Aktion | Status |
 |---|---|---|
-| `<leader>gb` | Git Branches | [custom] |
+| `<leader>gB` | Git Branches | [custom] |
 | `<leader>gl` | Git Log | [custom] |
 | `<leader>gL` | Git Log Line | [custom] |
 | `<leader>gs` | Git Status | [custom] |
 | `<leader>gS` | Git Stash | [custom] |
 | `<leader>gD` | Git Diff (Hunks) — war `<leader>gd`; die Kleinschreibung gehört seit 2026-09-18 diff.nvims `:Diff target=git:HEAD` (vorher doppelt belegt mit fugitives `:Gdiffsplit`) | [custom] |
 | `<leader>gf` | Git Log File | [custom] |
+| `<leader>gm` | Uncommittete Dateien (pickers.nvims `git_status_filtered`, nicht der native `git_status`) | [custom] |
 
 ## Gruppe: GitHub
 
@@ -115,6 +128,13 @@ lazy-`keys` des Snacks-Specs, die Datei ist gelöscht). Alles dispatcht über
 | `<leader>help` | Help Pages | [custom] |
 | `<leader>ch` | Colorschemes | [custom] |
 
+**Prefix-Kollisionen (headless belegt 2026-12-07, `timeoutlen` 1000 ms, kein
+`nowait`):** `<leader>ch` ist Prefix von `<leader>chf`/`<leader>chg`
+(Checklisten-Picker), `<leader>s` (Pickers tabs, s. Telescope.md) Prefix von
+`<leader>sM`, `<leader>sS` und zehn weiteren Maps. Die kürzere Taste feuert
+deshalb erst nach `timeoutlen`. Die Verlegung ist offen (Entscheidung bei
+Stefan).
+
 ## Gruppe: LSP
 
 | Mapping | Aktion | Status |
@@ -134,7 +154,7 @@ Snacks' eigenen Picker direkt, sondern **pickers.nvim** (Einträge in `mappings`
 Snacks fungiert hier nur als eines von mehreren möglichen Picker-Backends
 (Telescope/fzf-lua/Snacks). Die In-Picker-Tasten und Entry-Actions patcht
 pickers.nvim selbst in `Snacks.config.picker` (`pickers.entry_actions.patch`);
-`plugins/snacks.lua` setzt nur noch `picker = { enabled = true }`. Details zu den
+`plugins/snacks.lua` setzt nur noch `picker = { enabled = true, ui_select = false }`. Details zu den
 Picker-internen Tasten (Preview-Scroll, History, `<CR>`/`<C-v>`/`<C-x>`/`<C-t>`)
 liegen bei **pickers.nvim**, nicht in diesem Dokument.
 
@@ -189,8 +209,8 @@ Snacks-eigene Command-/Dashboard-Schicht ist damit vollständig zugunsten von
 
 ## Offene Fragen / Unsicherheiten
 
-- Tatsächlicher Enabled-Zustand von `debug`, `image`, `quickfile` und
-  `picker` zur Laufzeit folgt jetzt direkt den `opts` in `plugins/snacks.lua`
+- Tatsächlicher Enabled-Zustand von `debug`, `quickfile` und
+  `picker` (sowie das abgeschaltete `image`) zur Laufzeit folgt jetzt direkt den `opts` in `plugins/snacks.lua`
   (dank des impliziten `setup(opts)`-Aufrufs) — nicht einzeln zur Laufzeit
   nachverifiziert (z. B. per `:lua print(vim.inspect(Snacks.config))`),
   aber der Mechanismus selbst ist geklärt und kein offener Punkt mehr.

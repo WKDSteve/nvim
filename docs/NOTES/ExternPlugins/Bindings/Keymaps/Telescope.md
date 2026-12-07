@@ -66,14 +66,20 @@ eigenes opt-in `keymaps.cwd_find_all` (`plugins/personal/specs/navigate.lua`),
 Ziel `:Pickers cwd files all` — gleiche drei Flags (`hidden`/`no_ignore`/
 `follow`), aber nicht mehr telescope-only.
 
-**Auskommentiert/inaktiv** (Zeilen 26–34 in der Quelldatei, bewusst
-deaktiviert, kein Effekt): `<leader><leader>` (Live Grep), `<leader>fk`
-(keymaps), `<leader>com` (commands), `<leader>col` (colorscheme), `<leader>ff`
-(find_files), `<leader>help` (help_tags), `<leader>cb`
-(current_buffer_fuzzy_find), `<leader>bu` (buffers), `<leader>old`
-(oldfiles). Diese sind **nicht aktiv** und daher nicht Teil der "currently
-active bindings" — hier nur der Vollständigkeit halber erwähnt, falls sie
-später reaktiviert werden.
+Die früher auskommentierten Telescope-Direktaufrufe (`<leader><leader>`,
+`<leader>fk`, `<leader>com`, `<leader>col`, `<leader>ff`, `<leader>help`,
+`<leader>cb`, `<leader>bu`, `<leader>old`) stehen nicht mehr in der
+Quelldatei. Ihre Tasten sind heute engine-agnostische pickers.nvim-`mappings`
+(Tabelle in [Snacks.md](Snacks.md), Quelle
+`plugins/personal/specs/navigate.lua`); `<leader>col` und `<leader>bu` gibt es
+nicht mehr, Colorschemes liegen auf `<leader>ch`.
+
+**Prefix-Kollision `<leader>s`** (headless belegt 2026-12-07, `timeoutlen`
+1000 ms, kein `nowait`): `<leader>s` ist Prefix von zwölf weiteren Maps
+(`sC`, `sK`, `sL`, `sM`, `sS`, `sT`, `sW`, `sk`, `spf`, `spg`, `sq`, `ss` aus
+spotlight, language, insights, spickzettel und pickers.nvim). Der Tab-Picker
+öffnet deshalb erst nach `timeoutlen`. Die Verlegung ist offen (Entscheidung
+bei Stefan).
 
 ### Verwandte Keymaps außerhalb dieser Datei (Cross-Reference)
 
