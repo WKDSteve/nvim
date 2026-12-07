@@ -1,5 +1,6 @@
 -- TESTS/plugin_repos/runner_window_guard_spec.lua -- scripts/runner_window_guard.ps1: the job-completed hook lists the
--- windows whose process chain passes through its own Runner.Worker, and -Ensure keeps one watcher for the machine.
+-- windows whose process chain passes through its own Runner.Worker (but not those the job's .github/window-guard-allow
+-- allows), and -Ensure keeps one watcher for the machine.
 
 ---@param path string
 ---@param text string
@@ -32,7 +33,10 @@ return function(H)
     local cmd = { "pwsh", "-NoProfile", "-NonInteractive", "-File", script }
     vim.list_extend(cmd, args)
     local done = vim
-      .system(cmd, { text = true, env = vim.tbl_extend("force", { NVIM_MACHINE_ROLE = "" }, env or {}) })
+      .system(cmd, {
+        text = true,
+        env = vim.tbl_extend("force", { NVIM_MACHINE_ROLE = "", GITHUB_WORKSPACE = "" }, env or {}),
+      })
       :wait(60000)
     return done.code, (done.stdout or "") .. (done.stderr or "")
   end
@@ -76,6 +80,47 @@ return function(H)
   code, said = guard(vim.list_extend({ "-Report", "-WorkerPid", "7777", "-LogDir", dir }, since))
   eq(code, 0, said)
   ok(said:find("this job opened no window", 1, true), "a job without windows says so: " .. said)
+
+  -- The job's checkout allows the node window (by its program); the cmd window stays a warning.
+  local ws = vim.fn.tempname()
+  vim.fn.mkdir(vim.fs.joinpath(ws, ".github"), "p")
+  local allow_file = vim.fs.joinpath(ws, ".github", "window-guard-allow")
+  write(allow_file, "# the dev server of the e2e tests\n\n  ^NODE\\.exe$  \n([unclosed\n")
+  local report = vim.list_extend({ "-Report", "-WorkerPid", "4242", "-LogDir", dir }, since)
+  code, said = guard(vim.list_extend(vim.deepcopy(report), { "-Workspace", ws }))
+  eq(code, 0, said)
+  _, warnings = said:gsub("::warning title=window%-guard::", "")
+  eq(warnings, 1, "the allowed window is no warning, the other one is: " .. said)
+  ok(said:find("PseudoConsoleWindow", 1, true), "the warning is the cmd window: " .. said)
+  ok(not said:find("::warning[^\n]*node", 1, false), "not the node window: " .. said)
+  ok(said:find("this job opened 2 window(s), 1 allowed", 1, true), "one summary line: " .. said)
+  ok(
+    said:find("'([unclosed' is no valid regular expression", 1, true),
+    "a bad line is named: " .. said
+  )
+
+  -- by class and by title too; the workspace comes from GITHUB_WORKSPACE like in a job; all allowed: no hint
+  write(allow_file, "pseudoconsole\n^node$\n")
+  code, said = guard(report, { GITHUB_WORKSPACE = ws })
+  eq(code, 0, said)
+  _, warnings = said:gsub("::warning", "")
+  eq(warnings, 0, "class and title patterns allow both windows: " .. said)
+  ok(
+    said:find("this job opened 2 window(s), 2 allowed (.github/window-guard-allow)", 1, true),
+    said
+  )
+  ok(
+    not said:find("CREATE_NO_WINDOW", 1, true),
+    "no advice when every window was allowed: " .. said
+  )
+
+  -- the worker itself is no subject: a pattern on Runner.Worker would allow every window of every job
+  write(allow_file, "Runner\\.Worker\n")
+  code, said = guard(report, { GITHUB_WORKSPACE = ws })
+  eq(code, 0, said)
+  _, warnings = said:gsub("::warning title=window%-guard::", "")
+  eq(warnings, 2, "a pattern on the worker allows nothing: " .. said)
+  vim.fn.delete(ws, "rf")
 
   code, said = guard({ "-Report", "-LogDir", dir })
   eq(code, 0, said)

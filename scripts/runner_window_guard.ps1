@@ -21,6 +21,12 @@
   window in every job (scripts/runner_env.ps1 takes the line out). Read the log with tasks-vault
   TOOLS/scripts/app-proc-watch/console-origins.py instead; -Report still works when called by hand.
 
+  A repository allows the windows its jobs open on purpose (the Tauri window of a smoke test, a headed Playwright
+  browser) in .github/window-guard-allow of the job's checkout (-Workspace, default $env:GITHUB_WORKSPACE): one
+  regular expression per line, matched case-insensitively against the window class, its title and each program of
+  its chain below the worker; empty lines and lines starting with # are skipped. An allowed window is no warning,
+  only counted in one summary line ("2 allowed"); a line that is no valid expression is named and skipped.
+
   Not on the workstation (NVIM_MACHINE_ROLE=workstation): a global window hook and process snapshots there can read
   as an attack to the endpoint protection, and no runner runs there.
 
@@ -39,7 +45,9 @@ param(
   # For a test: list windows from this time on (default: the start of the worker).
   [datetime] $Since = [datetime]::MinValue,
   # For a test: how long a started watcher runs, in seconds.
-  [int] $Seconds = 90000
+  [int] $Seconds = 90000,
+  # The checkout of the job, where -Report reads .github/window-guard-allow (default: $env:GITHUB_WORKSPACE).
+  [string] $Workspace = $env:GITHUB_WORKSPACE
 )
 
 $ErrorActionPreference = 'Stop'
@@ -88,6 +96,49 @@ function Select-JobWindows([string[]] $files, [int] $worker) {
       if (@($chain | Where-Object { [int] $_.pid -eq $worker -and $_.name -eq 'Runner.Worker.exe' }).Count -gt 0) { $rec }
     }
   }
+}
+
+# The programs of a window's chain below the worker, the window first.
+function Get-ChainBelowWorker($rec) {
+  $names = @($rec.chain | ForEach-Object { $_.name })
+  $upto = [array]::IndexOf($names, 'Runner.Worker.exe')
+  if ($upto -gt 0) { return $names[0..($upto - 1)] }
+  if ($upto -eq 0) { return @() }
+  return $names
+}
+
+# The patterns of <workspace>/.github/window-guard-allow (none without a workspace or a file): Good, the valid
+# regular expressions; Bad, the lines that are none (reported by the caller: output of a function would end up in
+# its return value).
+function Read-AllowList([string] $ws) {
+  $good = [System.Collections.Generic.List[string]]::new()
+  $bad = [System.Collections.Generic.List[string]]::new()
+  $file = if ($ws) { Join-Path (Join-Path $ws '.github') 'window-guard-allow' } else { '' }
+  if ($file -and (Test-Path -LiteralPath $file -PathType Leaf)) {
+    foreach ($raw in [System.IO.File]::ReadAllLines($file)) {
+      $line = $raw.Trim()
+      if (-not $line -or $line.StartsWith('#')) { continue }
+      try {
+        $null = [regex]::new($line)
+        $good.Add($line)
+      } catch {
+        $bad.Add($line)
+      }
+    }
+  }
+  return [pscustomobject]@{ Good = $good.ToArray(); Bad = $bad.ToArray() }
+}
+
+# Whether one of the patterns matches the window's class, its title or a program of its chain below the worker.
+function Test-AllowedWindow($rec, [string[]] $patterns) {
+  if ($patterns.Count -eq 0) { return $false }
+  $subjects = @("$($rec.class)", "$($rec.title)") + @(Get-ChainBelowWorker $rec)
+  foreach ($p in $patterns) {
+    foreach ($s in $subjects) {
+      if ($s -and $s -match $p) { return $true }
+    }
+  }
+  return $false
 }
 
 if ($Ensure -eq $Report) {
@@ -156,12 +207,24 @@ if ($hits.Count -eq 0) {
   Write-Output 'window-guard: this job opened no window'
   exit 0
 }
+$list = Read-AllowList $Workspace
+foreach ($b in $list.Bad) {
+  Write-Output "window-guard: .github/window-guard-allow: '$b' is no valid regular expression, skipped"
+}
+$allow = @($list.Good)
+$allowed = 0
 foreach ($h in $hits) {
+  if (Test-AllowedWindow $h $allow) { $allowed++; continue }
   $names = @($h.chain | ForEach-Object { $_.name })
   $upto = [array]::IndexOf($names, 'Runner.Worker.exe')
   $shown = if ($upto -ge 0) { $names[0..$upto] } else { $names }
   $title = if ($h.title) { " '$($h.title)'" } else { '' }
   Write-Output "::warning title=window-guard::$($h.at) $($h.class)$title opened by $($shown -join ' <- ')"
 }
-Write-Output "window-guard: this job opened $($hits.Count) window(s); a step that starts a console program with a console of its own does (CREATE_NO_WINDOW, Start-Process -NoNewWindow, a GUI-subsystem helper avoid it)"
+$summary = "window-guard: this job opened $($hits.Count) window(s)"
+if ($allowed -gt 0) { $summary += ", $allowed allowed (.github/window-guard-allow)" }
+if ($allowed -lt $hits.Count) {
+  $summary += '; a step that starts a console program with a console of its own does (CREATE_NO_WINDOW, Start-Process -NoNewWindow, a GUI-subsystem helper avoid it)'
+}
+Write-Output $summary
 exit 0
