@@ -61,26 +61,42 @@ return function(H)
   end
 
   -- setup() before lazydev loads: the first `require("lazydev.pkg")` comes back already seeded (a stand-in module
-  -- on the runtimepath; `User LazyLoad` was too late in the real config, lazydev had asked git by then)
+  -- on the runtimepath; `User LazyLoad` was too late in the real config, lazydev had asked git by then). A searcher
+  -- sits in front of preload here and finds the module, the way lazy.nvim's loader does in testing.nvim's child
+  -- editor (a preload hook was passed over there).
   local fake_rt = base .. "/fake_rt"
   vim.fn.mkdir(fake_rt .. "/lua/lazydev", "p")
   H.write(fake_rt .. "/lua/lazydev/pkg.lua", "return { resolved = {} }\n")
-  vim.opt.rtp:prepend(fake_rt)
+  local function front(name)
+    if name == "lazydev.pkg" then
+      return loadfile(fake_rt .. "/lua/lazydev/pkg.lua")
+    end
+    return nil
+  end
+  table.insert(package.loaders, 1, front)
   package.loaded["lazydev.pkg"] = nil
   forbid()
   local pre_ok, pre_err = pcall(function()
     lr.setup()
-    ok(package.preload["lazydev.pkg"] ~= nil, "setup() waits for lazydev.pkg")
+    local hook = lr._searcher
+    ok(
+      hook ~= nil and package.loaders[1] == hook,
+      "setup() waits for lazydev.pkg in front of the searchers"
+    )
     local mod = require("lazydev.pkg")
     eq(mod.resolved[lr.key(cwd)], false, "the first require comes back seeded")
-    eq(package.preload["lazydev.pkg"], nil, "the hook is one-shot")
+    eq(lr._searcher, nil, "the hook is one-shot")
+    ok(not vim.tbl_contains(package.loaders, hook), "and gone from package.loaders")
     eq(require("lazydev.pkg"), mod, "require keeps the real module")
   end)
   restore()
   pcall(vim.api.nvim_del_augroup_by_name, "config_lazydev_root")
-  package.preload["lazydev.pkg"] = nil
   package.loaded["lazydev.pkg"] = real_pkg
-  vim.opt.rtp:remove(fake_rt)
+  for i = #package.loaders, 1, -1 do
+    if package.loaders[i] == front then
+      table.remove(package.loaders, i)
+    end
+  end
   if not pre_ok then
     error(pre_err, 0)
   end
