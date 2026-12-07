@@ -163,6 +163,18 @@ return {
         --   context_rows = 4,
         -- },
       },
+
+      -- COMMANDS AND KEYMAPS (reference, from dap.nvim's docs/BINDINGS.md).
+      -- Keymaps (keymaps.enable, under keymaps.prefix; default prefix
+      -- <leader>d, here <leader>da): <leader>dc continue, <leader>ds step over,
+      -- <leader>di step into, <leader>do step out, <leader>dt terminate,
+      -- <leader>dr restart, <leader>db toggle breakpoint, <leader>dB
+      -- conditional breakpoint, <leader>dL log point, <leader>dl list
+      -- breakpoints, <leader>du toggle UI, <leader>de evaluate (n, v),
+      -- <leader>dR REPL, <leader>dm memory view, <leader>dM memory window.
+      -- :Dap {sub}: continue, step-over, step-into, step-out, terminate,
+      --   restart, toggle-breakpoint, conditional-breakpoint, log-point,
+      --   list-breakpoints, toggle-ui, eval, repl, memory, memory-window.
       -- dap.nvim's own Lua module is "wkddap", not "dap" -- it depends on
       -- nvim-dap, which itself owns the top-level `dap` module (lua/dap.lua)
       -- and several submodule names (dap.ui, dap.utils) that would otherwise
@@ -285,6 +297,14 @@ return {
       -- How `:Debug` with no arguments renders the category overview: "float"
       -- (scrollable window, q/<Esc> to close) | "notify" (one notification).
       -- overview = "float",
+
+      -- COMMANDS AND KEYMAPS (reference, from debugging.nvim's docs/BINDINGS.md).
+      -- Keymaps (views.keymaps, under the prefix, default <lt>): <lt>m
+      -- messages, <lt>n unfiltered, <lt>e errors only, <lt>c capture to file +
+      -- clipboard, <lt>f to file, <lt>y to clipboard, <lt>x close the views.
+      -- :Debug {sub}: messages, noice, report, autocmds, inspect, cursor,
+      --   dump, keylogger, indent, markdown, module, proc, performance,
+      --   neotree, filetree, neotest, health.
     },
   },
 
@@ -323,7 +343,7 @@ return {
       --   -- Named profile applied to 'diffopt' once at setup(); nil leaves
       --   -- 'diffopt' alone. :DiffProfile works regardless.
       --   diffopt_profile = nil, -- "minimal" | "context" | "review" | "strict"
-      --   algorithm = "histogram", -- vim.diff algorithm
+      --   algorithm = "histogram", -- vim.diff algorithm: "myers" | "minimal" | "patience" | "histogram"
       --   ctxlen = 3, -- context lines per hunk
       --   -- Word/char-level DiffText highlighting in view=inline/float.
       --   word_diff = true,
@@ -394,6 +414,13 @@ return {
       -- action list; { key = "<lhs>" }: on that key in the tree buffer as well;
       -- false: not offered.
       -- tree = true,
+
+      -- COMMANDS AND KEYMAPS (reference, from diff.nvim's docs/BINDINGS.md).
+      -- Keymaps: <Esc><Esc> leaves diff mode (buffer scope, exit.key /
+      -- exit.scope); q / <Esc> close a diff float. No other key by default.
+      -- :[range]Diff [target=] [source=] [base=] [view=] [output=],
+      -- :DiffClear, :DiffBuffers, :DiffOrig, :DiffHistory, :DiffExit
+      --   (every name renameable).
     },
   },
 
@@ -777,6 +804,25 @@ return {
     --   -- right-click menu from composing the LSP fly-outs.
     --   integrations = { ui_menu = true },
     -- },
+
+    -- COMMANDS AND KEYMAPS (reference, from lsp.nvim's docs/BINDINGS.md).
+    -- Keymaps: buffer-local on LspAttach (keymaps.preset "default" |
+    -- "minimal" | "none", keymaps.map.<action>), e.g. lsa code action,
+    -- ]d / [d diagnostics, <C-b> signature toggle (i, n); full table in the doc.
+    -- :Lsp {sub}: status, servers, info, health, doctor, start, stop, restart,
+    --   force-restart, recover, format, diag, workspace, root, hints,
+    --   lightbulb, winbar, implement, peek, help, autorestart, log.
+    -- Legacy aliases (usrcmds.legacy_aliases): :LspStatus, :LspInfo, :LspLog,
+    --   :LspRecover, :LspForceRestart, :LspStartHere, :LspFormat,
+    --   :LspFormatOn, :LspFormatStatus, :LspFormatWhich,
+    --   :LspWorkspaceDiagnostics, :LspWorkspaceDiagnosticsOn,
+    --   :LspWorkspaceDiagnosticsStatus, :DiagQF, :DiagNextQF, :DiagNextLoc.
+    -- Not aliases: :LspDoctor, :LspMdHints. Filetype-bound: :LintAndFormat,
+    --   :CmpReloadWords, :EslintFix, :MdFormat, :MdRebuildWords,
+    --   :LuaLsReloadLibrary, :TypeDefGoTo, :TypeDefFindInNodeModules,
+    --   :AstroBuild, :AstroBuildCancel, :AstroPreview, :AstroDevStart,
+    --   :AstroDevStop, :AstroNewComponent, :AstroListComponents,
+    --   :AstroFindUsage, :AstroCheckStructure.
   },
 
   {
@@ -1067,6 +1113,14 @@ return {
       -- Tell hover.nvim who imports the module under the cursor (soft: a no-op
       -- without hover.nvim); false registers nothing.
       -- hover = true,
+
+      -- COMMANDS AND KEYMAPS (reference, from insights.nvim's docs/BINDINGS.md).
+      -- Keymaps (opt-in): <leader>fi fileinfo float (fileinfo.keymap),
+      -- <leader>ps / <leader>pS symbol picker telescope / fzf-lua
+      -- (keymaps.symbols_*); report buffers have local q / gf / ? / gd / gp.
+      -- :Insights {sub}: clipboard, fileinfo, cache, compress, imports,
+      --   conflicts, todos, unimported, devserver, symbols, metrics, smells,
+      --   tree, count (`commands = false` registers none).
     },
   },
 
@@ -1131,6 +1185,16 @@ return {
       --       },
       --     },
       --   }
+      -- COMMANDS AND KEYMAPS (reference, from runtime-analysis' docs/BINDINGS.md).
+      -- Keymaps: none.
+      -- :RA {sub}: request, send, yank, cancel, history, traffic, env, import,
+      --   export, provenance, startup, inspect, usage, loaded, telemetry.
+      -- :RATelemetry {sub}: status, start, stop, reset, flush, disable,
+      --   enable, disabled, coverage, export, export-all, open, compare,
+      --   startup, flamegraph, cost, snapshot, snapshots, snapshot-compare,
+      --   setup, full.
+      -- Also :RARequest, :RASend, :RATelemetryStartAll, :RATelemetryStopAll,
+      --   :RATelemetryResetAll, :RATelemetrySetupAll, :RATelemetrySetupAllFull.
       opts.telemetry = require("config.telemetry").build()
       return opts
     end,
@@ -1219,6 +1283,14 @@ return {
       --   unignore = "U",
       --   help = "?",
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from recommender's docs/BINDINGS.md).
+      -- Keymaps: <leader>lr open, <leader>lR replace mode, <leader>lrr regex,
+      -- <leader>lrt treesitter, <leader>lrj javascript, <leader>lrp python,
+      -- <leader>lrh regex threshold 5, <leader>lrc project scope; the float
+      -- has local keys (above).
+      -- :Recommender [regex|treesitter|javascript|python] [-r] [-c],
+      -- :Replace.
     },
   },
 
@@ -1372,6 +1444,13 @@ return {
       -- Structured debug logging at the decision points (why nothing lit up),
       -- via lib.nvim.logger (`:LibLogger`).
       -- debug = false,
+
+      -- COMMANDS AND KEYMAPS (reference, from spotlight's docs/BINDINGS.md).
+      -- Keymaps (keymaps.<action>): <leader>sk toggle here (n, x), <leader>sK
+      -- toggle everywhere (n, x), <leader>sL list, <leader>sC clear,
+      -- <leader>sq quickfix, <leader>sW whole-line, ]k / [k next / prev.
+      -- :Spotlight {sub}: toggle, here, add, remove, clear, list, next, prev,
+      --   qf, yank, line, lock, map, sets, winopt, persist, refresh.
     },
   },
 
@@ -1475,6 +1554,11 @@ return {
       -- Normal-mode entry-point keymaps, `:Cmdlog` subcommand -> lhs ("" = bare
       -- `:Cmdlog`). Empty so the plugin never claims a leader key on its own.
       -- keymaps = {}, -- e.g. { [""] = "<leader>hc", favorites = "<leader>hf" }
+
+      -- COMMANDS AND KEYMAPS (reference, from cmdlog's docs/BINDINGS.md).
+      -- Keymaps: none by default (`keymaps` above).
+      -- :Cmdlog [sub]: full, nvim, nvim-full, shell, shell-full, favorites,
+      --   project, lua, stats, risky, export, import.
     },
   },
 
@@ -1543,6 +1627,12 @@ return {
       --     help = "g?",
       --   },
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from rules.nvim's docs/BINDINGS.md).
+      -- Keymaps: none global; the views have their own (above).
+      -- :Rules {sub}: check, gate, show, stats, catalog, agent, review, waive,
+      --   unwaive, messages, new, set, retire, reinstate, move, list, renew.
+      -- :RulesVault {sub}: open, clipboard, link, find, grep, tree, cdx, create.
     },
   },
   {
@@ -1612,6 +1702,14 @@ return {
         -- `--export-remote=always|never|ask` decides (default always). See testing.nvim docs/CI.md.
         -- export_remote = "always",
       },
+
+      -- COMMANDS AND KEYMAPS (reference, from testing.nvim's docs/BINDINGS.md).
+      -- Keymaps: none by default; opt-in actions keymaps.<action> = "<lhs>":
+      -- hover, run, nearest, debug, file, last, failed, watch.
+      -- :Testing {sub}: hover, run, nearest, debug, file, last, failed, watch,
+      --   surface, terminal, list, init, migrate, conformance, budget, ci,
+      --   export, act, lint, sheet, release, assistant, cache, health, config,
+      --   doctor.
     },
   },
 }
