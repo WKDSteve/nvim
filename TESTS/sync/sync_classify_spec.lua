@@ -68,6 +68,51 @@ return function(H)
     local empty = C.parse_status("")
     eq(empty.changed, 0, "empty text")
     eq(C.parse_status(nil).ahead, 0, "nil text")
+
+    -- short_status: the `git status -sb` lines of the triage preview, from the same text
+    eq(
+      C.short_status(
+        track(
+          0,
+          0,
+          "1 .M N... 100644 100644 100644 aaa bbb lua/with space.lua",
+          "2 R. N... 100644 100644 100644 aaa bbb R100 new name.lua",
+          "old name.lua",
+          "u UU N... 100644 100644 100644 100644 aaa bbb ccc conflict.lua",
+          "? untracked file.txt",
+          "! ignored.log"
+        )
+      ),
+      {
+        "## main...origin/main",
+        " M lua/with space.lua",
+        "R  old name.lua -> new name.lua",
+        "UU conflict.lua",
+        "?? untracked file.txt",
+      },
+      "short_status: entries like -s, the rename with its old name, ignored left out"
+    )
+    eq(
+      C.short_status(track(2, 3))[1],
+      "## main...origin/main [ahead 2, behind 3]",
+      "ahead and behind"
+    )
+    eq(C.short_status(track(2, 0))[1], "## main...origin/main [ahead 2]", "only ahead")
+    eq(C.short_status(track(0, 1))[1], "## main...origin/main [behind 1]", "only behind")
+    eq(
+      C.short_status(z(HEAD, "# branch.head main", "# branch.upstream origin/main")),
+      { "## main...origin/main [gone]" },
+      "an upstream without ahead/behind is gone"
+    )
+    eq(C.short_status(z(HEAD, "# branch.head main")), { "## main" }, "no upstream")
+    eq(C.short_status(z(HEAD, "# branch.head (detached)")), { "## HEAD (no branch)" }, "detached")
+    eq(
+      C.short_status(z("# branch.oid (initial)", "# branch.head main")),
+      { "## No commits yet on main" },
+      "no commit yet"
+    )
+    eq(C.short_status(""), {}, "short_status: empty text")
+    eq(C.short_status(nil), {}, "short_status: nil text")
     ---@diagnostic disable-next-line: param-type-mismatch -- deliberately not a string
     eq(C.parse_status(42).behind, 0, "a non-string")
   end

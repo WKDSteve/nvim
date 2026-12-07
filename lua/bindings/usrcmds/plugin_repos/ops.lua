@@ -394,27 +394,42 @@ function M.sync_incoming_files(path, timeout_ms, on_done)
   )
 end
 
----`git log --oneline` of a revision range (for the triage preview).
+---Most commits listed per side by `sync_log_both`.
+M.SYNC_LOG_PER_SIDE = 30
+
+---Commits fetched in all by `sync_log_both` before each side is cut to `SYNC_LOG_PER_SIDE` (git
+---cannot limit the two sides of a symmetric range separately).
+M.SYNC_LOG_TOTAL = 300
+
+---Both sides of `HEAD...@{u}` in one `git log --left-right --oneline` (for the triage preview):
+---`incoming` = `HEAD..@{u}`, `outgoing` = `@{u}..HEAD`, newest first, at most
+---`SYNC_LOG_PER_SIDE` each. Both empty when git fails (no upstream, ...).
 ---@param path string
----@param range string  e.g. `HEAD..@{u}`
 ---@param timeout_ms integer
----@param on_done fun(lines: string[])
+---@param on_done fun(incoming: string[], outgoing: string[])
 ---@return { stop: fun() }
-function M.sync_log(path, range, timeout_ms, on_done)
-  return M.git_async(
-    path,
-    { "log", "--oneline", "--no-color", "--max-count=30", range },
-    { timeout_ms = timeout_ms, read_only = true },
-    function(run)
-      local lines = {}
-      if run.code == 0 then
-        for line in run.stdout:gmatch("[^\r\n]+") do
-          lines[#lines + 1] = line
+function M.sync_log_both(path, timeout_ms, on_done)
+  return M.git_async(path, {
+    "log",
+    "--left-right",
+    "--oneline",
+    "--no-color",
+    "--max-count=" .. M.SYNC_LOG_TOTAL,
+    "HEAD...@{u}",
+  }, { timeout_ms = timeout_ms, read_only = true }, function(run)
+    local incoming, outgoing = {}, {}
+    if run.code == 0 then
+      for line in run.stdout:gmatch("[^\r\n]+") do
+        local side, rest = line:match("^([<>]) (.*)$")
+        if side == ">" and #incoming < M.SYNC_LOG_PER_SIDE then
+          incoming[#incoming + 1] = rest
+        elseif side == "<" and #outgoing < M.SYNC_LOG_PER_SIDE then
+          outgoing[#outgoing + 1] = rest
         end
       end
-      on_done(lines)
     end
-  )
+    on_done(incoming, outgoing)
+  end)
 end
 
 ---Run `worker(item, done)` over `items` with at most `jobs` in flight (unlike

@@ -44,7 +44,7 @@ end
 -- ── Preview ───────────────────────────────────────────────────────────────────
 
 ---@class MyPlugins.SyncPreviewParts
----@field status string[]      `git status -sb`
+---@field status string[]      `git status -sb` lines (built from the porcelain v2 status)
 ---@field incoming string[]    `git log --oneline HEAD..@{u}`
 ---@field outgoing string[]    `git log --oneline @{u}..HEAD`
 ---@field blocking string[]    Local changes that the incoming commits also touch (dirty_blocked).
@@ -93,59 +93,56 @@ function M.preview_lines(rec, parts)
   return lines
 end
 
----@param text string
----@return string[]
-local function split_lines(text)
-  local out = {}
-  for line in text:gmatch("[^\r\n]+") do
-    out[#out + 1] = line
-  end
-  return out
-end
-
----Load the preview of one record (several git calls, one after the other) into `rec.preview`.
+---Load the preview of one record into `rec.preview`. The status is the one the record was
+---classified from (`rec.status_raw`) when it has one, and both log sides come from one
+---`git log --left-right`: a record fresh from a sync costs one git process (a `dirty_blocked`
+---one without known blockers one more, the incoming files). A record read back from the saved
+---result has no status and asks git for it.
 ---@param rec MyPlugins.SyncRecord
 ---@param on_done fun()
 function M.load_preview(rec, on_done)
   local t = M.PREVIEW_TIMEOUT_MS
   ---@type MyPlugins.SyncPreviewParts
   local parts = { status = {}, incoming = {}, outgoing = {}, blocking = {} }
-  ops.git_async(rec.path, { "status", "-sb" }, { timeout_ms = t, read_only = true }, function(run)
-    if run.code == 0 then
-      parts.status = split_lines(run.stdout)
-    end
-    ops.sync_log(rec.path, "HEAD..@{u}", t, function(incoming)
-      parts.incoming = incoming
-      ops.sync_log(rec.path, "@{u}..HEAD", t, function(outgoing)
-        parts.outgoing = outgoing
-        local function done()
-          rec.preview_parts = parts
-          rec.preview = M.preview_lines(rec, parts)
-          on_done()
-        end
-        if rec.state ~= "dirty_blocked" then
-          done()
-          return
-        end
-        if rec.blocking then
-          -- the pull's own re-check found them a moment ago: no second status + diff
-          parts.blocking = rec.blocking
-          parts.blocking_known = true
-          done()
-          return
-        end
-        ops.sync_status(rec.path, t, function(text)
-          local mine = text and classify.parse_status(text).files or nil
-          ops.sync_incoming_files(rec.path, t, function(theirs)
-            -- the same rule as `after_pull`: an untracked directory (`d/`) blocks when anything
-            -- incoming lives below it
-            parts.blocking = classify.blocking_files(mine, theirs)
-            parts.blocking_known = mine ~= nil and theirs ~= nil
-            done()
-          end)
-        end)
+
+  ---@param raw string|nil
+  local function with_status(raw)
+    parts.status = classify.short_status(raw)
+    ops.sync_log_both(rec.path, t, function(incoming, outgoing)
+      parts.incoming, parts.outgoing = incoming, outgoing
+      local function done()
+        rec.preview_parts = parts
+        rec.preview = M.preview_lines(rec, parts)
+        on_done()
+      end
+      if rec.state ~= "dirty_blocked" then
+        done()
+        return
+      end
+      if rec.blocking then
+        -- the pull's own re-check found them a moment ago: no second diff
+        parts.blocking = rec.blocking
+        parts.blocking_known = true
+        done()
+        return
+      end
+      local mine = raw and classify.parse_status(raw).files or nil
+      ops.sync_incoming_files(rec.path, t, function(theirs)
+        -- the same rule as `after_pull`: an untracked directory (`d/`) blocks when anything
+        -- incoming lives below it
+        parts.blocking = classify.blocking_files(mine, theirs)
+        parts.blocking_known = mine ~= nil and theirs ~= nil
+        done()
       end)
     end)
+  end
+
+  if rec.status_raw then
+    with_status(rec.status_raw)
+    return
+  end
+  ops.sync_status(rec.path, t, function(text)
+    with_status(text)
   end)
 end
 

@@ -70,6 +70,7 @@ local M = {}
 ---@field preview string[]|nil  Triage preview lines (filled by the dashboard, never persisted).
 ---@field blocking string[]|nil  The changed files in the way of the pull, as the pull's re-check found them (`dirty_blocked` only); the triage preview shows them without asking git again. Never persisted.
 ---@field preview_parts MyPlugins.SyncPreviewParts|nil  The git output `preview` was built from (`MyPlugins.SyncPreviewParts`), kept so the header can be rebuilt after a skip; never persisted.
+---@field status_raw string|nil  The `git status --porcelain=v2 --branch -z` text the record was classified from (or the failed pull re-read); the triage preview shows it without asking git again. Never persisted.
 
 --- Order of the problem states in the dashboard (most blocking first).
 ---@type MyPlugins.SyncState[]
@@ -188,6 +189,91 @@ function M.parse_status(raw)
     -- "!" (ignored) and anything unknown: not interesting here.
   end
   return st
+end
+
+---The lines `git status -sb` would print, built from `git status --porcelain=v2 --branch -z`
+---output (the triage preview shows the status the record was classified from instead of asking
+---git again). Pure. Paths stay raw (never C-quoted); ignored entries are left out.
+---@param raw string|nil
+---@return string[]
+function M.short_status(raw)
+  if type(raw) ~= "string" or raw == "" then
+    return {}
+  end
+  local head, upstream, ab, initial = nil, nil, nil, false
+  local entries = {}
+  ---@param xy string
+  ---@return string
+  local function code(xy)
+    return (xy:gsub("%.", " "))
+  end
+  local fields = vim.split(raw, "\0", { plain = true })
+  local i, n = 1, #fields
+  while i <= n do
+    local f = fields[i]
+    i = i + 1
+    local c = f:sub(1, 1)
+    if c == "#" then
+      local key, value = f:match("^# (%S+) ?(.*)$")
+      if key == "branch.head" then
+        head = value
+      elseif key == "branch.oid" then
+        initial = value == "(initial)"
+      elseif key == "branch.upstream" then
+        upstream = value ~= "" and value or nil
+      elseif key == "branch.ab" then
+        local a, b = value:match("^%+(%d+) %-(%d+)$")
+        if a and b then
+          ab = { ahead = tonumber(a) or 0, behind = tonumber(b) or 0 }
+        end
+      end
+    elseif c == "1" then
+      local xy, path = f:match("^1 (%S+) %S+ %S+ %S+ %S+ %S+ %S+ (.*)$")
+      if xy then
+        entries[#entries + 1] = code(xy) .. " " .. path
+      end
+    elseif c == "2" then
+      local xy, path = f:match("^2 (%S+) %S+ %S+ %S+ %S+ %S+ %S+ %S+ (.*)$")
+      local orig = fields[i]
+      i = i + 1 -- the original path is its own field
+      if xy then
+        entries[#entries + 1] = ("%s %s -> %s"):format(code(xy), orig or "?", path)
+      end
+    elseif c == "u" then
+      local xy, path = f:match("^u (%S+) %S+ %S+ %S+ %S+ %S+ %S+ %S+ %S+ (.*)$")
+      if xy then
+        entries[#entries + 1] = code(xy) .. " " .. path
+      end
+    elseif c == "?" then
+      local path = f:match("^%? (.*)$")
+      if path then
+        entries[#entries + 1] = "?? " .. path
+      end
+    end
+  end
+  local header
+  if head == nil or head == "(detached)" then
+    header = "## HEAD (no branch)"
+  elseif initial then
+    header = "## No commits yet on " .. head
+  else
+    header = "## " .. head
+  end
+  if upstream and head ~= "(detached)" then
+    header = header .. "..." .. upstream
+    if not ab then
+      header = header .. " [gone]"
+    elseif ab.ahead > 0 and ab.behind > 0 then
+      header = ("%s [ahead %d, behind %d]"):format(header, ab.ahead, ab.behind)
+    elseif ab.ahead > 0 then
+      header = ("%s [ahead %d]"):format(header, ab.ahead)
+    elseif ab.behind > 0 then
+      header = ("%s [behind %d]"):format(header, ab.behind)
+    end
+  end
+  local lines = { header }
+  vim.list_extend(lines, entries)
+  return lines
 end
 
 ---@param st MyPlugins.SyncStatus
@@ -339,6 +425,8 @@ function M.after_pull(rec, ok, err, after, incoming)
     out.state, out.pulled, out.detail =
       "pulled", rec.behind, ("pulled %d commit(s)"):format(rec.behind)
     out.behind = 0
+    -- the pull moved HEAD: the status it was classified from is no longer the repo's
+    out.status_raw = nil
     return out
   end
   local first = err and vim.trim((err:match("^[^\r\n]*") or "")) or ""

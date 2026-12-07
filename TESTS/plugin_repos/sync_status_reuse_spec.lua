@@ -3,8 +3,9 @@
 -- `ops.git_async` is replaced by a stand-in that answers like git for one repo that is behind and blocked by an
 -- untracked file the incoming commit brings. testing perf (2026-11-20/21) counted four `git status --porcelain=v2`
 -- and two `git diff --name-only HEAD...@{u}` for that one repo: the classification, again right after the failed
--- pull, and again (with the diff) for the triage preview. Now the pull reuses the status it was classified from while
--- that is recent, and the preview shows the blocking files the pull's re-check found. Nothing real starts.
+-- pull, and again (with the diff) for the triage preview, plus `status -sb` and two `git log` there. Now the pull
+-- reuses the status it was classified from while that is recent, and the preview shows that status and the blocking
+-- files the pull's re-check found, with one `git log --left-right` for both sides. Nothing real starts.
 ---@diagnostic disable: duplicate-set-field
 
 ---@param H table
@@ -109,13 +110,26 @@ local function spec(H)
     ok(loaded, "the preview loaded")
     eq(count("status --porcelain=v2"), 0, "the preview asks for no status")
     eq(count("diff --name-only"), 0, "the preview asks for no diff")
+    eq(count("status"), 0, "nor a `status -sb`: the header comes from the classification's status")
+    eq(count("log --left-right"), 1, "both log sides in one call")
+    eq(
+      #calls,
+      1,
+      "one git process for the whole preview (testing perf counted 7 in one step with the sync)"
+    )
+    eq(
+      rec.preview_parts.status,
+      { "## main...origin/main [behind 1]", "?? NEW.md" },
+      "the status lines read like `git status -sb`"
+    )
     eq(rec.preview_parts.blocking, { "NEW.md" }, "it shows the blocking file")
     ok(rec.preview_parts.blocking_known, "as known")
 
     -- the saved result never carries it (a dashboard opened later asks git)
     local saved_state = vim.json.decode(table.concat(vim.fn.readfile(state_path), "\n"))
     eq(saved_state.records[1].blocking, nil, "not persisted")
-    rec.blocking = nil
+    eq(saved_state.records[1].status_raw, nil, "the status text is not persisted either")
+    rec.blocking, rec.status_raw = nil, nil
     rec.preview, rec.preview_parts = nil, nil
     calls = {}
     loaded = false
@@ -126,6 +140,7 @@ local function spec(H)
       return loaded
     end, 5)
     eq(count("status --porcelain=v2"), 1, "without it the preview asks git")
+    eq(count("log --left-right"), 1, "and still one log for both sides")
     eq(rec.preview_parts.blocking, { "NEW.md" }, "and finds the same file")
 
     -- an older status is asked for again after the failed pull

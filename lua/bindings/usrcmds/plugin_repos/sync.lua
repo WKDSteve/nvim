@@ -259,6 +259,7 @@ local function status_record(repo, fetch_err, opts, on_done)
     end
     if st then
       taken[rec] = { st = st, at = loop.hrtime() }
+      rec.status_raw = text
     end
     on_done(rec)
   end)
@@ -309,6 +310,10 @@ local function pull_record(rec, opts, on_done)
       return
     end
     set(ops.sync_status(rec.path, t, function(text)
+      if text then
+        -- the newer status is the one the preview should show (after_pull copies `rec`)
+        rec.status_raw = text
+      end
       with_status(text and classify.parse_status(text) or nil)
     end))
   end))

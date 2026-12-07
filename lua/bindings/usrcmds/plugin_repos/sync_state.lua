@@ -38,7 +38,7 @@ local function valid_record(r)
     and type(r.state) == "string"
 end
 
----Write the result. `records` are copied without their `preview`/`preview_parts`/`blocking`.
+---Write the result. `records` are copied without their `preview`/`preview_parts`/`blocking`/`status_raw`.
 ---@param dir string
 ---@param records MyPlugins.SyncRecord[]
 ---@param opts? { path?: string, dry_run?: boolean, now?: integer }
@@ -53,6 +53,7 @@ function M.save(dir, records, opts)
     copy.preview = nil
     copy.preview_parts = nil
     copy.blocking = nil
+    copy.status_raw = nil
     clean[#clean + 1] = copy
   end
   ---@type MyPlugins.SyncSaved
