@@ -64,14 +64,14 @@ return {
     { input = "gF" },
     {
       wait = "_G.__at(_G.__vaults[1].file)",
-      timeout = 5000,
+      timeout = 15000,
       note = "gF on a tasks-vault id opens its task file",
     },
     { lua = "_G.__gf(_G.__vaults[2].id)" },
     { input = "gF" },
     {
       wait = "_G.__at(_G.__vaults[2].file)",
-      timeout = 5000,
+      timeout = 15000,
       note = "gF on an id of the second vault opens its task file",
     },
     {

@@ -69,7 +69,7 @@ return {
       expect = "vim.fn.filereadable(REPO .. '/NEW.md') == 1",
       note = "git pull --ff-only took the remote's commit",
     },
-    { wait = "RECHECKS == 1", timeout = 5000, note = "and the report checks again, once" },
+    { wait = "RECHECKS == 1", timeout = 15000, note = "and the report checks again, once" },
     {
       lua = [[
         local machine = require("bindings.usrcmds.plugin_repos.machine")

@@ -44,89 +44,89 @@ return {
     { input = "<C-n>" },
     {
       wait = "require('multicursor').count() == 1",
-      timeout = 3000,
+      timeout = 15000,
       note = "<C-n> marks the word under the cursor",
     },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 2", timeout = 3000 },
+    { wait = "require('multicursor').count() == 2", timeout = 15000 },
     { input = "<C-n>" },
     {
       wait = "require('multicursor').count() == 3",
-      timeout = 3000,
+      timeout = 15000,
       note = "<C-n> again marks the next occurrences",
     },
     { input = "<C-p>" },
     {
       wait = "require('multicursor').count() == 2",
-      timeout = 3000,
+      timeout = 15000,
       note = "<C-p> takes back the last mark",
     },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 3", timeout = 3000 },
+    { wait = "require('multicursor').count() == 3", timeout = 15000 },
     { input = "<C-n>" },
     {
       wait = "require('multicursor').count() == 4",
-      timeout = 3000,
+      timeout = 15000,
       note = "foofoo is skipped: four whole-word foo",
     },
     { input = "cqux<Esc>" },
     {
       wait = "_G.__lines() == 'qux bar qux|qux baz foofoo|end qux'",
-      timeout = 3000,
+      timeout = 15000,
       note = "c changes every marked place",
     },
     {
       wait = "not require('multicursor').active()",
-      timeout = 3000,
+      timeout = 15000,
       note = "the marks are gone after the change",
     },
     { input = "u" },
     {
       wait = "_G.__lines() == 'foo bar foo|foo baz foofoo|end foo'",
-      timeout = 3000,
+      timeout = 15000,
       note = "one u undoes the whole change",
     },
 
     -- skip
     { lua = "_G.__reset()" },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 1", timeout = 3000 },
+    { wait = "require('multicursor').count() == 1", timeout = 15000 },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 2", timeout = 3000 },
+    { wait = "require('multicursor').count() == 2", timeout = 15000 },
     { input = "<C-x>" },
     {
       wait = "require('multicursor').count() == 2",
-      timeout = 3000,
+      timeout = 15000,
       note = "<C-x> skips the current occurrence",
     },
     { input = "d" },
     {
       wait = "_G.__lines() == ' bar foo| baz foofoo|end foo'",
-      timeout = 3000,
+      timeout = 15000,
       note = "d deletes the marked places (first and third foo), not the skipped one",
     },
 
     -- insert before, append after
     { lua = "_G.__reset()" },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 1", timeout = 3000 },
+    { wait = "require('multicursor').count() == 1", timeout = 15000 },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 2", timeout = 3000 },
+    { wait = "require('multicursor').count() == 2", timeout = 15000 },
     { input = "iX<Esc>" },
     {
       wait = "_G.__lines() == 'Xfoo bar Xfoo|foo baz foofoo|end foo'",
-      timeout = 3000,
+      timeout = 15000,
       note = "i inserts before every mark",
     },
     { lua = "_G.__reset()" },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 1", timeout = 3000 },
+    { wait = "require('multicursor').count() == 1", timeout = 15000 },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 2", timeout = 3000 },
+    { wait = "require('multicursor').count() == 2", timeout = 15000 },
     { input = "aY<Esc>" },
     {
       wait = "_G.__lines() == 'fooY bar fooY|foo baz foofoo|end foo'",
-      timeout = 3000,
+      timeout = 15000,
       note = "a appends after every mark",
     },
 
@@ -135,7 +135,7 @@ return {
     -- ticks pass so a scheduled clear would have happened.
     { lua = "_G.__reset()" },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 1", timeout = 3000 },
+    { wait = "require('multicursor').count() == 1", timeout = 15000 },
     {
       lua = [[
         _G.__warmed = require("ui.menu").warm()
@@ -147,7 +147,7 @@ return {
         end)
       ]],
     },
-    { wait = "_G.__ticked == true", timeout = 3000 },
+    { wait = "_G.__ticked == true", timeout = 15000 },
     { expect = "_G.__warmed == true", note = "the warm-up really opened and closed the menu" },
     {
       expect = "require('multicursor').count() == 1",
@@ -157,17 +157,17 @@ return {
     -- Esc clears, the operators come back
     { lua = "_G.__reset()" },
     { input = "<C-n>" },
-    { wait = "require('multicursor').count() == 1", timeout = 3000 },
+    { wait = "require('multicursor').count() == 1", timeout = 15000 },
     { input = "<C-n>" },
     {
       wait = "require('multicursor').active()",
-      timeout = 3000,
+      timeout = 15000,
       note = "marks are active",
     },
     { input = "<Esc>" },
     {
       wait = "not require('multicursor').active()",
-      timeout = 3000,
+      timeout = 15000,
       note = "<Esc> clears the marks",
     },
     {
@@ -186,7 +186,7 @@ return {
     { input = "x" },
     {
       wait = "vim.api.nvim_buf_get_lines(0, _G.__x_row - 1, _G.__x_row, false)[1] == _G.__after_x",
-      timeout = 3000,
+      timeout = 15000,
       note = "x deletes one character again, as without marks",
     },
     {

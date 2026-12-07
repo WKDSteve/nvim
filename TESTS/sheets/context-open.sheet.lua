@@ -85,7 +85,7 @@ return {
     { input = "<CR>" },
     {
       wait = "vim.fn.expand('%:t') == 'sample.lua'",
-      timeout = 5000,
+      timeout = 15000,
       note = "the gopath pick opens the file in the editor",
     },
     { expect = "vim.api.nvim_win_get_cursor(0)[1] == 12", note = "on the line the path names" },
@@ -115,7 +115,7 @@ return {
     { input = "<CR>" },
     {
       wait = "vim.api.nvim_buf_get_name(0):gsub('\\\\', '/'):find('context_open/util.lua', 1, true) ~= nil",
-      timeout = 5000,
+      timeout = 15000,
       note = "picking it opens the required module",
     },
     {

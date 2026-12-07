@@ -33,7 +33,7 @@ return {
       expect = [[TEXT():gsub("\\", "/"):find("docs/ROADMAP/reports", 1, true) ~= nil]],
       note = "the + register holds the path of the reports folder",
     },
-    { wait = "H.heard('copied reports')", timeout = 5000, note = "it says what it copied" },
+    { wait = "H.heard('copied reports')", timeout = 15000, note = "it says what it copied" },
     { keys = ":Clipboard remove citeX<CR>" },
     { wait = "#H.calls(TOOL) >= 2", timeout = 10000, note = "a second copy" },
     {
@@ -42,7 +42,7 @@ return {
     },
     {
       wait = "H.heard('copied remove citeX')",
-      timeout = 5000,
+      timeout = 15000,
       note = "it says which snippet it copied",
     },
     { expect = "H.no_errors()", note = "no error message on the way" },

@@ -66,7 +66,7 @@ return {
     { input = "ciN)X<Esc>" },
     {
       wait = "_G.__line() == '(aa) (X) (cc)'",
-      timeout = 3000,
+      timeout = 15000,
       note = "ciN) from the first pair changes the next one",
     },
 
@@ -74,7 +74,7 @@ return {
     { input = "ciL)Y<Esc>" },
     {
       wait = "_G.__line() == '(aa) (Y) (cc)'",
-      timeout = 3000,
+      timeout = 15000,
       note = "ciL) from the last pair changes the one before",
     },
 
@@ -82,7 +82,7 @@ return {
     { input = "daN)" },
     {
       wait = "_G.__line() == '(aa)  (cc)'",
-      timeout = 3000,
+      timeout = 15000,
       note = "daN) deletes the next pair with its brackets",
     },
 

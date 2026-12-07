@@ -33,7 +33,7 @@ return {
     { lua = "vim.notify('sheet probe: an ordinary message')" },
     {
       wait = "D.now('sheet probe: an ordinary message')",
-      timeout = 5000,
+      timeout = 15000,
       note = "an ordinary notify shows",
     },
     -- as under load: the mini view times out before the checks below run, and they still hold

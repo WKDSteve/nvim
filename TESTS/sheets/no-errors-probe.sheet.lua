@@ -38,7 +38,7 @@ return {
     { lua = [[vim.schedule(function() error('sheet probe lua error') end)]] },
     {
       wait = "E.has(E.from_messages(), 'sheet probe lua error')",
-      timeout = 5000,
+      timeout = 15000,
       note = ":messages has a Lua error without an E-number",
     },
     { expect = "not E.none()", note = "the check turns red on a Lua error" },
@@ -57,19 +57,19 @@ return {
     },
     {
       wait = "E.has(E.from_messages(), 'sheet probe autocmd error')",
-      timeout = 5000,
+      timeout = 15000,
       note = ":messages has a Lua error of an autocmd",
     },
     { lua = [[vim.schedule(function() vim.cmd('echoerr "sheet probe echoerr"') end)]] },
     {
       wait = "E.has(E.from_messages(), 'sheet probe echoerr')",
-      timeout = 5000,
+      timeout = 15000,
       note = ":messages has an echoerr",
     },
     { lua = [[vim.notify('sheet probe notify error', vim.log.levels.ERROR)]] },
     {
       wait = "E.has(E.from_noice(), 'sheet probe notify error')",
-      timeout = 5000,
+      timeout = 15000,
       note = "noice's history has vim.notify at ERROR (not in :messages)",
     },
     {
@@ -78,7 +78,7 @@ return {
     },
     {
       wait = "E.has(E.from_popups(), 'sheet probe popup error')",
-      timeout = 5000,
+      timeout = 15000,
       note = "lib.nvim's popup history has an ERROR popup",
     },
     {

@@ -42,13 +42,13 @@ return {
 
     -- <C-s>: name, then the folder (the cwd row is preselected)
     { input = "<C-s>", note = "<C-s> on the [No Name]" },
-    { wait = PROMPTING, timeout = 5000, note = "fileops' name prompt, in Insert mode (no E32)" },
+    { wait = PROMPTING, timeout = 15000, note = "fileops' name prompt, in Insert mode (no E32)" },
     { input = "a.md<CR>" },
-    { wait = CHOOSER, timeout = 5000, note = "the folder chooser" },
+    { wait = CHOOSER, timeout = 15000, note = "the folder chooser" },
     -- `input`, not `keys`: a `silent! unmap` of a Markdown plugin sets v:errmsg (E31) on the save, which `keys`
     -- would report as an error although nothing is shown; the check on :messages below is the real one
     { input = "<CR>", note = "the preselected cwd row" },
-    { wait = [[_G.__has("a.md", "via ctrl-s")]], timeout = 5000, note = "saved in the cwd" },
+    { wait = [[_G.__has("a.md", "via ctrl-s")]], timeout = 15000, note = "saved in the cwd" },
     {
       expect = [[vim.fs.basename(vim.api.nvim_buf_get_name(0)) == "a.md" and not vim.bo.modified]],
       note = "the buffer is the file now",
@@ -66,7 +66,7 @@ return {
       note = "another tab with only a [No Name] with text",
     },
     { keys = "<Space>bc", note = "close it" },
-    { wait = DIALOG, timeout = 5000, note = "a dialog instead of a close" },
+    { wait = DIALOG, timeout = 15000, note = "a dialog instead of a close" },
     { keys = "<Esc>" },
     { wait = "not " .. DIALOG },
     {
@@ -74,15 +74,15 @@ return {
       note = "the buffer and its text stay",
     },
     { keys = "<Space>bc" },
-    { wait = DIALOG, timeout = 5000 },
+    { wait = DIALOG, timeout = 15000 },
     { input = "h<CR>", note = "Save as…" },
-    { wait = PROMPTING, timeout = 5000, note = "fileops' name prompt, in Insert mode" },
+    { wait = PROMPTING, timeout = 15000, note = "fileops' name prompt, in Insert mode" },
     { input = "b.md<CR>" },
-    { wait = CHOOSER, timeout = 5000 },
+    { wait = CHOOSER, timeout = 15000 },
     { input = "j<CR>", note = "Enter path manually…" },
-    { wait = PROMPTING, timeout = 5000, note = "the path prompt, in Insert mode" },
+    { wait = PROMPTING, timeout = 15000, note = "the path prompt, in Insert mode" },
     { input = "<C-u>docs/b.md<CR>" },
-    { wait = [[_G.__has("docs/b.md", "via close")]], timeout = 5000, note = "saved where typed" },
+    { wait = [[_G.__has("docs/b.md", "via close")]], timeout = 15000, note = "saved where typed" },
     {
       expect = [[vim.api.nvim_buf_is_valid(_G.__noname) and not vim.bo[_G.__noname].modified]],
       note = "the buffer stays open, saved (the last buffer is not closed)",

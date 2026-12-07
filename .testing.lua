@@ -10,6 +10,13 @@ return {
     -- (testing.nvim docs/SHEETS.md). The smoke sheet checks that the config it starts is that root.
     user_config = "root",
   },
+  -- TESTS/sheets_spec.lua runs every sheet as a busted case (`sheet:<id>`, the name `testing sheets report` reads);
+  -- every other spec is sniffed as before. Its time limits are in its own header (`@timeout`), not here.
+  dialect = { ["TESTS/sheets_spec.lua"] = "busted", ["*"] = "auto" },
+  -- What a sheet's child editor reads through the spec's child (a `config = "user"` child inherits only the spec
+  -- child's environment): the config's paths (`REPOS_DIR`, `TASKS_VAULT`: gopath-task-ids and the :MyPlugins sheets)
+  -- and where the user's config and data are when they are set.
+  env_allow = { "REPOS_DIR", "TASKS_VAULT", "TESTING_USER_CONFIG", "TESTING_USER_DATA" },
   -- The `sync/` specs build real git repositories and run real git on them (TESTS/README.md): `sync_assist` takes
   -- ~26 s on an idle machine, and a git process on Windows gets several times slower while other sessions run their
   -- suites. The default 60 s per file turned a slow machine into a REGRESSION (2026-11-16, 131 s under load, before

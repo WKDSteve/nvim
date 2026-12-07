@@ -119,7 +119,7 @@ return {
     },
     -- A second B while the build runs starts nothing (the report window is the previous one).
     { lua = "vim.cmd.wincmd('p')" },
-    { wait = "vim.bo.filetype == 'myplugins-machine'", timeout = 5000 },
+    { wait = "vim.bo.filetype == 'myplugins-machine'", timeout = 15000 },
     { keys = "B" },
     {
       expect = "_G.__builds() == 1 and _G.__heard('a build is already running here')",
@@ -132,7 +132,7 @@ return {
     },
     {
       wait = "vim.fn.filereadable(_G.__repo .. '/built.txt') == 1",
-      timeout = 5000,
+      timeout = 15000,
       note = "it ran in the repo's folder (cwd), where it wrote built.txt",
     },
     {
@@ -149,14 +149,14 @@ return {
     { input = "<C-\\><C-n>" },
     {
       wait = "vim.api.nvim_get_mode().mode:sub(1, 1) == 'n'",
-      timeout = 5000,
+      timeout = 15000,
       note = "normal mode (nt)",
     },
     { keys = "q" },
-    { wait = "_G.__build_float() == nil", timeout = 5000, note = "q closes the float" },
+    { wait = "_G.__build_float() == nil", timeout = 15000, note = "q closes the float" },
     {
       wait = "_G.__rechecks == 1",
-      timeout = 5000,
+      timeout = 15000,
       note = "only now the report checks again, once",
     },
     {

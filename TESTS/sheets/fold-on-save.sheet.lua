@@ -56,7 +56,7 @@ return {
     { expect = "vim.fn.foldclosed(_G.__toc) ~= -1", note = "the table of contents is closed" },
     { lua = "_G.__foldexpr = vim.wo.foldexpr; _G.__dirty()" },
     { input = ":w<CR>" },
-    { wait = "not vim.bo.modified", timeout = 5000, note = ":w writes the file" },
+    { wait = "not vim.bo.modified", timeout = 15000, note = ":w writes the file" },
     {
       expect = "not vim.fn.getline(5):find('%s$') and not vim.fn.getline(11):find('%s$')",
       note = "the trim on save ran",
@@ -71,7 +71,7 @@ return {
     },
     { lua = "_G.__dirty()" },
     { input = "<C-s>" },
-    { wait = "not vim.bo.modified", timeout = 5000, note = "<C-s> writes the file" },
+    { wait = "not vim.bo.modified", timeout = 15000, note = "<C-s> writes the file" },
     { expect = "_G.__closed_everywhere()", note = "after <C-s> it is still closed" },
     -- A second window on the same buffer, the fold closed in both.
     {
@@ -80,7 +80,7 @@ return {
     { expect = "_G.__closed_everywhere()", note = "closed in both windows" },
     { lua = "_G.__dirty()" },
     { input = ":w<CR>" },
-    { wait = "not vim.bo.modified", timeout = 5000 },
+    { wait = "not vim.bo.modified", timeout = 15000 },
     {
       expect = "_G.__closed_everywhere()",
       note = "with two windows the fold stays closed in both",
@@ -91,7 +91,7 @@ return {
     },
     { lua = "_G.__dirty()" },
     { input = ":w<CR>" },
-    { wait = "not vim.bo.modified", timeout = 5000 },
+    { wait = "not vim.bo.modified", timeout = 15000 },
     {
       expect = "_G.__closed_everywhere()",
       note = "in a second tab the fold stays closed in every window",

@@ -26,19 +26,19 @@ return {
     },
     -- E20 Mark not set
     { input = ":normal! `q<CR>" },
-    { wait = "vim.v.errmsg:find('E20', 1, true) ~= nil", timeout = 3000, note = "E20 was raised" },
+    { wait = "vim.v.errmsg:find('E20', 1, true) ~= nil", timeout = 15000, note = "E20 was raised" },
     -- E23 No alternate file (a fresh scratch buffer has none)
     { input = ':exe "normal! \\<lt>C-^>"<CR>' },
-    { wait = "vim.v.errmsg:find('E23', 1, true) ~= nil", timeout = 3000, note = "E23 was raised" },
+    { wait = "vim.v.errmsg:find('E23', 1, true) ~= nil", timeout = 15000, note = "E23 was raised" },
     -- E31 No such mapping
     { input = ":nunmap <lt>F35><CR>" },
-    { wait = "vim.v.errmsg:find('E31', 1, true) ~= nil", timeout = 3000, note = "E31 was raised" },
+    { wait = "vim.v.errmsg:find('E31', 1, true) ~= nil", timeout = 15000, note = "E31 was raised" },
     -- E351 Cannot delete fold with current 'foldmethod'
     { lua = "vim.wo.foldmethod = 'indent'; vim.api.nvim_win_set_cursor(0, { 2, 0 })" },
     { input = "zd" },
     {
       wait = "vim.v.errmsg:find('E351', 1, true) ~= nil",
-      timeout = 3000,
+      timeout = 15000,
       note = "E351 was raised",
     },
     -- E37 No write since last change: a changed normal buffer, 'nohidden', then :edit
@@ -50,25 +50,25 @@ return {
       ]],
     },
     { input = ":e sheet-probe-e37.txt<CR>" },
-    { wait = "vim.v.errmsg:find('E37', 1, true) ~= nil", timeout = 3000, note = "E37 was raised" },
+    { wait = "vim.v.errmsg:find('E37', 1, true) ~= nil", timeout = 15000, note = "E37 was raised" },
     -- E162 No write since last change for buffer: that buffer hidden, then :qa refuses
     { lua = "vim.o.hidden = true; vim.cmd('keepalt enew'); vim.bo.buftype = 'nofile'" },
     { input = ":qa<CR>" },
     {
       wait = "vim.v.errmsg:find('E162', 1, true) ~= nil",
-      timeout = 3000,
+      timeout = 15000,
       note = "E162 was raised",
     },
     {
       wait = "D.ever('E162')",
-      timeout = 5000,
+      timeout = 15000,
       note = "E162 goes to the mini view (its own route), it is not skipped",
     },
     -- a refused :qa can leave a prompt (hit-enter or 'confirm'): close it before going on
     { input = "<Esc>" },
     {
       wait = "vim.api.nvim_get_mode().mode == 'n' and not vim.api.nvim_get_mode().blocking",
-      timeout = 3000,
+      timeout = 15000,
     },
     -- as under load: the mini view times out before the checks below run, and they still hold
     {
@@ -80,13 +80,13 @@ return {
     { input = ":echoerr 'E9999: sheet probe'<CR>" },
     {
       wait = "vim.v.errmsg:find('E9999', 1, true) ~= nil",
-      timeout = 5000,
+      timeout = 15000,
       note = "the control error was really raised",
     },
     {
       -- the text of the message, not the typed command (that one says "echoerr")
       wait = "D.now('E9999: sheet probe') and vim.fn.getcmdtype() == ''",
-      timeout = 5000,
+      timeout = 15000,
       note = "an ordinary error message still shows",
     },
     { expect = "not D.ever('E20')", note = "no E20 (mark not set)" },

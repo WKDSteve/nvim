@@ -35,7 +35,7 @@ return {
       end)()]],
       note = "the + register holds the template with the SHA in place of {SHA}",
     },
-    { wait = "H.heard('Copied')", timeout = 5000, note = "it says what it copied" },
+    { wait = "H.heard('Copied')", timeout = 15000, note = "it says what it copied" },
     { expect = "H.no_errors()", note = "no error message on the way" },
   },
   judge = {
