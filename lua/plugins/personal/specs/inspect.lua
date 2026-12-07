@@ -779,7 +779,7 @@ return {
     --     --   trouble_symbols <leader>xls, trouble_outline <leader>xo,
     --     --   trouble_loclist <leader>xl, trouble_qflist <leader>xq,
     --     --   trouble_diag_next ]w, trouble_diag_prev [w,
-    --     --   picker_document_symbols <leader>dos, picker_workspace_symbols <leader>wos,
+    --     --   picker_document_symbols <leader>dS, picker_workspace_symbols <leader>wS,
     --     --   picker_document_diagnostics <leader>do, picker_workspace_diagnostics <leader>wo,
     --     --   picker_incoming_calls lsc, picker_outgoing_calls lsC, picker_finder lsf,
     --     --   picker_type_super lsh, picker_type_sub lsH, root_scope_pick <leader>lsp,

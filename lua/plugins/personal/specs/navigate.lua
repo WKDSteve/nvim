@@ -871,7 +871,7 @@ return {
           keymaps = { "<leader>fk", desc = "Keymaps" },
           man = { "<leader>sM", desc = "Man Pages" },
           help = { "<leader>help", desc = "Help Pages" },
-          colorschemes = { "<leader>ch", desc = "Colorschemes" },
+          colorschemes = { "<leader>cH", desc = "Colorschemes" },
           -- Were direct ":FzfLua quickfix"/"treesitter" calls in
           -- bindings/mappings/fzf.lua, same lhs kept (2026-10-01, externe-plugins
           -- report §9.2).
@@ -959,7 +959,7 @@ return {
           -- split; closes the picker. Does something only for an image.
           -- ocr_image = { "<M-u>", "<leader>io" },
           -- Switch between the targets of a tab group (telescope + snacks). On
-          -- <Tab>/<S-Tab> they only switch while a group is active (`<leader>s`);
+          -- <Tab>/<S-Tab> they only switch while a group is active (`<leader>st`);
           -- in every other picker they keep the engine's own multi-select.
           tab_next = "<Tab>",
           tab_prev = "<S-Tab>",
@@ -1002,7 +1002,7 @@ return {
         -- keys.tab_next/tab_prev. A group given here replaces the default group of
         -- the same name wholesale; `false` drops one.
         -- Replaces search.nvim's tabbed UI (Files / All Files / Grep / Buffers, plus the
-        -- `git` collection). `<leader>s` opens `default`; `:Pickers tabs git` the other.
+        -- `git` collection). `<leader>st` opens `default`; `:Pickers tabs git` the other.
         tabs = {
           groups = {
             default = { "cwd files", "cwd files all", "cwd grep", "builtin buffers" },
