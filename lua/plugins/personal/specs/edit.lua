@@ -62,6 +62,22 @@ return {
         -- Default: {}.
         list = { sort = "<leader>cS" },
       },
+      -- COMMANDS AND KEYMAPS (reference, from cascade's docs/BINDINGS.md).
+      -- :Cascade {verb}  -- every action by name (renumber, strings now, ...)
+      -- Global preset keys (`keymaps.globals.<action> = "<lhs>"|false`):
+      --   <C-y> / <C-x>             n  cycle_word_next / cycle_word_prev
+      --   + / -                     n  increment / decrement (native line move otherwise)
+      --   <leader>cp                n  cycle_pick (moved to <leader>cP above)
+      --   <C-M-y> / <leader>cy      n  cycle_char_next
+      --   <C-M-x> / <leader>cY      n  cycle_char_prev
+      --   <leader>cR                x  renumber_selection
+      --   <A-Right> / <A-Left>      n x i  indent / dedent (+renumber)
+      --   <leader><A-Right> / <leader><A-Left>  n  indent_levels / dedent_levels
+      --   <A-Up> / <A-Down>         n x i  move_up / move_down
+      --   <leader><Right> / <leader><Left>      n x  swap_right / swap_left (char)
+      --   <leader><C-Right> / <leader><C-Left>  n x  swap_word_right / swap_word_left
+      -- The list surface (`keymaps.list`, buffer-local in `lists.filetypes`:
+      -- checkbox, rotate, sort, ...) is listed in the plugin's BINDINGS.md.
 
       -- List domain: continuation, checkbox, marker cycling, rotate/sort/
       -- reverse, indent, move, renumber.
@@ -358,6 +374,22 @@ return {
       -- list; { key = "<leader>r" }: on that key in the tree buffer as well; false: not
       -- offered.
       -- tree = true,
+
+      -- COMMANDS AND KEYMAPS (reference, from replacer's docs/BINDINGS.md).
+      -- No global keymaps; the picker keys are `keymaps` above. Only the four
+      -- `cmd` entries of this spec load the plugin; the others exist once it is
+      -- loaded.
+      -- :Replace / :Replacer {old} {new} [scope] [--flags]  -- search and replace
+      -- :Surround / :Wrap {pattern} [delim] [scope]         -- wrap every match
+      -- :ReplaceEscape {text}       -- escape text as a Vim regex, copy it
+      -- :ReplaceTest [pat] [sample] -- live pattern-test float
+      -- :ReplaceRoot[!] {old} {new} -- :Replace over the detected project root
+      -- :ReplaceUndo [id]           -- restore a --checkpoint snapshot
+      -- :ReplaceHistory             -- re-run one of the last applies
+      -- :ReplaceSavePreset {name} {old} {new} [scope] [--flags] / :ReplacePreset {name}
+      -- :ReplaceBatch[!] {source}   -- many {old -> new} pairs from file/clipboard/quickfix
+      -- :ReplaceFNames[!] {old} {new} [scope] [--dry]  -- rename files and directories
+      -- :ReplaceDebug on|off|status|inspect|analyze  -- developer utility
     },
   },
 
@@ -429,10 +461,10 @@ return {
       --   hl_group = "IncSearch",
       -- },
 
-      -- Insert-picker engine: "auto" tries telescope.nvim then fzf-lua (both
-      -- optional), falling back to vim.ui.select; or "telescope" | "fzf-lua" |
-      -- "select".
+      -- Insert picker.
       -- picker = {
+      --   -- Engine: "auto" tries telescope.nvim then fzf-lua (both optional),
+      --   -- falling back to vim.ui.select; or "telescope" | "fzf-lua" | "select".
       --   engine = "auto",
       --   -- Give glyphs that already occur in the buffer a small bonus and offer the
       --   -- ones `picks` lacks (the file brings its own vocabulary).
@@ -480,6 +512,15 @@ return {
       --   -- Any ui.kit theme arg: preset name or override table.
       --   theme = "rounded",
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from emojis' docs/BINDINGS.md).
+      -- :Emojis[!] {action} [scope]  -- clear | count | first | insert | list |
+      --   next | overlay | replace | toggle | unicode | unreplace | wrap; scope
+      --   "word" | "line" | "visual" | "%" | "cwd"; `!` = the alternate form
+      --   (toggle backward, cwd with --no-ignore, unicode search inserts).
+      -- Keymaps only with `keymaps.preset = true` (see `keymaps` above:
+      -- <C-e> insert, <leader>ee overlay, <leader>et toggle, <leader>ec count,
+      -- <leader>el list); `uni` is this spec's own `keys` entry.
     },
   },
 
@@ -523,11 +564,15 @@ return {
           -- },
           -- Filetypes the spell session attaches to.
           -- filetypes = { "markdown", "text", "gitcommit", "tex", "rst", "asciidoc", "help" },
-          -- Scope used when none is given: buffer|visible|cwd|path.
+          -- Scope used when none is given: "buffer" | "visible" | "cwd" | "path".
+          -- The type (LanguageScopeKind) also lets "selection" and "cword"
+          -- through, which only :Translate knows.
           -- default_scope = "buffer",
           -- Opt-in live scan.
           -- live = false,
-          -- Live scans only within this scope (perf).
+          -- Live scans only within this scope (perf): "visible" limits a scan
+          -- to the window range, every other kind ("buffer" | "cwd" | "path";
+          -- "selection" | "cword" pass the type too) scans the whole buffer.
           -- live_scope = "visible",
           -- Debounce before a live scan, in ms.
           -- scan_debounce_ms = 400,
@@ -737,6 +782,17 @@ return {
         -- tree's menu and action list; { key = { check = "<lhs>", translate = "<lhs>" } }:
         -- on those keys in the tree buffer as well; false: not offered.
         -- tree = true,
+
+        -- COMMANDS AND KEYMAPS (reference, from language's docs/BINDINGS.md).
+        -- :Spellcheck [lang] [buffer|visible|cwd|path=<p>|clear|refresh]
+        -- :Translate[!] <lang> [--nocode|--output=<m>|--files=<m>] [scope]
+        --   (`!` opens the interactive window)
+        -- :TranslateReplace <lang> [--nocode] [scope]  -- translate in place
+        -- :TranslateOffice <file> <lang>  -- .pptx/.docx into name.<lang>.ext
+        -- Keymaps are the `keymaps` options above: spell.keymaps (panel
+        -- <leader>ss global; next ]s, fix <leader>z=, fix1 <leader>z1 in a
+        -- spell session), translate.keymaps (operator/visual/to, off by
+        -- default), thesaurus.keymap (off by default).
       })
     end,
   },
@@ -796,6 +852,8 @@ return {
       --   toc = true, -- Insert/Refresh TOC
       --   refs = true, -- Sync References
       --   checkbox = true, -- Cycle Checkbox and the direct states (shown on a checkbox line)
+      --   mdview = true, -- Preview in mdview (only with mdview.nvim and a file buffer)
+      --   image = true, -- Paste image (only with images.nvim)
       -- },
 
       -- Task-list checkboxes (`<C-CR>`, `<S-CR>`, `<leader>mx`, a double-click on the
@@ -891,8 +949,13 @@ return {
       table = {
         render = {
           enabled = true,
+          -- border = "single", -- "single" | "rounded" | "ascii"
+          -- cursor = "row", -- what shows its real text under the cursor: "row" | "table"
+          -- pad = 1, -- spaces left and right of a cell's text
           -- min_width = 6, -- narrowest a column is squeezed to before the table overflows
+          -- max_width = nil, -- integer|nil; cap on the table width, nil = the window width
           -- row_separator = "auto", -- true | false | "auto" (only when a row wraps)
+          -- debounce_ms = 80, -- delay before a re-render after an edit or resize
         },
         -- Table formats looked for inside documents (list, view, select, render read
         -- them): "gfm" (pipe tables), "org", "box" (box-drawing), "grid" (MySQL / reST /
@@ -908,8 +971,17 @@ return {
       -- below is the full `table` option set; the active `table` above sets only
       -- `truncate`, so merge any of these into it.
       -- table = {
-      --   header_align = "center", -- "left" | "center" | "right"
-      --   entry_align = "center",
+      --   header_align = "left", -- "left" | "center" | "right"
+      --   entry_align = "left", -- "left" | "center" | "right"
+      --   -- CursorHold float with the full text of the cell under the cursor.
+      --   popup = true,
+      --   -- `:Markdown table list` (the tables of a scope in a picker).
+      --   list = {
+      --     -- "auto" (pickers.nvim when it can switch previews) | "builtin".
+      --     picker = "auto",
+      --     -- How the "table only" preview is drawn: "grid" | "markdown".
+      --     style = "grid",
+      --   },
       --   -- Per-column overrides on every format; `col` is a 1-based index or a
       --   -- case-insensitive header name, `max`/`min` limit the width.
       --   -- col_overrides = { { col = 1, align = "left" }, { col = "Name", align = "left" } },
@@ -938,9 +1010,9 @@ return {
       --   },
       -- },
 
-      -- Default style of the floating TableView: "markdown" | "box".
+      -- The floating TableView.
       -- tableview = {
-      --   style = "markdown",
+      --   style = "markdown", -- default style: "markdown" | "box"
       -- },
 
       -- Link handling.
@@ -1002,9 +1074,9 @@ return {
       --   },
       -- },
 
-      -- Following an image target (`mi`): "ask" | "preview" (in-Neovim float) | "system".
+      -- Following an image target (`mi`).
       -- image = {
-      --   preview = "ask",
+      --   preview = "ask", -- "ask" | "preview" (in-Neovim float) | "system"
       -- },
 
       -- Followed file targets with these extensions launch the system app; others
@@ -1077,6 +1149,34 @@ return {
       --     fold = true, -- scope-aware foldexpr
       --   },
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from markdown's docs/BINDINGS.md).
+      -- Global: :Markdown {verb} -- links show|create|check|sanitize, toc, refs,
+      --   table view|format|new|mode|list|convert|render|truncate|tableize|import,
+      --   render, preview, mdview, create fs, headline_spacing, scope, list,
+      --   image, export, copy, gaps, headings format.
+      -- Buffer-local in markdown buffers (enable_autocmds):
+      --   :OpenWithSystemApplication (= `ma`), :MarkdownNvimUnderlineHeadings,
+      --   :MDTableWrap / :MDTableUnwrap / :MDTableWrapVisual[!] / :MDTableWrapVisible[!],
+      --   :MDTableReflowHeader, :MDTableFoldRow, :MDTableFoldAll,
+      --   :MDTableProfile {compact|docs|wide}, :MDTableCol {inc|dec} [n],
+      --   :MDTableAlign {cycle|left|center|right}, :MDTableFlavor {github|loose},
+      --   :MDTableLint, :MDTableFixMissingSeparator, :MDTableDebug,
+      --   :MDTableToCSV [path], :MDTableFromCSV [path],
+      --   :TableViewToggle / :TableViewMarkdown / :TableViewBox / :TableViewClose,
+      --   :TableViewSelect, :TableViewList, :TableViewConvert, :TableViewRender,
+      --   :TableViewTruncate, :TableViewFormat, :TableViewNew, :TableViewMode,
+      --   :TableViewTableize, :TableViewImport (each = its `:Markdown table` verb),
+      --   :TableViewOpenBrowser [reopen] / :TableViewOpenBrowserNice [reopen].
+      -- Keymaps (buffer-local in markdown buffers, by id through `keymaps`
+      -- above; enable_keymaps gates all): ** bold (v), <leader>[ wrap link,
+      -- <C-p>/<C-f> and [[/]] heading nav, <leader><C-p>/<leader><C-f> same
+      -- level, zf / <localleader>f / zu / zi / zk folds, <leader>toc,
+      -- <2-LeftMouse> / <C-LeftMouse> / ma cursor action, <C-CR> / <S-CR> /
+      -- <leader>mx checkbox cycle, mi open image, mj jump anchor, DD delete
+      -- line + linked file, <C-Right>/<C-Left> (+ <leader>, <S->) heading
+      -- level, ]| / [| table cells, <leader>mtf/mtl/mtr/mtu/mtp table,
+      -- <leader>mrr render, <leader>tvt/tvx/tvs/tvb/tvc/tvm TableView.
     },
   },
 
@@ -1127,6 +1227,11 @@ return {
       --   -- Reserved for a future keymap preset; no effect today.
       --   preset = false,
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from data.nvim's docs/BINDINGS.md).
+      -- No keymaps. :JSON / :YAML / :XML [action] [--flags] -- pretty (bare
+      -- form), compact, lines, keys, sort, filter, ...; range-aware.
+      -- :Data [action] -- the same with the format auto-detected.
     },
   },
 }
