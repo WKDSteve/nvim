@@ -17,6 +17,7 @@ markiert die Achse: klein = aktueller Case, groß (letztes Zeichen geshiftet)
 | `<leader>cF` | Normal | Fuzzy-Find über **jeden** Case in jedem Bereich (pickers.nvim) | `:Cases files` |
 | `<leader>cG` | Normal | Live-Grep über **jeden** Case in jedem Bereich (pickers.nvim) | `:Cases livegrep` |
 | `<leader>cm` | Normal | Die Cases der letzten zwei Wochen als Liste wie `:UI marks`, `1`–`9`/Enter öffnet (ui.kit.shortlist; seit 2026-10-19) | `:Cases marks` |
+| `<leader>cq` | Normal | Arbeit am **aktuellen** Case beenden: seine Buffer zu (ungespeicherte bleiben), cwd auf die Wurzel von WKDBook-Tricentis, Ende ins Worklog (seit 2026-12-07; nicht `<leader>cbq`, weil `<leader>cb` hier Buffer Lines ist) | `:Case leave` |
 
 Eine Default-Taste, die beim Setup schon belegt ist, lässt casedesk stehen und meldet die übersprungene Aktion (seit 2026-10-19).
 
