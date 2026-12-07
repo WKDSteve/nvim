@@ -135,7 +135,24 @@ return {
       -- values, this just makes that a real, central setup() call instead
       -- of four independent assumptions.
       -- Default: { enable = true, startinsert = true, path_cursor = "end" }.
-      require("lib.nvim.markdown.link_cursor").setup({})
+      require("lib.nvim.markdown.link_cursor").setup({
+        -- Place the cursor after an insert at all; false leaves it where the
+        -- insert put it.
+        -- enable = true,
+        -- Enter insert mode after the cursor has moved.
+        -- startinsert = true,
+        -- Where in a filled path the cursor goes: "end" | "start".
+        -- path_cursor = "end",
+      })
+
+      -- COMMANDS AND KEYMAPS (reference, from lib.nvim's docs/BINDINGS.md).
+      -- No global keymaps: a library its dependents load claims no key; its
+      -- windows (UI-kit preview, notify history) bind `q`/`<C-s>` locally.
+      -- :CwdHere            -- lcd to the current buffer's directory (cwd_here)
+      -- :PowershellProfile  -- open the active PowerShell profile (powershell_profile)
+      -- :Lib helptags | cwd-here | ps-profile
+      -- :Lib deps show|status|install|project|reset-first-run [{plugin}]  (deps)
+      -- :Lib notify last|history|dismiss|clear [{source}]
     end,
   },
 
@@ -217,6 +234,18 @@ return {
     --   -- restore them at setup(). An omitted key means off.
     --   -- persist_overrides = false,
     -- }
+    --
+    -- COMMANDS AND KEYMAPS (reference, from my.nvim's docs/BINDINGS.md).
+    -- Keymaps are the `keymaps` option above (`<leader>od` diff_profile,
+    -- `<leader>oh` toggle_cursorline, both normal mode; false drops one).
+    -- :My [status]                        -- which subsystems are loaded
+    -- :My hl set|show|list|reset [key] [value]   -- highlight registry (Part 2)
+    -- :My hl debug | why                  -- breadcrumb providers / why a buffer is skipped
+    -- :My opt set|show|list|reset [key] [value]  -- editor-option registry
+    -- :My diff {profile}                  -- "minimal" | "context" | "review" | "strict"
+    -- :My guicursor {preset}              -- "block_only" | "classic_vim" | "mode_coloured"
+    -- :My pult scene|gain|mute|unmute|solo|unsolo|pan|route|unroute|show|scenes|save
+    --                                     -- drive a running pult mixer
     --
     -- Part 2 -- the live registry (config/data/*.lua). NOT setup() arguments:
     -- these are changed at runtime with `:My hl set <key> <value>` /
