@@ -12,6 +12,17 @@
 -- green run is not slower, and only for HINT_BUDGET_MS so a long gap list stays within the file limit.
 
 local HINT_BUDGET_MS = 15000
+-- No hint starts later than this after the audit began: the audit may take up to 110 s, one git call up to 5 s, and
+-- the file limit of .testing.lua is 120 s.
+local HINT_END_MS = 108000
+
+---When the hints have to stop (hrtime ns): HINT_BUDGET_MS after `now`, but never past HINT_END_MS after `t0`.
+---@param t0 number hrtime when the audit started
+---@param now number hrtime when it finished
+---@return number
+local function hint_stop(t0, now)
+  return math.min(now + HINT_BUDGET_MS * 1e6, t0 + HINT_END_MS * 1e6)
+end
 
 ---The commit that last changed the count of `path`'s last key in the plugin's DEFAULTS.lua, or nil.
 ---@param repo string plugin checkout
@@ -117,6 +128,8 @@ end
 
 return function(H)
   test_hint_format(H)
+  H.eq(hint_stop(0, 10e9), 25e9, "after a quick audit the hints get their full budget")
+  H.eq(hint_stop(0, 100e9), 108e9, "after a slow audit the hints end in time for the file limit")
 
   local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h"):gsub("\\", "/")
   local repos = vim.env.REPOS_DIR
@@ -154,14 +167,15 @@ return function(H)
   -- --deadline; waiting 20 s longer than that never leaves a child behind, and both stay under the
   -- 120 s file limit of .testing.lua.
   local argv = { python, script, root, repos, "--lib", lib, "--check", "--deadline", "90" }
+  local t0 = vim.uv.hrtime()
   local res = vim.system(argv, { text = true }):wait(110000)
   local out = (res.stdout or "") .. (res.stderr or "")
   H.ok(res.code ~= 124 and res.signal == 0, "audit.py finished within 110 s\n" .. out)
   -- Only the per-plugin sections ("### <name>" then "Spec: ..." or "Fehler: ..."), the table is noise. The commit
-  -- hints only on failure (a green run stays as fast as before) and within HINT_BUDGET_MS; later paths say "no hint".
+  -- hints only on failure (a green run stays as fast as before) and until hint_stop; later paths say "no hint".
   local gaps = {}
   if res.code ~= 0 then
-    local stop = vim.uv.hrtime() + HINT_BUDGET_MS * 1e6
+    local stop = hint_stop(t0, vim.uv.hrtime())
     gaps = gap_lines(out, function(name, path)
       if vim.uv.hrtime() > stop then
         return false
