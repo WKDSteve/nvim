@@ -557,7 +557,7 @@ end
 ---The argument type of the repo name (the private repos with a self-hosted runner).
 function M.register_types()
   require("lib.nvim.bindings.usercmd.composer").register_type("MYPLUGINS_RUNNER_REPO", {
-    desc = "A private repo with a self-hosted GitHub Actions runner or one of its further runner folders <repo>+<n> (<Tab> lists the repos)",
+    desc = "A repo with a self-hosted runner, or one runner folder <repo>+<n>",
     validate = function(raw)
       if M.is_known_instance(raw) then
         return true, raw, nil
