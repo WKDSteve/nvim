@@ -85,7 +85,8 @@ return {
         -- ui = {
         --   -- Render the streaming answer panel and the explain badge.
         --   enable = true,
-        --   -- Progress indicator: "auto" | "notify" | "statusline" | "fidget" | "float".
+        --   -- Progress indicator: "auto" | "notify" | "statusline" | "echo" | "fidget" |
+        --   -- "float" | "kit" (passed to lib.nvim.progress).
         --   progress_style = "auto",
         --   -- ui.kit theme/preset of the answer panel.
         --   panel_theme = "rounded",
@@ -243,6 +244,16 @@ return {
         --   report = false,
         --   host = false,
         -- },
+
+        -- COMMANDS AND KEYMAPS (reference, from ai.nvim's docs/BINDINGS.md).
+        -- Keymaps (under keymaps.prefix; default prefix <leader>a, here
+        -- ai_prefix): <leader>aa ask, <leader>as quick stream, <leader>ac
+        -- capture, <leader>ar rewrite, <leader>ao append, <leader>aO prepend,
+        -- <leader>ae explain (n, v); <leader>an next agent, <leader>ax stop (n).
+        -- Completion (insert, completion.keymap): <C-\><C-a> trigger, <Tab>
+        -- accept, <C-]> dismiss.
+        -- :Ai {sub}: ask, stream, capture, rewrite, append, prepend, provider,
+        --   agent, key, trust, stop, info.
       },
     }
   end)(),
@@ -348,6 +359,18 @@ return {
 
       -- Label the configured keymaps in which-key when it is installed.
       -- which_key = true,
+
+      -- COMMANDS AND KEYMAPS (reference, from buffer-ctx's docs/BINDINGS.md).
+      -- Keymaps: <leader>cnl path:line, <leader>cnm Lua module path,
+      -- <leader>cnf filepath (copy); <S-m> toggle mark, <C-p> yank marked
+      -- lines; <leader>of reveal in the file manager, <leader>ob open in the
+      -- browser.
+      -- :Insert {sub} / :Copy {sub} (filepath, mdlink, filename, module,
+      --   timestamp, date, uuid, ...), :Format {sub} (column, table, textwidth,
+      --   filter, enum, trim, sort, unique, case, ...), :Mark toggle|clear|yank,
+      --   :RevealInFm, :OpenInBrowser; compat aliases :CopyFilepathAbsolute,
+      --   :CopyFilepathRelative, :CopyFilepathRepos, :CopyFilepathEnv,
+      --   :MarkLineToggle, :MarkLinesYank.
     },
   },
 }
