@@ -14,8 +14,9 @@
 -- TESTS/lazydev_root/lazydev_root_spec.lua compares it with the real lazydev and turns red once lazydev's own
 -- answer starts to map paths (then this needs the real target instead).
 --
--- Filled when lazydev has loaded (its setup defers the first lookup with vim.schedule) and on DirChanged; never
--- over an entry lazydev set. Everything is guarded: a lazydev without `resolved` just keeps its old behaviour.
+-- Filled the moment `lazydev.pkg` is first required (a one-shot `package.preload` hook that loads the real module
+-- and seeds it: `User LazyLoad` comes too late, lazydev has asked git by then) and on DirChanged; never over an
+-- entry lazydev set. Everything is guarded: a lazydev without `resolved` just keeps its old behaviour.
 
 local M = {}
 
@@ -54,30 +55,47 @@ function M.seed(cwd)
   return true
 end
 
----Seed now (when lazydev is loaded), after lazydev loads, and on every DirChanged. File-free and process-free:
----one table write per directory change.
-function M.setup()
-  local group = vim.api.nvim_create_augroup("config_lazydev_root", { clear = true })
-  local function try()
-    pcall(function()
-      -- loading `lazydev.pkg` is free once lazydev itself is loaded; before that, nothing to fill
-      if package.loaded["lazydev"] and not package.loaded["lazydev.pkg"] then
-        require("lazydev.pkg")
-      end
-      M.seed()
-    end)
+local MODULE = "lazydev.pkg"
+
+---Load `name` through the searchers after `package.preload` (what `require` does next), without `require` itself:
+---inside a preload loader a nested `require(name)` would hit Lua's "loop or previous error loading module".
+---@param name string
+---@return any
+local function load_real(name)
+  local tried = {}
+  for i = 2, #package.loaders do
+    local found = package.loaders[i](name)
+    if type(found) == "function" then
+      return found(name)
+    elseif type(found) == "string" then
+      tried[#tried + 1] = found
+    end
   end
-  vim.api.nvim_create_autocmd("User", {
+  error(("module '%s' not found:%s"):format(name, table.concat(tried)), 0)
+end
+
+---Seed now (when lazydev.pkg is already loaded), the moment it is first required, and on every DirChanged. No
+---process and no file read: one table write per directory.
+function M.setup()
+  if package.loaded[MODULE] then
+    pcall(M.seed)
+  elseif package.preload[MODULE] == nil then
+    package.preload[MODULE] = function(name)
+      package.preload[name] = nil
+      local mod = load_real(name)
+      -- `require` stores the module after this returns; seed() reads it from package.loaded
+      package.loaded[name] = mod
+      pcall(M.seed)
+      return mod
+    end
+  end
+  local group = vim.api.nvim_create_augroup("config_lazydev_root", { clear = true })
+  vim.api.nvim_create_autocmd("DirChanged", {
     group = group,
-    pattern = "LazyLoad",
-    callback = function(ev)
-      if ev.data == "lazydev.nvim" then
-        try()
-      end
+    callback = function()
+      pcall(M.seed)
     end,
   })
-  vim.api.nvim_create_autocmd("DirChanged", { group = group, callback = try })
-  try()
 end
 
 return M

@@ -60,6 +60,31 @@ return function(H)
     error(err, 0)
   end
 
+  -- setup() before lazydev loads: the first `require("lazydev.pkg")` comes back already seeded (a stand-in module
+  -- on the runtimepath; `User LazyLoad` was too late in the real config, lazydev had asked git by then)
+  local fake_rt = base .. "/fake_rt"
+  vim.fn.mkdir(fake_rt .. "/lua/lazydev", "p")
+  H.write(fake_rt .. "/lua/lazydev/pkg.lua", "return { resolved = {} }\n")
+  vim.opt.rtp:prepend(fake_rt)
+  package.loaded["lazydev.pkg"] = nil
+  forbid()
+  local pre_ok, pre_err = pcall(function()
+    lr.setup()
+    ok(package.preload["lazydev.pkg"] ~= nil, "setup() waits for lazydev.pkg")
+    local mod = require("lazydev.pkg")
+    eq(mod.resolved[lr.key(cwd)], false, "the first require comes back seeded")
+    eq(package.preload["lazydev.pkg"], nil, "the hook is one-shot")
+    eq(require("lazydev.pkg"), mod, "require keeps the real module")
+  end)
+  restore()
+  pcall(vim.api.nvim_del_augroup_by_name, "config_lazydev_root")
+  package.preload["lazydev.pkg"] = nil
+  package.loaded["lazydev.pkg"] = real_pkg
+  vim.opt.rtp:remove(fake_rt)
+  if not pre_ok then
+    error(pre_err, 0)
+  end
+
   -- the real lazydev.nvim against a real worktree, when both are there
   local dir = vim.fn.stdpath("data") .. "/lazy/lazydev.nvim"
   if vim.fn.isdirectory(dir) ~= 1 or vim.fn.executable("git") ~= 1 then
@@ -95,8 +120,18 @@ return function(H)
 
   vim.opt.rtp:prepend(dir)
   package.loaded["lazydev.pkg"] = nil
-  local pkg = require("lazydev.pkg")
+  local pkg
   local ran, err2 = pcall(function()
+    -- the way the config does it: setup() first, then lazydev loads in the worktree
+    vim.cmd.cd(vim.fn.fnameescape(wt))
+    lr.setup()
+    pkg = require("lazydev.pkg")
+    eq(pkg.resolved[lr.key(wt)], false, "the real lazydev.pkg comes back seeded")
+    forbid()
+    local first = pkg.resolve_root()
+    restore()
+    eq(first, false, "its first resolve_root() starts no git")
+    pcall(vim.api.nvim_del_augroup_by_name, "config_lazydev_root")
     ok(
       type(pkg.resolved) == "table" and type(pkg.resolve_root) == "function",
       "lazydev still has the cache"
