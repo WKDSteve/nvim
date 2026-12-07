@@ -51,18 +51,18 @@ Voraussetzung: in Neovim mit deinem Token `:GithubStats fetch`. Danach in der Ap
   Notiz:
 - [ ] **Plugin fehlt.** App und `documentation.nvim` verhalten sich wie vorher; kein Fehler,
       nichts Leeres gerendert.
-  Notiz:
+  Notiz: Neovim-Seite (`:DocBrowse traffic`) automatisch, 2026-12-07: Blatt `docmap.browse-traffic` (docmap.nvim@c619c3e). App-Seite offen.
 - [ ] **`ui.nvim` fehlt, Plugin da.** Die Sonde findet trotzdem `github_stats.digest`.
-  Notiz:
+  Notiz: Neovim-Seite (`:DocBrowse traffic`) automatisch, 2026-12-07: Blatt `docmap.browse-traffic-digest` (docmap.nvim@01d40f5), eigener `--clean`-Prozess ohne ui.nvim. App-Seite offen.
 - [ ] **Lazy-geladenes Plugin.** `soft_require.probe` lädt es; kein User-Command nötig.
-  Notiz:
+  Notiz: Neovim-Seite (`:DocBrowse traffic`) automatisch, 2026-12-07: Blatt `docmap.browse-traffic-digest`: nur `github_stats.digest` wird geladen, nicht das Dashboard. App-Seite offen.
 - [ ] **Überschriebenes `digest_dir`.** `root.json` am Standardort verweist darauf; App und
       Plugin finden es ohne Einstellung.
-  Notiz:
+  Notiz: Neovim-Seite (`:DocBrowse traffic`) automatisch, 2026-12-07: Blatt `docmap.browse-traffic-digest` (Lesen über root.json: docmap.nvim@091a063); Schreiberseite `TESTS/digest_spec.lua` in github_stats.nvim@074fc8e. App-Seite offen.
 - [ ] **Feindlicher Digest.** Fixture mit `<img onerror=…>` als Referrer, `../../etc/passwd` und
       `C:\Windows` als Pfaden, einer 3-MiB-Datei und `schema: 99`: Text ist inert, nichts
       außerhalb der Projektwurzel bekommt einen Link, die Datei wird mit Meldung abgelehnt.
-  Notiz:
+  Notiz: Neovim-Seite (`:DocBrowse traffic`) automatisch, 2026-12-07: Blatt `docmap.browse-traffic-digest` (docmap.nvim@bb50c67 normalisiert, @091a063 lehnt mit Grund ab). App-Seite offen.
 - [ ] **Privates Repo + Opt-out.** Für ein ausgeschlossenes Projekt wird nichts angezeigt, und in
       keinem exportierten Artefakt steht etwas davon.
   Notiz:
