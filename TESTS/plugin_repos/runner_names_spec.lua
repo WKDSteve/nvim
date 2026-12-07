@@ -64,6 +64,30 @@ return function(H)
   )
   eq(names, { "tasks-desktop", "tasks-desktop", "-tasks-desktop-2", "-tasks-desktop" })
 
+  -- the Lua twin in runner.lua (`:MyPlugins runner`) answers the same for the same folders
+  local runner = require("bindings.usrcmds.plugin_repos.runner")
+  local folders = { "tasks-desktop", "tasks-desktop+2", "tasks-desktop+10", "my.nvim", "a+b" }
+  local quoted = vim.tbl_map(function(f)
+    return "'" .. f .. "'"
+  end, folders)
+  local twin = ps(
+    ("foreach ($f in @(%s)) { Get-RunnerRepo $f; Get-RunnerRemoteSuffix $f }"):format(
+      table.concat(quoted, ",")
+    )
+  )
+  local lua = {}
+  for _, f in ipairs(folders) do
+    lua[#lua + 1] = runner.instance_repo(f)
+    lua[#lua + 1] = runner.remote_suffix(f)
+  end
+  eq(lua, twin, "runner.lua instance_repo/remote_suffix are the twins of runner_names.ps1")
+  local ps_folders = ps(("(Expand-RunnerFolder %s @('tasks-desktop')) -join ','"):format(r))[1]
+  eq(
+    table.concat(runner.instances("tasks-desktop", root), ","),
+    ps_folders,
+    "runner.lua instances finds the folders Expand-RunnerFolder finds"
+  )
+
   local owns = ps(
     "Test-RunnerOwnsPath 'C:\\r' 'tasks-desktop' 'C:\\R\\tasks-desktop\\bin\\Runner.Listener.exe'; "
       .. "Test-RunnerOwnsPath 'C:\\r' 'tasks-desktop' 'C:\\r\\tasks-desktop+2\\bin\\Runner.Listener.exe'; "

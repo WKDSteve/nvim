@@ -6,12 +6,14 @@
 --- plan, so their CI runs on a self-hosted runner on this machine instead of GitHub-hosted minutes (tasks-vault/TOOLS/self-hosted-runner.md has the one-time setup).
 --- The runner is a long-lived process (`run.cmd` in its own directory under
 --- `%USERPROFILE%\actions-runners\<repo>`) that listens for jobs; nothing starts it automatically, so a push stays
---- "Queued" (discarded after 24h, no red mark) until someone starts it.
+--- "Queued" (discarded after 24h, no red mark) until someone starts it. A repo may have further instances
+--- (`<repo>+<n>`, jobs of one run in parallel; same rules as `scripts/runner_names.ps1`): a repo name stands for
+--- all its folders, `<repo>+<n>` for that one.
 ---
----  - `runner start [repo]`    launch run.cmd of one runner (or all) in a terminal.nvim split `runner-<repo>`;
----                             a no-op if that split is already running
----  - `runner stop [repo]`     stop the terminal's job (kills run.cmd and the Runner.Listener.exe it spawned)
----  - `runner status [repo]`   ask GitHub whether the runner is online/offline/busy (`gh api`)
+---  - `runner start [repo]`    launch run.cmd of each runner folder (or of all) in a terminal.nvim split
+---                             `runner-<folder>`; a no-op for a split that is already running
+---  - `runner stop [repo]`     stop the terminals' jobs (kills run.cmd and the Runner.Listener.exe it spawned)
+---  - `runner status [repo]`   ask GitHub whether each runner is online/offline/busy (`gh api`), a line per folder
 ---
 ---  - `runner autostart on|off|status`  a scheduled task "GitHub Runners" of this user that runs
 ---                             `scripts/runners.ps1 ensure all` at every logon and every hour (a runner that died
@@ -60,11 +62,98 @@ function M.is_known(name)
   return vim.tbl_contains(M.REPOS, name)
 end
 
----`%USERPROFILE%\actions-runners\<name>`, forward slashes.
+---Whether `name` is a runner folder of a known repo: `<repo>` or a further instance `<repo>+<n>`.
+---@param name string
+---@return boolean
+function M.is_known_instance(name)
+  return M.is_known(name) or (name:match("%+%d+$") ~= nil and M.is_known(M.instance_repo(name)))
+end
+
+---`%USERPROFILE%\actions-runners`, forward slashes: the folder that holds every runner folder.
+---@return string
+function M.runners_root()
+  return (vim.env.USERPROFILE or ""):gsub("\\", "/") .. "/actions-runners"
+end
+
+---`%USERPROFILE%\actions-runners\<name>`, forward slashes. `name` is a runner folder: `<repo>` or `<repo>+<n>`.
 ---@param name string
 ---@return string
 function M.runner_dir(name)
-  return (vim.env.USERPROFILE or ""):gsub("\\", "/") .. "/actions-runners/" .. name
+  return M.runners_root() .. "/" .. name
+end
+
+-- Runner instances. Twin of scripts/runner_names.ps1 (the two cannot share code, PowerShell vs Lua, so a change goes
+-- into both): one runner of a repository lives in <root>/<repo>, a further instance of the same repository in
+-- <root>/<repo>+<n>, registered on GitHub as <COMPUTERNAME>-<repo>-<n>
+-- (tasks-vault/TOOLS/scripts/self-hosted-runner/setup-runner.ps1 -Instance <n>).
+
+---The repository a runner folder serves: the name without a trailing `+<n>` (`Get-RunnerRepo`).
+---@param folder string
+---@return string
+function M.instance_repo(folder)
+  return (folder:gsub("%+%d+$", ""))
+end
+
+---The end of the runner's name on GitHub: `-<repo>` for the first instance, `-<repo>-<n>` for a further one
+---(`Get-RunnerRemoteSuffix`).
+---@param folder string
+---@return string
+function M.remote_suffix(folder)
+  local repo, n = folder:match("^(.+)%+(%d+)$")
+  if repo then
+    return ("-%s-%s"):format(repo, n)
+  end
+  return "-" .. folder
+end
+
+---The instance number of a runner folder: 1 for `<repo>`, n for `<repo>+<n>`.
+---@param folder string
+---@return integer
+local function instance_number(folder)
+  return tonumber(folder:match("%+(%d+)$")) or 1
+end
+
+---The runner folders a name stands for (`Expand-RunnerFolder` for one name): a repository name is that folder and
+---each further instance of it (`<repo>+<n>`, not a longer name that only starts like it), the first instance
+---first, then by number; a folder name with `+<n>` is just that one. With no folder on disk the name stays alone,
+---so a caller can still report it as not installed.
+---@param name string
+---@param root? string Default `M.runners_root()`
+---@return string[]
+function M.instances(name, root)
+  if name:match("%+%d+$") then
+    return { name }
+  end
+  local found = {}
+  local handle = uv.fs_scandir(root or M.runners_root())
+  while handle do
+    local entry, kind = uv.fs_scandir_next(handle)
+    if not entry then
+      break
+    end
+    local mine = entry == name or entry:match("^" .. vim.pesc(name) .. "%+%d+$") ~= nil
+    if mine and (kind == nil or kind == "directory") then
+      found[#found + 1] = entry
+    end
+  end
+  if #found == 0 then
+    return { name }
+  end
+  table.sort(found, function(a, b)
+    return instance_number(a) < instance_number(b)
+  end)
+  return found
+end
+
+---The runner folders of one repo or instance (or of every repo in `M.REPOS`), in that order.
+---@param repo? string
+---@return string[]
+function M.all_instances(repo)
+  local out = {}
+  for _, name in ipairs(repo and { repo } or M.REPOS) do
+    vim.list_extend(out, M.instances(name))
+  end
+  return out
 end
 
 ---Full "owner/repo" for `gh api`, resolved from the actual plugin spec rather than a hardcoded owner (falls
@@ -212,12 +301,12 @@ function M.start(repo)
   if workstation.refused(":MyPlugins runner start") then
     return
   end
-  for _, name in ipairs(repo and { repo } or M.REPOS) do
+  for _, name in ipairs(M.all_instances(repo)) do
     start_one(name)
   end
 end
 
----Stop one runner's terminal job (or all of them). A no-op (info, not a warning: "already stopped" is the
+---Stop the terminal jobs of one repo's runner folders (or of all). A no-op (info, not a warning: "already stopped" is the
 ---common, expected case) when it is not running.
 ---@param repo? string
 function M.stop(repo)
@@ -226,7 +315,7 @@ function M.stop(repo)
     notify.error("cannot stop without terminal.nvim (" .. why .. ")")
     return
   end
-  for _, name in ipairs(repo and { repo } or M.REPOS) do
+  for _, name in ipairs(M.all_instances(repo)) do
     if not vim.tbl_contains(term.names(true), M.terminal_name(name)) then
       notify.info(("%s: not running"):format(name))
     else
@@ -243,8 +332,33 @@ end
 ---How long one `gh api` call of `runner status` may take before it is killed (ms).
 M.STATUS_TIMEOUT_MS = 20000
 
----The status line of one runner from the result of its `gh api` call, and whether it needs attention.
+---The runner folder as the first column of a status line (`tasks-desktop+2` is 15 characters).
 ---@param name string
+---@return string
+local function label(name)
+  return ("%-16s"):format(name)
+end
+
+---The runner of one folder among the runners GitHub lists for its repository: the one whose name ends in
+---`remote_suffix(folder)` (`<COMPUTERNAME>-<repo>` or `<COMPUTERNAME>-<repo>-<n>`; case does not count), like
+---`ConvertTo-Remote` in runners.ps1. `-tasks-desktop` does not take `PC-tasks-desktop-2`.
+---@param folder string
+---@param runners table[]
+---@return table|nil
+function M.find_runner(folder, runners)
+  local suffix = M.remote_suffix(folder):lower()
+  for _, r in ipairs(runners) do
+    local name = type(r) == "table" and type(r.name) == "string" and r.name:lower() or ""
+    if #name >= #suffix and name:sub(-#suffix) == suffix then
+      return r
+    end
+  end
+  return nil
+end
+
+---The status line of one runner folder from the result of its repository's `gh api` call, and whether it needs
+---attention.
+---@param name string Runner folder: `<repo>` or `<repo>+<n>`
 ---@param res { code: integer, signal?: integer, stdout?: string, stderr?: string }
 ---@return string line, boolean offline
 function M.status_line(name, res)
@@ -254,48 +368,67 @@ function M.status_line(name, res)
     if why == "" and (res.code == 124 or (res.signal or 0) ~= 0) then
       why = ("no answer within %d s"):format(M.STATUS_TIMEOUT_MS / 1000)
     end
-    return ("%-14s gh api failed: %s"):format(name, why), true
+    return label(name) .. " gh api failed: " .. why, true
   end
   local ok, doc = pcall(vim.json.decode, res.stdout or "")
-  local runner = ok and type(doc) == "table" and doc.runners and doc.runners[1]
+  local list = ok and type(doc) == "table" and type(doc.runners) == "table" and doc.runners or {}
+  local runner = M.find_runner(name, list)
   if not runner then
-    return ("%-14s no runner registered"):format(name), true
+    return label(name) .. " no runner registered", true
   end
-  local state = runner.busy and (runner.status .. ", busy") or runner.status
-  return ("%-14s %s"):format(name, state), runner.status ~= "online"
+  local state = runner.busy and (tostring(runner.status) .. ", busy") or tostring(runner.status)
+  return label(name) .. " " .. state, runner.status ~= "online"
 end
 
----Ask GitHub whether one runner (or all) is online, and whether it is currently busy. The `gh api` calls run at the
----same time and never block the editor (each one is killed after `STATUS_TIMEOUT_MS`); one message at the end lists
----the runners in the order of `M.REPOS`.
----@param repo? string
+---Ask GitHub whether the runners of one repo (or of all) are online, and whether they are busy: a line for each
+---runner folder (`tasks-desktop`, `tasks-desktop+2`). One `gh api` call per repository, also when it has several
+---folders; the calls run at the same time and never block the editor (each one is killed after
+---`STATUS_TIMEOUT_MS`); one message at the end lists the runners in the order of `M.REPOS`, instances by number.
+---@param repo? string A repo, or one runner folder `<repo>+<n>`
 function M.status(repo)
-  local names = repo and { repo } or M.REPOS
-  local lines, any_offline, pending = {}, false, #names
-  local function done(i, line, offline)
-    lines[i] = line
+  local repos = repo and { M.instance_repo(repo) } or M.REPOS
+  local folders = {}
+  for i, name in ipairs(repos) do
+    folders[i] = repo and M.instances(repo) or M.instances(name)
+  end
+  local lines, any_offline, pending = {}, false, #repos
+  local function done(i, got, offline)
+    lines[i] = got
     any_offline = any_offline or offline
     pending = pending - 1
     if pending > 0 then
       return
     end
-    local text = table.concat(lines, "\n")
+    local all = {}
+    for _, got_lines in ipairs(lines) do
+      vim.list_extend(all, got_lines)
+    end
+    local text = table.concat(all, "\n")
     if any_offline then
       notify.warn(text)
     else
       notify.info(text)
     end
   end
-  for i, name in ipairs(names) do
+  for i, name in ipairs(repos) do
+    local function answer(res)
+      local got, offline = {}, false
+      for _, folder in ipairs(folders[i]) do
+        local line, off = M.status_line(folder, res)
+        got[#got + 1] = line
+        offline = offline or off
+      end
+      done(i, got, offline)
+    end
     local argv = { "gh", "api", ("repos/%s/actions/runners"):format(owner_repo(name)) }
     local opts = { text = true, timeout = M.STATUS_TIMEOUT_MS }
     local started, err = pcall(vim.system, argv, opts, function(res)
       vim.schedule(function()
-        done(i, M.status_line(name, res))
+        answer(res)
       end)
     end)
     if not started then
-      done(i, ("%-14s gh api failed: %s"):format(name, tostring(err)), true)
+      answer({ code = 1, stderr = tostring(err) })
     end
   end
 end
@@ -416,9 +549,9 @@ end
 ---The argument type of the repo name (the private repos with a self-hosted runner).
 function M.register_types()
   require("lib.nvim.bindings.usercmd.composer").register_type("MYPLUGINS_RUNNER_REPO", {
-    desc = "A private repo with a self-hosted GitHub Actions runner (<Tab> lists them)",
+    desc = "A private repo with a self-hosted GitHub Actions runner or one of its further runner folders <repo>+<n> (<Tab> lists the repos)",
     validate = function(raw)
-      if M.is_known(raw) then
+      if M.is_known_instance(raw) then
         return true, raw, nil
       end
       return false,
@@ -440,7 +573,7 @@ function M.routes()
     {
       path = { "runner", "start" },
       args = repo_arg,
-      desc = "Start the self-hosted GitHub Actions runner of one private repo (or all of them: see M.REPOS) in a terminal.nvim split runner-<repo>. Blocked on the workstation (EDR)",
+      desc = "Start the self-hosted GitHub Actions runners of one private repo, each of its folders <repo> and <repo>+<n> (or all of them: see M.REPOS), in terminal.nvim splits runner-<folder>. Blocked on the workstation (EDR)",
       run = function(ctx)
         M.start(ctx.args.repo)
       end,
@@ -448,7 +581,7 @@ function M.routes()
     {
       path = { "runner", "stop" },
       args = repo_arg,
-      desc = "Stop one runner's terminal job (or all of them)",
+      desc = "Stop the terminal jobs of one repo's runners, each of its folders (or all of them)",
       run = function(ctx)
         M.stop(ctx.args.repo)
       end,
@@ -456,7 +589,7 @@ function M.routes()
     {
       path = { "runner", "status" },
       args = repo_arg,
-      desc = "Ask GitHub whether one runner (or all) is online/offline and busy (gh api)",
+      desc = "Ask GitHub whether the runners of one repo (or all), a line per folder <repo> and <repo>+<n>, are online/offline and busy (gh api)",
       run = function(ctx)
         M.status(ctx.args.repo)
       end,

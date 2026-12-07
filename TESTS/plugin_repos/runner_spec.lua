@@ -1,6 +1,5 @@
--- TESTS/plugin_repos/runner_spec.lua -- :MyPlugins runner: the pure data functions (is_known, runner_dir,
--- terminal_name). start/stop/status are not tested here: they drive a real terminal.nvim job (or gh api),
--- not deterministic data in, data out.
+-- TESTS/plugin_repos/runner_spec.lua -- :MyPlugins runner: the pure data functions (is_known, runner_dir, instances,
+-- terminal_name), start/stop over the runner folders of a repo with a fake terminal, status with a fake gh.
 
 ---@param H table
 local function spec(H)
@@ -40,6 +39,56 @@ local function spec(H)
   )
 
   eq(#runner.REPOS, 11, "eleven runners are registered")
+
+  -- further instances of a repo: <repo>+<n> (twin of scripts/runner_names.ps1, compared in runner_names_spec)
+  eq(runner.instance_repo("tasks-desktop+2"), "tasks-desktop", "the repo of a further instance")
+  eq(runner.instance_repo("tasks-desktop"), "tasks-desktop", "the repo of the first instance")
+  eq(runner.remote_suffix("tasks-desktop+2"), "-tasks-desktop-2", "GitHub name of a further one")
+  eq(runner.remote_suffix("tasks-desktop"), "-tasks-desktop", "GitHub name of the first one")
+  ok(runner.is_known_instance("tasks-desktop+2"), "a further folder of a known repo is known")
+  ok(runner.is_known_instance("tasks-desktop"), "the repo itself too")
+  ok(not runner.is_known_instance("lib.nvim+2"), "a further folder of an unknown repo is not")
+  ok(not runner.is_known_instance("tasks-desktop+x"), "+ without a number is no instance")
+
+  local root = H.tmpdir()
+  for _, d in ipairs({
+    "tasks-desktop",
+    "tasks-desktop+10",
+    "tasks-desktop+2",
+    "tasks-desktop-mobile",
+  }) do
+    vim.fn.mkdir(root .. "/" .. d, "p")
+  end
+  H.write(root .. "/tasks-desktop+3", "a file, not a runner folder")
+  eq(
+    runner.instances("tasks-desktop", root),
+    { "tasks-desktop", "tasks-desktop+2", "tasks-desktop+10" },
+    "a repo stands for all its folders, first instance first, then by number; no longer name, no file"
+  )
+  eq(
+    runner.instances("tasks-desktop+2", root),
+    { "tasks-desktop+2" },
+    "a folder name with +<n> is just that one"
+  )
+  eq(runner.instances("my.nvim", root), { "my.nvim" }, "no folder: the name stays alone")
+  eq(
+    runner.instances("tasks-desktop", root .. "/missing"),
+    { "tasks-desktop" },
+    "no runner root at all: the name stays alone"
+  )
+
+  local listed = {
+    { name = "PC-tasks-desktop-2", status = "online" },
+    { name = "pc-TASKS-DESKTOP", status = "offline" },
+  }
+  eq(runner.find_runner("tasks-desktop", listed), listed[2], "the first instance, case ignored")
+  eq(runner.find_runner("tasks-desktop+2", listed), listed[1], "the further instance by -<n>")
+  eq(runner.find_runner("tasks-desktop+3", listed), nil, "an instance GitHub does not list")
+  eq(
+    runner.find_runner("tasks-desktop", { { name = "PC-tasks-desktop-2" } }),
+    nil,
+    "-<repo> does not take the runner of -<repo>-2"
+  )
 
   -- autostart: the calls are built, not run (running them would change the real scheduled tasks)
   local script = runner.autostart_script("Task X", "C:\\cfg\\scripts\\runners.ps1")
@@ -240,8 +289,13 @@ end
 local function async_status(H)
   local eq, ok = H.eq, H.ok
   local runner = require("bindings.usrcmds.plugin_repos.runner")
-  local saved = { system = vim.system, notify = vim.notify }
+  local saved = { system = vim.system, notify = vim.notify, userprofile = vim.env.USERPROFILE }
   local calls, said = {}, {}
+  -- the runner folders come from a made-up USERPROFILE, not from this machine's actions-runners
+  local home = H.tmpdir()
+  vim.fn.mkdir(home .. "/actions-runners/tasks-desktop", "p")
+  vim.fn.mkdir(home .. "/actions-runners/tasks-desktop+2", "p")
+  vim.env.USERPROFILE = home
   local passed, err = pcall(function()
     ---@diagnostic disable-next-line: duplicate-set-field -- deliberate stub, restored below
     vim.notify = function(msg, level)
@@ -281,22 +335,68 @@ local function async_status(H)
     -- the answers come back in reverse order: the first runner online and busy, the others not registered
     for i = #calls, 1, -1 do
       local stdout = i == 1
-          and vim.json.encode({ runners = { { status = "online", busy = true } } })
+          and vim.json.encode({
+            runners = { { name = "PC-" .. runner.REPOS[1], status = "online", busy = true } },
+          })
         or "{}"
       calls[i].on_exit({ code = 0, stdout = stdout, stderr = "" })
     end
     settle()
     eq(#ours(), 1, "one message once every call has answered")
     local text = ours()[1] and ours()[1].msg or ""
-    H.has(text, ("%-14s online, busy"):format(runner.REPOS[1]), "the busy runner")
+    H.has(text, ("%-16s online, busy"):format(runner.REPOS[1]), "the busy runner")
     H.has(
       text,
-      ("%-14s no runner registered"):format(runner.REPOS[#runner.REPOS]),
+      ("%-16s no runner registered"):format(runner.REPOS[#runner.REPOS]),
       "a runner without registration"
     )
     local first = text:find(runner.REPOS[1], 1, true) or math.huge
     local second = text:find(runner.REPOS[2], 1, true) or -1
     ok(first < second, "the lines are in the order of REPOS, not of the answers")
+    H.has(
+      text,
+      "tasks-desktop    no runner registered\ntasks-desktop+2  no runner registered\n",
+      "all runners: each folder of a repo with two has its own line, in order, right after the first"
+    )
+
+    -- one repo with two runner folders: one gh api call, a line per folder, matched by its GitHub name
+    calls, said = {}, {}
+    runner.status("tasks-desktop")
+    eq(#calls, 1, "one gh api call for the repo, not one per folder")
+    H.has(calls[1].argv[3], "/tasks-desktop/actions/runners", "for the repo, not the folder")
+    calls[1].on_exit({
+      code = 0,
+      stdout = vim.json.encode({
+        runners = {
+          { name = "PC-tasks-desktop-2", status = "online", busy = false },
+          { name = "PC-tasks-desktop", status = "offline", busy = false },
+        },
+      }),
+      stderr = "",
+    })
+    settle()
+    H.has(
+      ours()[1] and ours()[1].msg or "",
+      "tasks-desktop    offline\ntasks-desktop+2  online",
+      "status of tasks-desktop: one line for each instance, each its own runner on GitHub"
+    )
+    eq(ours()[1] and ours()[1].level, vim.log.levels.WARN, "an offline instance makes it a warning")
+
+    calls, said = {}, {}
+    runner.status("tasks-desktop+2")
+    eq(#calls, 1, "one folder: still the repo's call")
+    H.has(calls[1].argv[3], "/tasks-desktop/actions/runners", "the repo of tasks-desktop+2")
+    calls[1].on_exit({ code = 1, stdout = "", stderr = "HTTP 502" })
+    settle()
+    H.has(
+      ours()[1] and ours()[1].msg or "",
+      "tasks-desktop+2  gh api failed: HTTP 502",
+      "only the named folder, with gh's error"
+    )
+    ok(
+      not (ours()[1] and ours()[1].msg or ""):find("tasks-desktop ", 1, true),
+      "and not the first instance"
+    )
 
     H.has(
       runner.status_line("x", { code = 124, signal = 15, stderr = "" }),
@@ -322,6 +422,68 @@ local function async_status(H)
     )
   end)
   vim.system, vim.notify = saved.system, saved.notify
+  vim.env.USERPROFILE = saved.userprofile
+  if not passed then
+    error(err, 0)
+  end
+end
+
+-- `runner start|stop <repo>` handle every runner folder of the repo (<repo>, <repo>+<n>), each in its own terminal
+-- runner-<folder>; the terminal is a fake, the folders a made-up USERPROFILE.
+---@param H table
+local function instances_start_stop(H)
+  local eq = H.eq
+  local runner = require("bindings.usrcmds.plugin_repos.runner")
+  local saved = { userprofile = vim.env.USERPROFILE, notify = vim.notify }
+  local home = H.tmpdir()
+  for _, d in ipairs({ "tasks-desktop", "tasks-desktop+2", "tasks-desktop-mobile" }) do
+    H.write(home .. "/actions-runners/" .. d .. "/run.cmd", "@echo off\n")
+  end
+  local running, ran, closed = {}, {}, {}
+  runner._terminal = {
+    names = function()
+      return running
+    end,
+    run = function(argv, opts)
+      ran[#ran + 1] = { name = opts.name, cwd = opts.cwd, cmd = argv[1] }
+      return true
+    end,
+    close = function(opts)
+      closed[#closed + 1] = opts.name
+      return true
+    end,
+  }
+  vim.env.USERPROFILE = home
+  ---@diagnostic disable-next-line: duplicate-set-field -- deliberate stub, restored below
+  vim.notify = function() end
+  local passed, err = pcall(function()
+    runner.start("tasks-desktop")
+    eq(
+      vim.tbl_map(function(r)
+        return r.name
+      end, ran),
+      { "runner-tasks-desktop", "runner-tasks-desktop+2" },
+      "start <repo> starts each of its folders, not the longer name tasks-desktop-mobile"
+    )
+    eq(
+      ran[2] and ran[2].cwd,
+      runner.runner_dir("tasks-desktop+2"),
+      "the further instance runs in its own folder"
+    )
+    ran = {}
+    runner.start("tasks-desktop+2")
+    eq(#ran, 1, "start <repo>+<n> starts that folder only")
+
+    running = { "runner-tasks-desktop", "runner-tasks-desktop+2" }
+    runner.stop("tasks-desktop")
+    eq(
+      closed,
+      { "runner-tasks-desktop", "runner-tasks-desktop+2" },
+      "stop <repo> stops every folder's terminal"
+    )
+  end)
+  runner._terminal = nil
+  vim.env.USERPROFILE, vim.notify = saved.userprofile, saved.notify
   if not passed then
     error(err, 0)
   end
@@ -340,6 +502,7 @@ return function(H)
   local passed, err = pcall(function()
     spec(H)
     async_status(H)
+    instances_start_stop(H)
   end)
   role.is = saved_is
   if not passed then
