@@ -97,6 +97,12 @@ return {
       --   -- Right-click context menu on list-view buffers (ui.contextmenu).
       --   enable = true,
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from sandbox.nvim's docs/BINDINGS.md).
+      -- Keymaps: none global; the list views have their own (<CR> s x X r p P h
+      -- t D R, see the doc).
+      -- :Sandbox {group} {sub} (alias :Sbx): container, image, volume,
+      --   network, compose, engine, registry, docs, devcontainer, wsl.
     },
   },
 
@@ -246,6 +252,11 @@ return {
         --     quit = "q",
         --   },
         -- },
+
+        -- COMMANDS AND KEYMAPS (reference, from github_stats' docs/BINDINGS.md).
+        -- Keymaps: none global; the dashboard has the keys above.
+        -- :GithubStats {sub}: dashboard, setup, sync, fetch, show, summary,
+        --   referrers, paths, chart, export, diff, compact, digest, debug.
       })
     end,
   },
@@ -296,7 +307,8 @@ return {
     --   codeberg_token = "",
     --   -- Maximum search results per query.
     --   results_limit = 25,
-    --   -- UI layout; only "default" exists.
+    --   -- UI layout; only "default" is implemented. The type also names
+    --   -- "horizontal" | "vertical" | "float" | "" (no code reads them).
     --   layout = "default",
     --   clone = {
     --     -- Directory a selected repository is cloned into; default $REPOS_DIR, else "~/temp".
@@ -349,6 +361,11 @@ return {
     --   -- After a search, pre-cache the READMEs of this many top results (0 disables).
     --   readme_precache_count = 5,
     -- }
+
+    -- COMMANDS AND KEYMAPS (reference, from reposcope's docs/BINDINGS.md).
+    -- Keymaps (keymaps.<action>): <leader>rs open, <leader>rc close; the
+    -- prompt and list windows have their own (prompt_keymaps, above).
+    -- :Reposcope [sub]: favorites (and the routes in the doc).
   },
 
   {
@@ -579,6 +596,11 @@ return {
       -- theme = "system",
       -- Port `:DocMap serve` binds; 0 lets the OS pick.
       -- serve_port = 0,
+
+      -- COMMANDS AND KEYMAPS (reference, from docmap.nvim's docs/BINDINGS.md).
+      -- Keymaps: none global; the :DocBrowse buffer has its own.
+      -- :DocMap [sub]: all, graph, why, dot, diff, churn; also :DocBrowse,
+      --   :DocMapAll, :DocMapAllFull.
 
       return opts
     end,
@@ -852,6 +874,23 @@ return {
       -- with an (n/total) counter that never takes focus.
       -- Default: "auto" (fidget.nvim when installed, else vim.notify).
       progress_style = "kit",
+
+      -- The `:Git ui` panel.
+      -- panel = {
+      --   -- Gates run on the panel's repository when its commit buffer opens
+      --   -- (`:Git status todos|lint|spell`); they report, they do not block.
+      --   -- A list of "todos" | "lint" | "spell".
+      --   commit_gates = {},
+      --   -- `:Git ui log` draws the commit graph (`t` toggles it).
+      --   log_graph = true,
+      -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from gitsuite's docs/BINDINGS.md).
+      -- Keymaps: the `keymaps` defaults above (<leader>gb blame, <leader>lg
+      -- lazygit, <leader>di hunk inline, <leader>dv / <leader>dc diffview
+      -- open / close, <leader>dh diff history).
+      -- :Git {group} (name from `commands.git`): blame, ui, hunk, diff,
+      --   branch, browse, conflict, dashboard, hooks, plugins, status.
     },
     config = function(_, opts)
       require("gitsuite").setup(opts)
@@ -905,6 +944,7 @@ return {
       goal = {
         enabled = true,
         target = 35,
+        -- "assigned" | "closed" | "worked".
         metric = "assigned",
         -- holidays = "AT", -- region whose public holidays are no working days of the pace
         -- areas = { "SAP" }, -- count only these areas; nil counts all
@@ -1032,7 +1072,8 @@ return {
       --   anchor = "bottom-right",
       --   -- "chip" | "rounded_chip" | "classic" (old names "rect" | "rounded" | "text" still work).
       --   shape = "chip",
-      --   -- Highlight group name or { fg, bg }; nil uses the chip's own default.
+      --   -- "tabgroup" (the case's tabline colour), a highlight group name or
+      --   -- { fg, bg }; nil uses the chip's own default.
       --   color = nil, -- string|table
       --   -- One line per entry: "casenumber" | "title" | "company" | "contact"; replaces the list.
       --   content = { "casenumber", "title" },
@@ -1390,7 +1431,7 @@ return {
       --   germanSpeaker = "GermanSpeaker.md",
       --   startCdxChat = {
       --     file = "Workflow/CDX/StartChat.md",
-      --     root = "repo",
+      --     root = "repo", -- "templates" (default) | "repo"
       --     stop_after = "### Activity Stream:",
       --   },
       -- },
@@ -1414,6 +1455,10 @@ return {
       -- `wordings` entry of the same name wins. A folder that does not exist is
       -- skipped.
       -- wording_dirs = { "Wordings/Logs", "Wordings/Ask" },
+      -- `:Case new` asks for an Activity Stream from the clipboard (to anonymize,
+      -- or already anonymized).
+      -- case_new_ask_stream = true,
+
       -- How `:Case new` asks for what it needs.
       --
       -- `"steps"` (the default) asks one question at a time: the number, the area
@@ -1856,12 +1901,24 @@ return {
       -- is switched on. The question is the mandatory warning popup itself, so a no
       -- sends nothing. `ki_import_translate_engine` as `activity_translate_engine`.
       -- ki_import_ask_german_note = false,
-      -- ki_import_translate_engine = "language",
+      -- ki_import_translate_engine = "language", -- "language" | "ai"
       -- Folders of the work repo (relative to `repo_root`) whose Markdown files
       -- each explain ONE term: the H1 is the term, the rest its explanation.
       -- `:Cases terminology` lists them next to the `## Term` entries of every
       -- `Terminologie.md`. Empty list: only the `Terminologie.md` files.
       -- terminology_dirs = { "Terminologie", "Cases/SAP_Support/Terminologie" },
+
+      -- COMMANDS AND KEYMAPS (reference, from casedesk's docs/BINDINGS.md; the
+      -- full route table is the generated docs/commands.md).
+      -- Keymaps: <leader>cf / <leader>cg files / grep in this case,
+      -- <leader>cF / <leader>cG across all cases, <leader>cm recent cases,
+      -- <leader>cD SLA dashboard, <C-A-c> rich copy (n, x), <leader>cq leave
+      -- the case; with worklog.enabled <leader>cw pause, <leader>cW note,
+      -- <leader>ct add time, <leader>cl / <leader>cL case / month worklog.
+      -- The views (:Cases list, :Case info, reply check, solution,
+      -- anonymize) have local keys.
+      -- :Case {route} (one case), :Cases {route} (a set of cases),
+      --   :Tricentis {route} (the whole knowledge repo).
     },
   },
 
@@ -2003,6 +2060,20 @@ return {
       -- The AI functions of the ai family (handing a task to an agent): false none at
       -- all, true always offered, "auto" only where ai.nvim or ai-desktop is found.
       -- ai = "auto",
+      -- `:Tasks new`: after a task was created (with a selection), show it in
+      -- tasks-desktop or tasks-web: "ask" | "always" | "never". private_areas:
+      -- areas whose code excerpt is written only after a yes; private_vaults:
+      -- vault folders all of whose areas are private.
+      -- new = {
+      --   open_after = "ask", -- "ask" | "always" | "never"
+      --   private_areas = {},
+      --   private_vaults = { "tricentis-vault" },
+      -- },
+      -- `:Tasks open --web`: web_dir = a tasks-web checkout (no disk search).
+      -- open = {},
+      -- Reports: rules_vault = the rules-vault whose rule ids a report links
+      -- (nil: $RULES_VAULT).
+      -- reports = {},
       -- Keys: action name -> key, or false to switch that action's key off. Unnamed actions keep their default.
       -- keys = {
       --   -- Dashboard list window.
@@ -2068,7 +2139,29 @@ return {
       --   --   follow = false,
       --   --   xp = false,
       --   -- },
+      --   -- Buffer-local keys of a checklist buffer (`:Tasks checklist`).
+      --   -- checklist = {
+      --   --   add = "a",
+      --   --   toggle = "x",
+      --   --   open = "<CR>",
+      --   --   delete = "D",
+      --   --   promote = "T",
+      --   --   filter = "f",
+      --   --   clear = "F",
+      --   --   state = "s",
+      --   --   refresh = "r",
+      --   --   lists = "gl",
+      --   --   close = "q",
+      --   --   help = "g?",
+      --   -- },
       -- },
+
+      -- COMMANDS AND KEYMAPS (reference, from tasks.nvim's docs/BINDINGS.md).
+      -- Keymaps: none global; the dashboard, form, learning tree and
+      -- checklist have the buffer-local keys above.
+      -- :Tasks {verb}: list, index, new, set, done, attach, checklist,
+      --   folderize, template, open, preview, folder, learn, point, promote,
+      --   unpromote, agent, xp (<Tab> completes verbs, areas, ids, values).
     },
   },
 
@@ -2199,7 +2292,10 @@ return {
         -- Terminal umschalten (n + t). Mit Count: `3<A-h>` = Terminal "3". Default: "<A-h>".
         -- toggle = "<A-h>",
         -- Terminal-Modus verlassen (Terminal-Normal). Default: { "<Esc>", "<C-c>" }.
-        -- normal_mode = { "<Esc>", "<C-c>" },
+        -- normal_mode = { "<Esc>" },
+        -- Copy the whole terminal buffer (scrollback and screen) to the clipboard
+        -- (terminal mode). Default: "<C-S-c>".
+        -- copy_buffer = "<C-S-c>",
         -- Plugin tippt `cls` / `clear` ins Terminal (nur Terminal-Modus). Default: false, denn
         -- <C-l> erreicht die Shell und leert dort den Bildschirm wie in jedem Terminal.
         -- clear = false,
@@ -2301,6 +2397,14 @@ return {
       -- tree's menu and action list; { key = "<leader>t" }: on that key in the tree buffer
       -- as well; false: not offered.
       -- tree = true,
+
+      -- COMMANDS AND KEYMAPS (reference, from terminal.nvim's docs/BINDINGS.md).
+      -- Keymaps (keymaps.<action>): <A-h> toggle (count picks terminal N),
+      -- <Esc> leave terminal mode, <C-S-c> copy buffer, <C-h> / <C-j> / <C-k>
+      -- window left / down / up (here off); clear, window_right, nav_*,
+      -- cheatsheet off by default.
+      -- :Terminal [sub] (unless commands = false; bare = toggle the default
+      --   terminal): toggle, open, hide, close, pin, adopt, list, cheat, send, run.
     },
   },
 
