@@ -73,6 +73,7 @@ local specs = {
   "native_repos/async_spec.lua",
   "native_repos/memo_spec.lua",
   "git_hooks/git_hooks_spec.lua",
+  "lazydev_root/lazydev_root_spec.lua",
   "dialogs_spec.lua",
   "noice/routes_spec.lua",
   "plugins_nui_spec.lua",

@@ -169,6 +169,12 @@ startup.now("ui_open", function()
   require("config.ui_open").setup()
 end)
 
+-- Sync, cheap: two autocmds. lazydev.nvim's worktree lookup is answered from the `.git` file instead of two
+-- synchronous `git rev-parse` (see config/lazydev_root.lua); must be in place before lazydev loads (ft=lua).
+startup.now("lazydev_root", function()
+  require("config.lazydev_root").setup()
+end)
+
 -- Sync, cheap: the ASCII look (fillchars, listchars, winborder) follows the ui.kit preset (see config/ascii_look.lua).
 startup.now("ascii_look", function()
   require("config.ascii_look").setup()
