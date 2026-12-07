@@ -20,6 +20,7 @@
 local notify = require("lib.nvim.notify").create("[usrcmds.git_hooks]")
 local composer = require("lib.nvim.bindings.usercmd.composer")
 local ops = require("bindings.usrcmds.plugin_repos.ops")
+local git_files = require("lib.nvim.git.files")
 
 local M = {}
 
@@ -94,8 +95,9 @@ function M.repo_state(name, read)
 end
 
 ---`<git-common-dir>/hooks` of a repo, the same folder `install.sh` writes to. Not `--git-path hooks`: that follows
----a global `core.hooksPath`, whose scripts only hand over to this folder. Asks git for worktrees and submodules
----(`.git` is a file there).
+---a global `core.hooksPath`, whose scripts only hand over to this folder. For worktrees and submodules (`.git` is a
+---file there) the common folder comes from the `.git` file and `commondir`, read directly: no git process, so the
+---status never makes the editor wait (it used to block on `git rev-parse --git-common-dir` per repo).
 ---@param path string
 ---@return string|nil
 local function hooks_dir(path)
@@ -103,21 +105,17 @@ local function hooks_dir(path)
   if stat and stat.type == "directory" then
     return path .. "/.git/hooks"
   end
-  local res = vim
-    .system({ "git", "-C", path, "rev-parse", "--git-common-dir" }, { text = true })
-    :wait()
-  if res.code ~= 0 then
+  if not stat then
     return nil
   end
-  local dir = vim.trim(res.stdout or "")
-  if dir == "" then
+  local info = git_files.find(path)
+  -- find() walks upwards; only the repo at `path` itself counts
+  if not info or info.top ~= (path:gsub("\\", "/"):gsub("/+$", "")) then
     return nil
   end
-  if not (dir:match("^/") or dir:match("^%a:")) then
-    dir = path .. "/" .. dir
-  end
-  return dir .. "/hooks"
+  return info.commondir .. "/hooks"
 end
+M._hooks_dir = hooks_dir
 
 ---@param file string
 ---@return string|nil

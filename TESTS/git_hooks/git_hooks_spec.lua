@@ -104,6 +104,58 @@ return function(H)
   vim.fn.mkdir(base .. "/plain", "p")
   eq(hooks.repos(base), { "with-git" }, "repos lists git folders only")
 
+  -- hooks_dir(): the hooks folder of a worktree or submodule comes from its `.git` file, never from a git process.
+  -- `vim.system` is a stand-in whose `wait()` throws: the old code waited on `git rev-parse --git-common-dir` (57 ms
+  -- freeze per repo, testing perf 2026-11-21).
+  do
+    local saved_system = vim.system
+    local started = {}
+    vim.system = function(argv)
+      started[#started + 1] = table.concat(argv, " ")
+      return {
+        wait = function()
+          error("waited for " .. table.concat(argv, " "))
+        end,
+      }
+    end
+    local done_ok, err = pcall(function()
+      local main = base .. "/main"
+      vim.fn.mkdir(main .. "/.git/worktrees/wt", "p")
+      H.write(main .. "/.git/worktrees/wt/commondir", "../..\n")
+      -- a linked worktree, relative gitdir like `git worktree add --relative-paths` writes it
+      vim.fn.mkdir(base .. "/wt", "p")
+      H.write(base .. "/wt/.git", "gitdir: ../main/.git/worktrees/wt\n")
+      -- a submodule: absolute gitdir, no commondir (its git dir is the common one)
+      vim.fn.mkdir(main .. "/.git/modules/sub", "p")
+      vim.fn.mkdir(base .. "/sub", "p")
+      H.write(base .. "/sub/.git", "gitdir: " .. main .. "/.git/modules/sub\n")
+      -- a broken `.git` file
+      vim.fn.mkdir(base .. "/broken", "p")
+      H.write(base .. "/broken/.git", "not a git pointer\n")
+
+      eq(hooks._hooks_dir(main), main .. "/.git/hooks", "a plain repo keeps .git/hooks")
+      eq(
+        vim.fs.normalize(hooks._hooks_dir(base .. "/wt")),
+        vim.fs.normalize(main .. "/.git/hooks"),
+        "a worktree resolves to the common folder's hooks"
+      )
+      eq(
+        hooks._hooks_dir(base .. "/sub"),
+        main .. "/.git/modules/sub/hooks",
+        "a submodule without commondir uses its own git dir"
+      )
+      eq(hooks._hooks_dir(base .. "/broken"), nil, "a broken .git file has no hooks folder")
+      eq(
+        hooks._hooks_dir(base .. "/plain"),
+        nil,
+        "no .git, no hooks folder (no walk up to a parent repo)"
+      )
+    end)
+    vim.system = saved_system
+    ok(done_ok, "hooks_dir ran without a git process: " .. tostring(err))
+    eq(started, {}, "hooks_dir started no process")
+  end
+
   -- real install.sh through the same bash the command uses
   local bash = require("lib.nvim.cross.bash").find()
   if not bash or vim.fn.executable("git") ~= 1 then
