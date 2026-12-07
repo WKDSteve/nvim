@@ -13,9 +13,32 @@
 -- real copies do.
 local MIN_LEN = 50
 
--- Deliberate verbatim cores: { path below the config root, rule id, reason }. Keep it short; every entry needs a
--- reason. Empty: the cores are shorter than the rules.
-local ALLOWED = {}
+-- Deliberate verbatim cores: { path below the config root, rule id, the one normalized sentence, reason }. An entry
+-- frees exactly that sentence of that rule in that file; any other copy there stays a finding. Keep it short; every
+-- entry needs a reason.
+local ALLOWED = {
+  {
+    "docs/NOTES/CDX/templates/PROMPT/child_chats.md",
+    "ORCH-01",
+    "vor jeder arbeit git fetch und den worktree auf origin/main bringen, task-dateien nur aus origin/main lesen"
+      .. " (git show origin/main:<pfad>), vor jedem commit erneut auf origin/main rebasen",
+    "Stefan's orchestrator prompt spells out the fresh-state step on purpose; it is copied word for word into"
+      .. " child briefs (chat nvim-config-orchestrator, 2026-12-07)",
+  },
+}
+
+---@param rel string path below the config root
+---@param id string
+---@param sentence string
+---@return boolean
+local function is_allowed(rel, id, sentence)
+  for _, a in ipairs(ALLOWED) do
+    if a[1] == rel and a[2] == id and a[3] == sentence then
+      return true
+    end
+  end
+  return false
+end
 
 ---@param s string
 ---@return string
@@ -264,13 +287,37 @@ return function(H)
     ok(seen, "a planted copy of GIT-05 is reported in " .. f.path:sub(#root + 2))
   end
 
+  -- every ALLOWED entry is narrow: its sentence is still in the rule, and another sentence of the same rule (or
+  -- another rule) planted into the same file is reported
+  for _, a in ipairs(ALLOWED) do
+    local rule
+    for _, r in ipairs(rules) do
+      rule = r.id == a[2] and r or rule
+    end
+    ok(rule, "ALLOWED names a rule of the vault: " .. a[2])
+    local others = {}
+    local freed = false
+    for _, s in ipairs(sentences(rule.text)) do
+      freed = freed or s == a[3]
+      if s ~= a[3] then
+        others[#others + 1] = s
+      end
+    end
+    ok(freed, "the freed sentence is still in " .. a[2] .. " (else drop the entry)")
+    local body = H.read(root .. "/" .. a[1]) or ""
+    for _, extra in ipairs({ others[1] or planted, planted }) do
+      local copy = { path = root .. "/" .. a[1], body = body .. "\n- " .. extra .. ".\n" }
+      local seen = false
+      for _, h in ipairs(find_drift({ rule, git05 }, { copy })) do
+        seen = seen or not is_allowed(a[1], h.id, h.sentence)
+      end
+      ok(seen, "a further copy in " .. a[1] .. " is still reported: " .. extra)
+    end
+  end
+
   local report = {}
   for _, h in ipairs(find_drift(rules, files)) do
-    local allowed = false
-    for _, a in ipairs(ALLOWED) do
-      allowed = allowed or (a[1] == h.path:sub(#root + 2) and a[2] == h.id)
-    end
-    if not allowed then
+    if not is_allowed(h.path:sub(#root + 2), h.id, h.sentence) then
       report[#report + 1] = ("%s:%d copies %s: %s"):format(
         h.path:sub(#root + 2),
         h.line,
