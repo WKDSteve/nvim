@@ -36,14 +36,11 @@ Security und Performance und behebt Befunde sofort.
 
 ## 3. Fixen
 
-- Jeder Fix bekommt einen Test (im `/TESTS/` des Plugins), der **ohne** den
-  Fix rot wird. Ablauf: Fix herausnehmen, Test laufen lassen (rot), Fix
-  zurücksetzen (grün). Nach einem Rebuild prüfen, dass die Sabotage wirklich
-  gebaut wurde, sonst beweist ein grüner Test nichts.
+- Jeder Fix bekommt einen Test im `/TESTS/` des Plugins, der ohne den Fix
+  rot wird; Sabotage-Ablauf und Rebuild-Prüfung nach `REVIEW-03`.
   Mehrere Fixes in einem Lauf: `$REPOS_DIR/tasks-vault/TOOLS/scripts/review-loop/sabotage.mjs`
   (siehe `TOOLS/review-loop.md`).
-- Ein Detektor/Test, der "nichts" meldet, braucht einen Positivtest (gleiche
-  Datei, eine Stelle mit garantiertem Treffer).
+- Ein Detektor/Test, der "nichts" meldet, braucht einen Positivtest (`FALLEN-04`).
 - luacheck/stylua/clippy/svelte-check auf null Warnungen, nicht nur ansehen.
 - Backslash-haltigen Code nur mit Edit/Write schreiben, nie durch die Shell
   (`$REPOS_DIR/tasks-vault/HEREDOC.md`). Temp-Skripte mit neuem, eindeutigem

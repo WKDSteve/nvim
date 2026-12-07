@@ -42,11 +42,9 @@ nächsten Punkt der Liste nehmen und wieder bei 2 anfangen.
 - Qualitätsregeln des Repos einhalten: luacheck/stylua grün, Tests im
   `/TESTS/` des Plugins, jeder Fix mit Test, der ohne Fix rot ist.
   `$REPOS_DIR/lib.nvim` nutzen, wo sinnvoll.
-- Bei Binding-Änderung auch `$NVIM_CONFIG_DIR/docs/NOTES/BINDINGS`
-  aktualisieren. README/Docs nachziehen, wenn es Endnutzer betrifft.
-- Beim Arbeiten gefundene Restarbeit, Bugs oder Ideen, die nicht sofort
-  erledigt werden: als Task im Vault anlegen (nie als Absatz in Roadmap,
-  Handover oder Chat). Roadmap-Einträge nur im Vault, nie im Plugin-Repo.
+- README, Docs und Binding-Notizen mitziehen (`DOKU-02`).
+- Restarbeit, Bugs oder Ideen, die nicht sofort erledigt werden, werden eine
+  Task im Vault (`TASKS-03`).
 - Dateien mit Backslashes nur mit Edit/Write schreiben
   (`$REPOS_DIR/tasks-vault/HEREDOC.md`).
 

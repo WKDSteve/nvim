@@ -201,11 +201,25 @@ return function(H)
       files[#files + 1] = { path = cdx .. "/templates/" .. name .. "/CLAUDE.md" }
     end
   end
+  -- The versioned skills load into sessions as well. Only the sources in this repo: a copy under ~/.claude is not
+  -- versioned, and the lua-nvim skill has no versioned source yet (it lives only in ~/.claude/skills).
+  local skills = cdx .. "/skills"
+  local n_skills = 0
+  for name, kind in vim.fs.dir(skills) do
+    if kind == "directory" and H.exists(skills .. "/" .. name .. "/SKILL.md") then
+      files[#files + 1] = { path = skills .. "/" .. name .. "/SKILL.md" }
+      n_skills = n_skills + 1
+    end
+  end
+  ok(n_skills >= 2, "the versioned skills (commit-review, roadmap-review) are checked")
   for _, f in ipairs(files) do
     f.body = H.read(f.path)
     ok(f.body ~= nil, "readable: " .. f.path)
   end
-  ok(#files >= 10, "CLAUDE.global.md, the prompt templates and the repo templates are checked")
+  ok(
+    #files >= 12,
+    "CLAUDE.global.md, the prompt templates, the repo templates and the skills are checked"
+  )
 
   local vault = vim.env.RULES_VAULT
   if not vault or vault == "" or vim.fn.isdirectory(vault .. "/rulesets/arbeit/_rules") ~= 1 then
@@ -239,12 +253,16 @@ return function(H)
   end
   ok(git05, "GIT-05 is in the vault")
   local planted = sentences(git05.text)[1]
-  local copy = { path = files[1].path, body = files[1].body .. "\n- " .. planted .. ".\n" }
-  local seen = false
-  for _, h in ipairs(find_drift({ git05 }, { copy })) do
-    seen = seen or h.id == "GIT-05"
+  local skill = files[#files]
+  ok(skill.path:match("/skills/[^/]+/SKILL%.md$"), "the last checked file is a skill")
+  for _, f in ipairs({ files[1], skill }) do
+    local copy = { path = f.path, body = f.body .. "\n- " .. planted .. ".\n" }
+    local seen = false
+    for _, h in ipairs(find_drift({ git05 }, { copy })) do
+      seen = seen or h.id == "GIT-05"
+    end
+    ok(seen, "a planted copy of GIT-05 is reported in " .. f.path:sub(#root + 2))
   end
-  ok(seen, "a planted copy of GIT-05 is reported")
 
   local report = {}
   for _, h in ipairs(find_drift(rules, files)) do
