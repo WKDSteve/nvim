@@ -201,7 +201,7 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [ ] `<leader>dt` -- [General] Diff windows in tab
 - [ ] `<leader>fm` -- [General] Format file
 - [ ] `<leader>q` -- [Windows] Close window
-- [ ] `<leader>s` -- [Pickers] Tabbed search (files/all/grep/buffers)
+- [ ] `<leader>st` -- [Pickers] Tabbed search (files/all/grep/buffers)
 - [ ] `<leader>tc` -- [Tabs] New tab
 - [ ] `<leader>tg` -- [Pickers] Grep (own prompt)
 - [ ] `<leader>tn` -- [Tabs] Next tab
