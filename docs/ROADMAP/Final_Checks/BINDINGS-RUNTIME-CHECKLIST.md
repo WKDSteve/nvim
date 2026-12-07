@@ -540,37 +540,37 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 
 ### :Case
 
-- [ ] `:Case swat` -- Open SWAT/Technicals.md of the case
-- [ ] `:Case kb` -- Open Research/KB.md of the case
-- [ ] `:Case jql` -- Open Research/JQL.md of the case
-- [ ] `:Case reply` -- Open Replies/00_PSO.md of the case
-- [ ] `:Case reassign` -- Move the case to Reassigned
-- [ ] `:Case solved` -- Move the case to Solved
-- [ ] `:Case unassigned` -- Move the case to Unassigned
-- [ ] `:Case assigned` -- Move the case to Assigned
+- [x] `:Case swat` -- Open SWAT/Technicals.md of the case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
+- [x] `:Case kb` -- Open Research/KB.md of the case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
+- [x] `:Case jql` -- Open Research/JQL.md of the case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
+- [x] `:Case reply` -- Open Replies/00_PSO.md of the case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
+- [x] `:Case reassign` -- Move the case to Reassigned _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-states.sheet.lua grün)_
+- [x] `:Case solved` -- Move the case to Solved _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-states.sheet.lua grün)_
+- [x] `:Case unassigned` -- Move the case to Unassigned _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-states.sheet.lua grün)_
+- [x] `:Case assigned` -- Move the case to Assigned _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-states.sheet.lua grün)_
 - [ ] `:Case translate` -- Translate the current buffer or selection (language.nvim; asks for confirmation first, the text goes to a third party); [lang] defaults to config.translate_default_target
-- [ ] `:Case research` -- Open Research/00_Research.md of the case
-- [ ] `:Case notes` -- Open Notes.md of the case
-- [ ] `:Case summary` -- Open Summary.md of the case
+- [x] `:Case research` -- Open Research/00_Research.md of the case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
+- [x] `:Case notes` -- Open Notes.md of the case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
+- [x] `:Case summary` -- Open Summary.md of the case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
 - [ ] `:Case spotlight` -- Open the case's Activity Stream and mark its error codes, KBA numbers, versions and attachments (spotlight.nvim)
 - [ ] `:Case translate stream` -- Open the case's newest Activity Stream and translate it (language.nvim; asks for confirmation first, the text goes to a third party); --to takes a language and defaults to config.translate_default_target
 - [ ] `:Case spotlight show` -- Show the markings saved for this case: text, colour slot, match mode, origin file
 - [ ] `:Case spotlight load` -- Replace the active spotlights with the markings saved for this case, and follow it from now on; asks before replacing spotlights that are saved nowhere
-- [ ] `:Case task` -- Open Task.md of the case
+- [x] `:Case task` -- Open Task.md of the case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
 - [x] `:Case links open` -- Open the case's Links.md (the links it uses, each with what it is for); creates it for a case that has none yet _(auto 2026-10-29: casedesk.nvim/TESTS/case_links_spec.lua grün)_
 - [ ] `:Case insert` -- Insert a case token (number/title/company/name/snow-url/sap-number/sap-url/asset/...) at the cursor and copy it
-- [ ] `:Case route` -- Record which department the case was routed to (config.routing_targets)
+- [x] `:Case route` -- Record which department the case was routed to (config.routing_targets) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [x] `:Case links add` -- Add a link to the case's Links.md with what it is for: the URL (default: a URL on the clipboard), then the purpose (asked for if missing, required); --section picks tickets|docs|swarm (default: by the link), --label the link text, --case another case _(auto 2026-10-29: casedesk.nvim/TESTS/case_links_spec.lua grün)_
-- [ ] `:Case reopen` -- Move a closed/solved case back into its area's open state
-- [ ] `:Case reply check` -- Pre-send gate on the current buffer: emojis, stray markdown headlines, dead links
-- [ ] `:Case otheragent` -- Move the case to OtherAgent
-- [ ] `:Case t2` -- Move the case to T2
+- [x] `:Case reopen` -- Move a closed/solved case back into its area's open state _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-states.sheet.lua grün)_
+- [x] `:Case reply check` -- Pre-send gate on the current buffer: emojis, stray markdown headlines, dead links _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
+- [x] `:Case otheragent` -- Move the case to OtherAgent _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-states.sheet.lua grün)_
+- [x] `:Case t2` -- Move the case to T2 _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-states.sheet.lua grün)_
 - [x] `:Case checklist` -- Update the first-reply checklist in Notes.md (what applies to the case, what the case's assets/ folder already proves is done; your ticks stay) and open it; --no-open only writes _(auto 2026-10-29: casedesk.nvim/TESTS/checklist_spec.lua grün)_
 - [ ] `:Case ai test` -- Send one synthetic question (no customer data) to the AI provider (--provider takes any ai.nvim provider id), to check key, network and allow-list
 - [ ] `:Case ai provider` -- Choose the AI provider for this session (asks if omitted; any ai.nvim provider id works, in any case; Tab completion suggests the common ones); one outside the machine's allow-list needs a confirmation and runs in test mode
 - [ ] `:Case ai log` -- The last AI sends, metadata only (time, case, action, provider, data classes, outcome)
-- [ ] `:Case sla` -- SAP-SLA clocks (first reaction, cadence, correction) and how much of each is left; --doc opens the source agreement
-- [ ] `:Case timeline` -- Work sessions reconstructed from file mtimes, oldest first
+- [x] `:Case sla` -- SAP-SLA clocks (first reaction, cadence, correction) and how much of each is left; --doc opens the source agreement _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
+- [x] `:Case timeline` -- Work sessions reconstructed from file mtimes, oldest first _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [ ] `:Case import` -- Import a file into the current case (copies it; you pick the target folder)
 - [ ] `:Case ai` -- Which AI provider casedesk uses and why, the machine's allow-list, and each provider's availability
 - [ ] `:Case spotlight save` -- Store the active spotlights as this case's markings (spotlight.nvim); asks before replacing the saved ones of a case the spotlights are not bound to
@@ -580,79 +580,79 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [x] `:Case checklist draft` -- Write the first reply from the checklist's open questions into Replies/00_PSO.md (while that is still the unfilled scaffold, else onto the clipboard) _(auto 2026-10-29: casedesk.nvim/TESTS/checklist_spec.lua grün)_
 - [ ] `:Case copy` -- Deprecated alias of :Case import
 - [ ] `:Case pdf` -- Extract the text of this case's PDF attachments into .pdf.text.md sidecar files next to each PDF, so :Cases grep finds it (needs pdftotext from poppler)
-- [ ] `:Case solution` -- Show the case's documented solution (offers to create one if there is none); --edit opens the file straight away
-- [ ] `:Case sync` -- Add missing blueprint pieces to an existing case
+- [x] `:Case solution` -- Show the case's documented solution (offers to create one if there is none); --edit opens the file straight away _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
+- [x] `:Case sync` -- Add missing blueprint pieces to an existing case _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [ ] `:Case snow` -- Open (or copy) the case's ServiceNow ticket id
 - [x] `:Case clipboard` -- Copy fields of the case to the clipboard: number, title, header (123456 - Title), snow, link, snowurl, resolveurl, path, status, summary, solution, tags, the wordings (firstResponse greets the case's contact), ... (comma- or space-separated, plus an optional case number); a multi-select if none is named; --labels prefixes each value with its name, --sep joins them, --edit also opens the file of a copied wording _(auto 2026-10-29: casedesk.nvim/TESTS/clipboard_spec.lua grün, casedesk.nvim/TESTS/clipboard_wordings_spec.lua grün)_
-- [ ] `:Case versions` -- Curated version digest from ToscaSupportInfo*.txt (EXTRACTION.md); a component copies its version, --all lists everything, --raw opens the file
-- [ ] `:Case links` -- docs.tricentis.com links (Activity Streams + Replies) pointing at a different Tosca version than the customer's own
+- [x] `:Case versions` -- Curated version digest from ToscaSupportInfo*.txt (EXTRACTION.md); a component copies its version, --all lists everything, --raw opens the file _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
+- [x] `:Case links` -- docs.tricentis.com links (Activity Streams + Replies) pointing at a different Tosca version than the customer's own _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [ ] `:Case anonymize` -- Best-effort PII scrub of the newest Activity Stream (actor names, emails, S-user ids, Account/Contact/Opened by) - copies the result and shows what got redacted; not a guarantee against names only mentioned in free prose
 - [ ] `:Case files` -- Fuzzy-find files in this case's own folder (pickers.nvim)
 - [ ] `:Case grep` -- Live-grep this case's own folder (pickers.nvim)
-- [ ] `:Case history` -- The git history of the case folder — newest commits with the files they changed (the real history, unlike :Case timeline's file times)
+- [x] `:Case history` -- The git history of the case folder — newest commits with the files they changed (the real history, unlike :Case timeline's file times) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [ ] `:Case spotlight list` -- List the cases that have saved spotlight markings, with how many
 - [ ] `:Case template` -- Insert a reply block from Workflow/Templates at the cursor
 - [ ] `:Case diff` -- Compare this case's activity stream or solution against another case's (diff.nvim)
-- [ ] `:Case similar` -- Past cases with similar title/Summary wording (TF-IDF, no AI)
+- [x] `:Case similar` -- Past cases with similar title/Summary wording (TF-IDF, no AI) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [ ] `:Case jql suggest` -- Write Jira searches built from the stream's error codes, KBA numbers, version and SAP component into Research/JQL.md
-- [ ] `:Case kbindex` -- Write config.article_index: one line per KB/SWAT article (ID, topic, title, keywords) for a grep before opening articles
+- [x] `:Case kbindex` -- Write config.article_index: one line per KB/SWAT article (ID, topic, title, keywords) for a grep before opening articles _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [ ] `:Case preflight` -- Write a check-this-first checklist into the case (config.preflights), e.g. dex: Windows GPO before logs
 - [ ] `:Case activity` -- Paste the clipboard (a SNOW Activity Stream) into a new Research/ file
 - [ ] `:Case attachments insert` -- Pick files from Downloads (native dialog), move them into this case's assets/
-- [ ] `:Case add` -- Add a markdown file ('reply [suffix]' auto-numbers, e.g. :Case add reply AskForPDF)
+- [x] `:Case add` -- Add a markdown file ('reply [suffix]' auto-numbers, e.g. :Case add reply AskForPDF) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
 - [ ] `:Case attachments find` -- Picker over every case's attachments at once
-- [ ] `:Case attachments` -- List and open this case's attachments (assets/)
-- [ ] `:Case imp` -- Notes for this case, its company and its contact (also shown in :Case info, :Case open and :Case new)
-- [ ] `:Case known` -- Which KB/SWAT articles are already filed in config.article_dirs and which are still missing (IDs from the arguments, else the clipboard)
-- [ ] `:Case info` -- Short infocard for a case (e edit, o open folder, s summary)
+- [x] `:Case attachments` -- List and open this case's attachments (assets/) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
+- [x] `:Case imp` -- Notes for this case, its company and its contact (also shown in :Case info, :Case open and :Case new) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
+- [x] `:Case known` -- Which KB/SWAT articles are already filed in config.article_dirs and which are still missing (IDs from the arguments, else the clipboard) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
+- [x] `:Case info` -- Short infocard for a case (e edit, o open folder, s summary) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [ ] `:Case promote` -- Move this case's confirmed solution into the shared Cases/Solutions collection (dedup check, customer names replaced)
 - [ ] `:Case new` -- Scaffold a new case (prompts for missing fields); --steps asks one question at a time, --form everything at once in one float (config.new_mode sets the default)
 - [ ] `:Case` -- SAP Support case scaffolding
 - [ ] `:Case imp done` -- Retire a note that applies to this case
-- [ ] `:Case open` -- Open a case's Summary.md (or its newest file), reveal folder in filetree.nvim
+- [x] `:Case open` -- Open a case's Summary.md (or its newest file), reveal folder in filetree.nvim _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-files.sheet.lua grün)_
 - [ ] `:Case imp add` -- Note something for this case, its company or its contact — e.g. a manager is pressing for a first response
-- [ ] `:Case tag` -- Tag the root cause of this case from the controlled vocabulary (config.root_cause_tags) — :Case similar and :Cases tag use it
-- [ ] `:Case fingerprint` -- Other cases carrying the same error string (RdpConnectionException, 0x80070524, ...) — exact match, across customers
+- [x] `:Case tag` -- Tag the root cause of this case from the controlled vocabulary (config.root_cause_tags) — :Case similar and :Cases tag use it _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-tag-esc.sheet.lua grün)_
+- [x] `:Case fingerprint` -- Other cases carrying the same error string (RdpConnectionException, 0x80070524, ...) — exact match, across customers _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 
 ### :Cases
 
-- [ ] `:Cases grep` -- Full-text search across every case's markdown files
-- [ ] `:Cases find` -- Filter cases by multiple fields at once (field=pattern field=pattern ...)
+- [x] `:Cases grep` -- Full-text search across every case's markdown files _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases find` -- Filter cases by multiple fields at once (field=pattern field=pattern ...) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
 - [ ] `:Cases normalize` -- Fix corpus naming inconsistencies found by doctor (dry-run + confirm)
 - [ ] `:Cases files` -- Fuzzy-find files across every case in every area (pickers.nvim)
-- [ ] `:Cases doctor` -- Report corpus naming inconsistencies (read-only)
+- [x] `:Cases doctor` -- Report corpus naming inconsistencies (read-only) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
 - [ ] `:Cases livegrep` -- Live-grep across every case in every area (pickers.nvim) -- :Cases grep is the fixed-pattern/quickfix version
-- [ ] `:Cases stale` -- Open cases untouched for at least N days, or per-priority threshold if N omitted
-- [ ] `:Cases solutions` -- Search every documented solution in the corpus (keyword-weighted, no AI); no pattern lists them all
+- [x] `:Cases stale` -- Open cases untouched for at least N days, or per-priority threshold if N omitted _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases solutions` -- Search every documented solution in the corpus (keyword-weighted, no AI); no pattern lists them all _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
 - [ ] `:Cases close` -- Close multiple cases at once (marks from :Cases list, or an interactive multi-select), then pick one destination
 - [ ] `:Cases export` -- Bundle Summary/Notes/Research/Replies into one PDF (pandoc + headless browser)
 - [ ] `:Cases insert` -- Insert a token from ANOTHER case (number/title/company/name match) at the cursor and copy it
 - [ ] `:Cases pickers` -- Discovery menu: attachments, links, cases without .case.json, terminology, CLI commands, solutions
-- [ ] `:Cases terminology` -- Every term collected from every Terminologie.md across the work repo
-- [ ] `:Cases history` -- Every case for a company, grouped by state (default: current buffer's company)
-- [ ] `:Cases list` -- List every case, grouped by state
-- [ ] `:Cases sla` -- SLA dashboard: every open case with a priority, sorted by what breaches next
-- [ ] `:Cases tag` -- Every case with a root-cause tag (asks, with per-tag counts, if omitted)
+- [x] `:Cases terminology` -- Every term collected from every Terminologie.md across the work repo _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases history` -- Every case for a company, grouped by state (default: current buffer's company) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases list` -- List every case, grouped by state _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases sla` -- SLA dashboard: every open case with a priority, sorted by what breaches next _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases tag` -- Every case with a root-cause tag (asks, with per-tag counts, if omitted) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
 - [x] `:Cases clipboard` -- Copy standard wordings (config.wordings: firstResponse, firstResponseDelay, germanSpeaker, ...) to the clipboard as written; a picker if none is named; case fields need :Case clipboard; --edit also opens the file, --sep joins several _(auto 2026-10-29: casedesk.nvim/TESTS/clipboard_wordings_spec.lua grün, casedesk.nvim/TESTS/wordings_spec.lua grün)_
-- [ ] `:Cases title` -- Filter cases by title
+- [x] `:Cases title` -- Filter cases by title _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
 - [ ] `:Cases` -- Cross-case queries (field filters, listing)
 - [ ] `:Cases sla report` -- SLA compliance report across every case (not just open): first-response quote per priority, outliers with delta. --year filters by .case.json's year
 - [x] `:Cases wordings` -- Open a standard wording from Workflow/Templates and copy it to the clipboard (alias of :Cases clipboard KIND --edit; config.wordings and config.wording_dirs: firstResponse, firstResponseDelay, germanSpeaker, TCSupportInfo, ...) _(auto 2026-10-29: casedesk.nvim/TESTS/wordings_spec.lua grün, casedesk.nvim/TESTS/clipboard_wordings_spec.lua grün)_
-- [ ] `:Cases recent` -- Most recently touched cases first
-- [ ] `:Cases area` -- Every case of one area (asks, with per-area counts, if omitted)
-- [ ] `:Cases imp` -- Every note on file (:Case imp), expired ones marked
-- [ ] `:Cases stats` -- Counts by area / state / company / year
+- [x] `:Cases recent` -- Most recently touched cases first _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases area` -- Every case of one area (asks, with per-area counts, if omitted) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases imp` -- Every note on file (:Case imp), expired ones marked _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases stats` -- Counts by area / state / company / year _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
 - [x] `:Cases week` -- Cases worked on in a date range (default this week; last, last 4 weeks, month, ...), sorted by priority _(auto 2026-10-29: casedesk.nvim/TESTS/daterange_spec.lua grün)_
-- [ ] `:Cases company` -- Filter cases by company
+- [x] `:Cases company` -- Filter cases by company _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
 - [ ] `:Cases links check` -- Check docs.tricentis.com links for dead pages (optionally one case)
-- [ ] `:Cases notes` -- Filter cases by the Notes field of the infocard
-- [ ] `:Cases account` -- Filter cases by account (alias for company)
-- [ ] `:Cases contact` -- Filter cases by contact (alias for name)
-- [ ] `:Cases routed_to` -- Filter cases by routed_to
-- [ ] `:Cases name` -- Filter cases by name
-- [ ] `:Cases outcome` -- Filter cases by outcome
-- [ ] `:Cases tosca_version` -- Filter cases by tosca_version
-- [ ] `:Cases priority` -- Filter cases by priority
+- [x] `:Cases notes` -- Filter cases by the Notes field of the infocard _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases account` -- Filter cases by account (alias for company) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases contact` -- Filter cases by contact (alias for name) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases routed_to` -- Filter cases by routed_to _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases name` -- Filter cases by name _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases outcome` -- Filter cases by outcome _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases tosca_version` -- Filter cases by tosca_version _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
+- [x] `:Cases priority` -- Filter cases by priority _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-cases-queries.sheet.lua grün)_
 
 ### :Cdx
 
