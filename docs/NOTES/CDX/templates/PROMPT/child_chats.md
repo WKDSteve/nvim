@@ -39,7 +39,9 @@ jede angelegte Task bekommt Kontext, Akzeptanz und Notizen (kein leerer `<!-- --
 `grep -c '<!--'` über die neuen Task-Dateien.
 
 Den Brief zuerst als Datei ablegen, dann starten; ein Befund gehört genau einem child, zwei childs nie zur selben Zeit im
-selben Repo; `start_session` mit `cwd` in Backslash-Form (`E:\repos\x`). Vor dem Start den Brief prüfen:
+selben Repo; `start_session` mit `cwd` in Backslash-Form (`E:\repos\x`). Vor jedem Brief `tasks busy <repo> --fetch`
+lesen (letzte Zeile `free` oder `busy`); hebt die Task einen Pin (`engine.lock`, appkit-Tag), den Pin auf `origin/main`
+lesen, Fleet-Läufe heben ihn oft nebenher. Vor dem Start den Brief prüfen:
 `node $REPOS_DIR/tasks-vault/TOOLS/scripts/brief-check/brief-check.mjs <brief.md>` (Commits, Tasks, Pfade und Namen,
 die der Brief nennt, gegen `origin/main`); was `MISSING` oder `NOT-ON-MAIN` ist, korrigieren oder im Brief als
 „ungeprüft“ kennzeichnen. Jeder Brief nennt außerdem:
@@ -51,6 +53,11 @@ die der Brief nennt, gegen `origin/main`); was `MISSING` oder `NOT-ON-MAIN` ist,
   pre-push-Hook des Vaults einen neu erzeugten Index (`tasks index`), nie `--no-verify`
 - ein mit geändertes Basis-Repo (appkit, lib.nvim) bekommt vor dem Push denselben vollen Lauf (`CI-02`)
 - was nur in den Notizen oder im Bericht steht, ist erst erledigt, wenn es eine Task ist
+- Grenzwerte (Budgets, Zeitlimits, Schwellen) nie selbst anheben, sondern den Orchestrator fragen
+- ✓ in der Commit-Liste nur nach eigenem Review (`REVIEW-02`), sonst „ungeprüft“
+- der Landeweg des Repos: `testing ci land` bei `land = true` in `.testing.lua` (`CI-05`), sonst direkter Push;
+  private Repos brauchen den Runner (`CI-12`)
+- Vault-Commits gehen mit `tasks push <sha> --attempts=5` hinaus
 
 Regeln: Begriff, Entscheidungen bündeln, selbst arbeiten, Kontrolltakt (`ORCH-05`, `CI-10`); Brief mit Mandat, Task,
 Worktree, Branch und Claim, gefüllte Task-Rümpfe (`ORCH-01`, `TASKS-06`);
