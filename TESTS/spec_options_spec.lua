@@ -6,8 +6,118 @@
 -- A gap FAILS this spec (decided 2026-11-17): the fix is a comment line in this repository, and the failure names
 -- the missing paths. It says n/a and passes where it cannot judge: no $REPOS_DIR, no vault script or no python
 -- (CI), and on the workstation, whose plugins come from lazy and whose $REPOS_DIR checkouts may be old.
+--
+-- Each missing option carries, as a hint only, the plugin commit that last changed how often its key occurs in
+-- `config/DEFAULTS.lua` (`git log -S<key>`): usually the one that brought it. Git runs only when the spec fails, so a
+-- green run is not slower, and only for HINT_BUDGET_MS so a long gap list stays within the file limit.
+
+local HINT_BUDGET_MS = 15000
+
+---The commit that last changed the count of `path`'s last key in the plugin's DEFAULTS.lua, or nil.
+---@param repo string plugin checkout
+---@param path string option path, e.g. "display.preview_wrap"
+---@return string|nil
+local function introduced_by(repo, path)
+  local key = path:match("([^.]+)$")
+  local res = vim
+    .system({
+      "git",
+      "-C",
+      repo,
+      "log",
+      "-S" .. key,
+      "--format=%h",
+      "-1",
+      "--",
+      "lua/*/config/DEFAULTS.lua",
+    }, { text = true })
+    :wait(5000)
+  local sha = res.code == 0 and (res.stdout or ""):match("^(%x+)") or nil
+  return sha
+end
+
+---The gap lines of the audit output ("<plugin>: `a` (sha), `b` (?)"); `hint(name, path)` names the commit, nil
+---when git knows none ("?"), false when the time for hints is used up ("no hint"). Without `hint` the paths stay
+---bare.
+---@param out string audit.py output
+---@param hint? fun(name: string, path: string): string|false|nil
+---@return string[]
+local function gap_lines(out, hint)
+  local gaps = {}
+  local current
+  for line in out:gmatch("[^\r\n]+") do
+    current = line:match("^### (.+)$") or current
+    local spec = line:match("^Spec: (.+)$")
+    local failed = line:match("^Fehler: (.+)$")
+    if spec then
+      local paths = {}
+      for path in spec:gmatch("`([^`]+)`") do
+        if hint then
+          local sha = hint(current or "?", path)
+          local note = sha == false and "no hint" or sha or "?"
+          paths[#paths + 1] = ("`%s` (%s)"):format(path, note)
+        else
+          paths[#paths + 1] = ("`%s`"):format(path)
+        end
+      end
+      gaps[#gaps + 1] = ("%s: %s"):format(current or "?", table.concat(paths, ", "))
+    elseif failed then
+      gaps[#gaps + 1] = ("%s: DEFAULTS not readable (%s)"):format(current or "?", failed)
+    end
+  end
+  return gaps
+end
+
+---@param H table
+local function test_hint_format(H)
+  local dir = H.tmpdir()
+  -- a throwaway fixture repository: no identity or signing key of the machine is needed
+  local base =
+    { "git", "-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false" }
+  local function git(...)
+    local argv = vim.list_extend(vim.deepcopy(base), { ... })
+    local r = vim.system(argv, { text = true }):wait(10000)
+    H.eq(r.code, 0, table.concat(argv, " ") .. ": " .. (r.stderr or ""))
+    return r.stdout or ""
+  end
+  git("init", "-q")
+  local defaults = dir .. "/lua/demo/config/DEFAULTS.lua"
+  local function commit(body, msg)
+    H.write(defaults, body)
+    git("add", "-A")
+    git("commit", "-qm", msg)
+  end
+  commit("return { display = { width = 1 } }\n", "base")
+  commit("return { display = { width = 1, preview_wrap = false } }\n", "wrap")
+  local sha = vim.trim(git("log", "--format=%h", "-1"))
+
+  local out = "| table |\n\n### demo\n\nSpec: `display.preview_wrap`, `display.missing_key`\n\n### other\n\n"
+    .. "Fehler: boom\n"
+  local lines = gap_lines(out, function(name, path)
+    H.eq(name, "demo", "the hint is asked for the plugin of the section")
+    return introduced_by(dir, path)
+  end)
+  H.eq(lines, {
+    ("demo: `display.preview_wrap` (%s), `display.missing_key` (?)"):format(sha),
+    "other: DEFAULTS not readable (boom)",
+  }, "each missing option names the commit that brought it, ? when git knows none")
+  H.eq(
+    gap_lines(out),
+    { "demo: `display.preview_wrap`, `display.missing_key`", "other: DEFAULTS not readable (boom)" },
+    "without a hint the paths stay bare"
+  )
+  H.eq(
+    gap_lines(out, function()
+      return false
+    end)[1],
+    "demo: `display.preview_wrap` (no hint), `display.missing_key` (no hint)",
+    "paths past the time budget say so instead of ?"
+  )
+end
 
 return function(H)
+  test_hint_format(H)
+
   local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h"):gsub("\\", "/")
   local repos = vim.env.REPOS_DIR
   -- $SPEC_OPTIONS_AUDIT names another audit.py (a vault worktree), e.g. to try a change of the tool.
@@ -47,18 +157,17 @@ return function(H)
   local res = vim.system(argv, { text = true }):wait(110000)
   local out = (res.stdout or "") .. (res.stderr or "")
   H.ok(res.code ~= 124 and res.signal == 0, "audit.py finished within 110 s\n" .. out)
-  -- Only the per-plugin sections ("### <name>" then "Spec: ..." or "Fehler: ..."), the table is noise.
+  -- Only the per-plugin sections ("### <name>" then "Spec: ..." or "Fehler: ..."), the table is noise. The commit
+  -- hints only on failure (a green run stays as fast as before) and within HINT_BUDGET_MS; later paths say "no hint".
   local gaps = {}
-  local current
-  for line in out:gmatch("[^\r\n]+") do
-    current = line:match("^### (.+)$") or current
-    local spec = line:match("^Spec: (.+)$")
-    local failed = line:match("^Fehler: (.+)$")
-    if spec then
-      gaps[#gaps + 1] = ("%s: %s"):format(current or "?", spec)
-    elseif failed then
-      gaps[#gaps + 1] = ("%s: DEFAULTS not readable (%s)"):format(current or "?", failed)
-    end
+  if res.code ~= 0 then
+    local stop = vim.uv.hrtime() + HINT_BUDGET_MS * 1e6
+    gaps = gap_lines(out, function(name, path)
+      if vim.uv.hrtime() > stop then
+        return false
+      end
+      return introduced_by(repos .. "/" .. name .. ".nvim", path)
+    end)
   end
   H.eq(
     res.code,
