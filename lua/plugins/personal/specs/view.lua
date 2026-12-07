@@ -248,6 +248,19 @@ return {
     --   --   min_contrast = 4.5,
     --   -- },
     -- }
+
+    -- COMMANDS AND KEYMAPS (reference, from ui.nvim's docs/BINDINGS.md).
+    -- Keymaps (keymaps.<action>): <Tab> / <S-Tab> next / prev buffer;
+    -- <leader>bc close, <leader>bq close all, <leader>bp pin, <leader>bu
+    -- reopen closed; <leader>tr / <leader>tl move right / left,
+    -- <leader>tt move to a new tab; <leader>ut toggle theme, <leader>uP
+    -- theme picker, <M-p> / <leader>us sticky context; <RightMouse> opens
+    -- the right-click menu.
+    -- :UI {sub}: theme, themes, picker, toggle, transparency, screenkey,
+    --   color, winpick, zen, notify, keys, slots, sticky, variant, variants,
+    --   tabline-style, tabline-styles, kit-preset, kit-presets,
+    --   kit-playground, modules, progress, status, help (bare :UI opens the
+    --   option float).
   },
 
   {
@@ -379,7 +392,10 @@ return {
       -- Full-line highlight of the fence delimiter lines.
       -- fence_line_highlight = {
       --   enable = true,
-      --   -- "auto" (match the colourscheme) | "subtle" | "accent" | "underline" | "bar" | <theme name>
+      --   -- "auto" (match the colourscheme) | "subtle" | "accent" | "underline" | "bar" | a
+      --   -- theme palette: "catppuccin" | "tokyonight" | "gruvbox" | "gruvbox-material" |
+      --   -- "nord" | "onedark" | "dracula" | "kanagawa" | "rose-pine" | "everforest" |
+      --   -- "nightfox" | "material" | "sonokai" | "monokai" | "solarized" | "github" | "oxocarbon".
       --   preset = "auto",
       --   -- Per-delimiter override: hl-group name or attrs table (nvim_set_hl).
       --   open = nil, -- string|table
@@ -478,6 +494,18 @@ return {
       -- Which hosts may drive the plugin: `ui_menu = false` keeps ui.nvim's
       -- right-click menu from composing the ASCII fly-out.
       -- integrations = { ui_menu = true },
+
+      -- COMMANDS AND KEYMAPS (reference, from color_my_ascii's docs/BINDINGS.md).
+      -- Keymaps (keymaps.<action>, each opt-in): <leader>ah highlight,
+      -- <leader>at toggle, <leader>ab toggle buffer, <leader>as schemes,
+      -- <leader>af ensure blank lines, <leader>ac show config, <leader>ad
+      -- debug, <leader>ax check fences, % fence jump, <leader>ai hover,
+      -- <leader>fy / fo / fr / fi fence yank / open / run / format.
+      -- :ColorMyAscii [sub]: toggle, debug, show-config, check-fences,
+      --   ensure-blank-lines, fence-jump, hover, schemes list|switch|pick,
+      --   inspect char|group|inline|highlight, stats (inspect/stats: debug only).
+      -- :Fence {sub} (buffer-local in markdown): export, yank, open, run,
+      --   format, import, lang, select, wrap, unwrap, align.
     },
   },
 
@@ -766,6 +794,16 @@ return {
       -- actions; { keys = { delete = "<lhs>", rescan = "<lhs>" } }: an action on a key;
       -- false: not registered. The root is scanned only while a tree shows the badges.
       -- tree = true,
+
+      -- COMMANDS AND KEYMAPS (reference, from images.nvim's docs/BINDINGS.md).
+      -- Keymaps (keymaps.<action>): <leader>im show, <leader>ig gallery,
+      -- <leader>in / <leader>ip next / prev (count jumps), <leader>iv paste,
+      -- <leader>is screenshot, <2-LeftMouse> on a link shows it. The zoom /
+      -- pan keys (+ - 0 = hjkl) are local to the :Image zen window.
+      -- :Image [sub]: show, list, gallery, next, prev, info, paste,
+      --   screenshot, replace, export, redact, ocr, scale, optimise, convert,
+      --   orphans, calibrate, debug, pickers, compare, zen, draw, pin, check,
+      --   selftest, clear.
     },
   },
 
@@ -897,10 +935,14 @@ return {
           -- preview tab | "same_tab".
           -- external_links = "new_tab",
           -- Neovim cursor in the preview: "line" (gutter marker) | "caret"
-          -- (exact column) | "section" (spotlight on the heading section) |
-          -- "off". Rides the scroll-sync ping, so needs scroll_sync.
+          -- (exact column) | "block" (box over the character, see cursor_blink) |
+          -- "section" (spotlight on the heading section) | "off". Rides the
+          -- scroll-sync ping, so needs scroll_sync.
           -- Default: "line".
           cursor_marker = "caret",
+          -- Images: "inline" (in place, button enlarges) | "collapsed" (alt text,
+          -- button loads them) | "off" (alt text only); `:MDView images` switches live.
+          -- images = "inline",
           -- Font-size zoom factor (1.0 = 100%); `:MDView zoom` changes it live.
           -- zoom = 1.0,
           -- Overlays that start enabled (`:MDView overlay`); for presenting.
@@ -1009,6 +1051,14 @@ return {
           reverse_scroll = true,
           -- any_file = nil, -- boolean; deprecated alias of the top-level `any_file`
         },
+
+        -- COMMANDS AND KEYMAPS (reference, from mdview's docs/BINDINGS.md).
+        -- Keymaps: none by default; `keymaps.write = "<lhs>"` maps
+        -- `:MDView write toggle`.
+        -- :MDView {sub}: start, stop, toggle, open, theme, weblogs, log,
+        --   file-log, diagnose, preview-tab, standalone; live controls cursor,
+        --   write, sync, pin, zoom, images, source, reveal, paragraph,
+        --   selection, spotlight, blanklines, overlay, breadcrumbs.
       })
     end,
   },
@@ -1226,6 +1276,13 @@ return {
       -- the actions are in the tree's menu). Roots are scanned only while a tree shows
       -- the badges.
       -- tree = true,
+
+      -- COMMANDS AND KEYMAPS (reference, from media.nvim's docs/BINDINGS.md).
+      -- Keymaps (keymaps, with `keymaps.preset`): <leader>Mp probe,
+      -- <leader>Mf poster frame, <leader>Ms contact sheet, <leader>Mo play
+      -- externally.
+      -- :Media [sub]: probe, frame, sheet, waveform, spectrogram, dashboard,
+      --   text, transcribe, engines, play, window, cache clear, health.
     },
   },
 
@@ -1242,7 +1299,9 @@ return {
       -- key over the defaults; lists (chains) replace them.
 
       -- Backend `:PdfPort` extracts with: "auto" (walk `fallback_chain`) or a
-      -- backend id. Equals the default, set explicitly.
+      -- backend id: "pdftotext" | "pdfplumber" | "marker" | "docling" | "claude" |
+      -- "gemini" | "ollama" | "tesseract" | a registered custom id. Equals the
+      -- default, set explicitly.
       default_backend = "auto",
       -- Order tried under "auto". REPLACES the default
       -- { "pdftotext", "pdfplumber", "marker", "docling", "ollama", "tesseract", "claude", "gemini" }:
@@ -1332,6 +1391,13 @@ return {
       -- deps_popup = true,
       -- Equals the default, set explicitly.
       debug = false,
+
+      -- COMMANDS AND KEYMAPS (reference, from pdfport's docs/BINDINGS.md).
+      -- Keymaps (keymaps.<action>): <leader>po mode picker, <leader>pt text
+      -- to a vsplit, <leader>ps system app, <leader>pi terminal image,
+      -- <leader>pb (visual) batch-open the PDFs in the selection.
+      -- :PdfPort [sub]: text, float, system, terminal, backends, create,
+      --   merge, producers, health.
     },
   },
 }
