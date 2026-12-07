@@ -367,14 +367,8 @@ return {
     --
     --   -- How the symbol trail is built.
     --   breadcrumbs_ctx = {
-    --     -- No consumer found in the plugin's code (appears unused).
-    --     lua_table_root = {
-    --       enable = true,
-    --       mode = "only",
-    --     },
-    --     -- Prefix the owner inside literals / on member access (`M.run`, `obj.save`).
+    --     -- Prefix the owner inside literals (`M.run`).
     --     prefer_owner_in_literals = true,
-    --     prefer_owner_on_member_access = true,
     --     -- Collapse adjacent duplicate container segments.
     --     dedupe_containers = true,
     --     -- Prefer the LSP documentSymbol trail (old key `prefer_lsp_function` is an alias).
@@ -385,10 +379,7 @@ return {
     --     lsp_update_events = { "BufEnter", "CursorHold", "CursorHoldI", "InsertLeave", "TextChanged", "LspAttach" },
     --     -- Build the symbol path via Tree-sitter.
     --     use_treesitter_symbol = true,
-    --     -- Currently has no effect on the live pipeline (gates a provider nothing calls).
-    --     use_container_chain = true,
-    --     -- Fallbacks when no symbol is found: the owner object, then <cword>.
-    --     fallback_object_when_empty = true,
+    --     -- Fall back to <cword> when no symbol is found.
     --     fallback_word_when_empty = true,
     --     -- Enable the language-specific providers.
     --     use_lang_specific = true,
