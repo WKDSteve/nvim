@@ -541,7 +541,9 @@ aber **live nur mit einer Fake-Engine** (`custom` mit Node-Wörterbuch) gesehen:
       Allow-List, Bulk-Freigaben).
 - [ ] Engine `ai` ist konfiguriert, aber nicht nutzbar (ai.nvim fehlt, `ai.bulk` fehlt, Provider
       nicht freigegeben): die Vorschau bleibt Original, es gibt **keinen** stillen Rückfall auf
-      Google/DeepL.
+      Google/DeepL. _(auto 2026-12-07, partly: Provider nicht freigegeben in
+      mdview.nvim/TESTS/sheets/mdview-display-lang-errors.sheet.lua (ein Ersatz-ai.nvim, nichts geht
+      hinaus, keine andere Engine bekommt den Text); open: ai.nvim bzw. `ai.bulk` fehlt)_
 - [ ] Anker-Links im README: `[siehe](#einrichtung)` springt nach der Übersetzung zur richtigen
       Überschrift (Spike: 16 von 18 brachen ohne Slug-Mapping). Zwei Überschriften mit gleichem
       Slug nach der Übersetzung: mdview kennt kein `-1` (Task `anker-kollisionen`).
@@ -559,9 +561,13 @@ aber **live nur mit einer Fake-Engine** (`custom` mit Node-Wörterbuch) gesehen:
       Cursor-Marker, Click-to-navigate und Checkbox treffen die richtige Zeile; Änderung eines
       Absatzes erscheint nach der Pause übersetzt, der Rest kommt aus dem Cache (im Log kein
       neuer Provider-Aufruf); `:MDView lang off` stellt das Original sofort wieder her.
-- [ ] Fehlerpfade: ohne Netz, ohne Schlüssel, Provider außerhalb der Policy, Abbruch mitten im
-      Lauf: die Vorschau bleibt im Original und meldet es einmal.
-- [ ] Puffer- und Tab-Wechsel im "reuse"-Modus zeigt nie die Übersetzung des vorherigen Dokuments.
+- [x] Fehlerpfade: ohne Netz, ohne Schlüssel, Provider außerhalb der Policy, Abbruch mitten im
+      Lauf: die Vorschau bleibt im Original und meldet es einmal. _(auto 2026-12-07:
+      mdview.nvim/TESTS/sheets/mdview-display-lang.sheet.lua (ohne Netz) und
+      mdview-display-lang-errors.sheet.lua (ohne Schlüssel, Policy, Abbruch der Engine, Abbruch per
+      `:MDView lang off`), mit dem echten language.nvim und einem Ersatz-Übersetzer)_
+- [x] Puffer- und Tab-Wechsel im "reuse"-Modus zeigt nie die Übersetzung des vorherigen Dokuments.
+      _(auto 2026-11-30: mdview.nvim/TESTS/sheets/mdview-display-lang.sheet.lua)_
 - [ ] `language.nvim/translate-ai-provider`: Claude und Ollama mit derselben Fixture,
       Struktur unverändert, Rückfall bei absichtlich kaputter Antwort; Cache-Schlüssel enthält
       das Modell (Modellwechsel liefert keine alten Texte).

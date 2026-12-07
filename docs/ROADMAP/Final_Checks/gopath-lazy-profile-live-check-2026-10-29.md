@@ -13,6 +13,11 @@ Befehl in `gopath.nvim/docs` nachsehen, falls unklar). Messen ohne weitere Last 
 
 ## 1. Messung mit dem Fix (`main`)
 
+_(auto 2026-11-18: gopath.nvim/TESTS/sheets/lazy-profile.sheet.lua liest den Wert unter `VeryLazy` mit
+`config = "user"` in der installierten Config, mit und ohne persistierten Index, Schwelle lastbereinigt; die Werte
+landen per `testing sheets run --task … --tasks` als Notiz in der Task. Abschnitt 2 (Vergleich mit `e0a6412~1`)
+bleibt von Hand.)_
+
 - [ ] `git -C "$REPOS_DIR/gopath.nvim" switch main` (Stand mit `e0a6412`), Neovim normal starten
 - [ ] Einige Sekunden warten, dann `:Lazy profile`: den Wert von `gopath.nvim` unter `VeryLazy`
       notieren. Lauf 1: ______ ms
