@@ -18,6 +18,12 @@ local function spec(H)
     "rules-desktop",
     "ai-desktop",
     "docmap-desktop",
+    "hub-desktop",
+    "testing-desktop",
+    "pult",
+    "streamtap",
+    "casedesk-web",
+    "tasks-mobile",
   }) do
     ok(runner.is_known(name), name .. " has a self-hosted runner")
   end
@@ -38,7 +44,11 @@ local function spec(H)
     "terminal name is runner-<repo>"
   )
 
-  eq(#runner.REPOS, 11, "eleven runners are registered")
+  eq(
+    #runner.REPOS,
+    17,
+    "seventeen runners are registered (one folder each under actions-runners on STEVESPC)"
+  )
 
   -- further instances of a repo: <repo>+<n> (twin of scripts/runner_names.ps1, compared in runner_names_spec)
   eq(runner.instance_repo("tasks-desktop+2"), "tasks-desktop", "the repo of a further instance")

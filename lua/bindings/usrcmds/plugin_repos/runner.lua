@@ -4,6 +4,8 @@
 --- The private repos (casedesk.nvim, my.nvim, tasks.nvim, rules.nvim, tasks-vault, rules-vault, appkit, tasks-desktop,
 --- rules-desktop, ai-desktop, docmap-desktop) have no paid GitHub
 --- plan, so their CI runs on a self-hosted runner on this machine instead of GitHub-hosted minutes (tasks-vault/TOOLS/self-hosted-runner.md has the one-time setup).
+--- The public apps (hub-desktop, testing-desktop, pult, streamtap, casedesk-web, tasks-mobile) have a runner here
+--- too, for the jobs their workflows send to this machine.
 --- The runner is a long-lived process (`run.cmd` in its own directory under
 --- `%USERPROFILE%\actions-runners\<repo>`) that listens for jobs; nothing starts it automatically, so a push stays
 --- "Queued" (discarded after 24h, no red mark) until someone starts it. A repo may have further instances
@@ -51,6 +53,12 @@ M.REPOS = {
   "rules-desktop",
   "ai-desktop",
   "docmap-desktop",
+  "hub-desktop",
+  "testing-desktop",
+  "pult",
+  "streamtap",
+  "casedesk-web",
+  "tasks-mobile",
 }
 
 ---Name of the scheduled task that starts the runners at logon (`runner autostart on`).
