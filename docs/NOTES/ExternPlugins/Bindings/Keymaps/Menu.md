@@ -86,7 +86,7 @@ Schließen des Menüs läuft — da ist Visual längst vorbei.
 | Delete | Delete File | Datei von Disk löschen (Bestätigung) + `bdelete!` — **hier per `entries.delete_file = true` an** | `df` |
 | Tools | Open in terminal | `:enew` + Terminal-Job mit `cwd` = Verzeichnis des Buffers | — |
 | Tools | Color Picker | `ui.colorpicker` | — |
-| Tools | Unicode Table | `emojis.unicode` (nur mit `emojis.nvim`) | `uni` |
+| Tools | Unicode Table | `emojis.unicode` (nur mit `emojis.nvim`) | `<leader>iu` |
 | Tools | Git Actions ▸ | Untermenü aus `gitsuite.integrations.menu` (nur mit `gitsuite.nvim`) | — |
 
 Die `rtxt`-Spalte sind `menu.hints` aus dieser Config, keine ui.nvim-Defaults.

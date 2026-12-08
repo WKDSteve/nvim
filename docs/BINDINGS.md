@@ -105,6 +105,7 @@ right, bottom and rotate variants are keymap-only.
 | `dw` | n | Delete the word *backwards*, no yank. Shadows builtin `dw`, which deletes forward | `[Edit] Delete word backwards without yanking` | `general.lua` |
 | `<F1>` | n, i, v, t, c | `<Nop>` — disabled outright, so a mis-hit next to `<Esc>` does not open help | `[General] Disable F1` | `general.lua` |
 | `<leader>iD` | n | Insert today's date as `dd.mm.yyyy` at the cursor | `Datum einfügen` | `general.lua` |
+| `<leader>iu` | n | `:Emojis unicode name` — character info under the cursor (was `uni` until 2026-12-08: it made `u` wait `'timeoutlen'`) | `Unicode: character info under cursor` | `plugins/personal/specs/edit.lua` |
 
 ### Editing overrides (`editing.lua`)
 

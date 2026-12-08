@@ -189,7 +189,7 @@ function M.setup()
           delete_marked = "dm",
           delete_all = "da",
           delete_file = "df",
-          unicode_table = "uni",
+          unicode_table = "<leader>iu",
         },
       },
     })

@@ -396,10 +396,15 @@ return {
   {
     "WKDSteve/emojis.nvim",
     cmd = "Emojis",
-    -- "uni": character info under the cursor (the mapping chrisbra/unicode.vim
-    -- used to provide), bound straight to `:Emojis unicode name`.
+    -- <leader>iu: character info under the cursor (what chrisbra/unicode.vim
+    -- used to provide), bound straight to `:Emojis unicode name`. Not on `uni`:
+    -- that made `u` (undo) wait 'timeoutlen'.
     keys = {
-      { "uni", "<cmd>Emojis unicode name<cr>", desc = "Unicode: character info under cursor" },
+      {
+        "<leader>iu",
+        "<cmd>Emojis unicode name<cr>",
+        desc = "Unicode: character info under cursor",
+      },
     },
     opts = {
       -- Scope used when none is given: "word"|"line"|"visual"|"%"|"cwd".
@@ -520,7 +525,7 @@ return {
       --   (toggle backward, cwd with --no-ignore, unicode search inserts).
       -- Keymaps only with `keymaps.preset = true` (see `keymaps` above:
       -- <C-e> insert, <leader>ee overlay, <leader>et toggle, <leader>ec count,
-      -- <leader>el list); `uni` is this spec's own `keys` entry.
+      -- <leader>el list); `<leader>iu` is this spec's own `keys` entry.
     },
   },
 
