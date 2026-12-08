@@ -101,7 +101,7 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [ ] `]w` -- LSP: Next entry in the open Trouble diagnostics list
 - [ ] `[w` -- LSP: Prev entry in the open Trouble diagnostics list
 - [ ] `<leader>xli` -- LSP: Trouble: implementations
-- [ ] `<leader>xl` -- LSP: Trouble: location list
+- [ ] `<leader>xL` -- LSP: Trouble: location list
 - [ ] `<leader>xo` -- LSP: Trouble: outline sidebar (document symbols)
 - [ ] `<leader>xq` -- LSP: Trouble: quickfix list
 - [ ] `<leader>xlr` -- LSP: Trouble: references
@@ -120,7 +120,7 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [x] `<leader>lrp` -- Recommender: python analyzer _(auto 2026-11-07: recommender.nvim/TESTS/sheets/rec-bindings.sheet.lua)_
 - [x] `<leader>lrr` -- Recommender: regex analyzer _(auto 2026-11-07: recommender.nvim/TESTS/sheets/rec-bindings.sheet.lua)_
 - [x] `<leader>lR` -- Recommender: replace mode _(auto 2026-11-07: recommender.nvim/TESTS/sheets/rec-bindings.sheet.lua)_
-- [x] `<leader>lr` -- Recommender: run _(auto 2026-11-07: recommender.nvim/TESTS/sheets/rec-bindings.sheet.lua)_
+- [x] `<leader>lra` -- Recommender: run _(auto 2026-11-07: recommender.nvim/TESTS/sheets/rec-bindings.sheet.lua)_
 - [x] `<leader>lrt` -- Recommender: treesitter analyzer _(auto 2026-11-07: recommender.nvim/TESTS/sheets/rec-bindings.sheet.lua)_
 
 ### Reposcope
@@ -192,12 +192,12 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [ ] `<leader>9` -- [Buffers] Go to buffer 9
 - [ ] `<leader><CR>` -- Insert blank line below
 - [ ] `<leader>BI` -- Copy BINDINGS roots to the clipboard
-- [ ] `<leader>X` -- [Execute] Run the `code` / line under the cursor
+- [ ] `<leader>eX` -- [Execute] Run the `code` / line under the cursor
 - [ ] `<leader>bn` -- [Buffers] New
 - [ ] `<leader>bx` -- [Buffers] Close current, go to next
 - [ ] `<leader>cp` -- [General] Copy file path
 - [ ] `<leader>cs` -- [casedesk] Save session (case-aware)
-- [ ] `<leader>date` -- [General] Insert date
+- [ ] `<leader>iD` -- [General] Insert date
 - [ ] `<leader>dt` -- [General] Diff windows in tab
 - [ ] `<leader>fm` -- [General] Format file
 - [ ] `<leader>q` -- [Windows] Close window
@@ -214,7 +214,7 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [ ] `<leader>wk` -- [General] WhichKey query
 - [ ] `<leader>wl` -- Move window to vertical split (left)
 - [ ] `<leader>wr` -- Move window to vertical split (right)
-- [ ] `<leader>x` -- [Execute] Put the `code` / line under the cursor on the command line
+- [ ] `<leader>ex` -- [Execute] Put the `code` / line under the cursor on the command line
 - [ ] `<leader>zm` -- [Window] Zoom toggle.
 - [ ] `P` -- Paste before cursor (leading/trailing blank lines trimmed)
 - [ ] `[]` -- Surround selection with []
@@ -286,13 +286,13 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 ### fileops
 
 - [x] `<leader>nF` -- fileops: Next file (background) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
-- [x] `<leader>nfn` -- fileops: Next file (stay listed) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
+- [x] `<leader>nl` -- fileops: Next file (stay listed) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
 - [x] `<leader>nf` -- fileops: Next file (replace) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
-- [x] `<leader>NF` -- fileops: Next file (vsplit) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
+- [x] `<leader>nv` -- fileops: Next file (vsplit) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
 - [x] `<leader>pF` -- fileops: Previous file (background) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
-- [x] `<leader>pfn` -- fileops: Previous file (stay listed) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
+- [x] `<leader>pl` -- fileops: Previous file (stay listed) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
 - [x] `<leader>pf` -- fileops: Previous file (replace) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
-- [x] `<leader>PF` -- fileops: Previous file (vsplit) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
+- [x] `<leader>pv` -- fileops: Previous file (vsplit) _(auto 2026-11-06: TESTS/sheets/fileops-cycle-keys.sheet.lua)_
 
 ### filetree/source_switcher/global
 
@@ -376,11 +376,11 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [x] `<leader>pbs` -- [pickers] plugins_book: smart (grep + find) _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
 - [x] `<leader>spf` -- [pickers] spickzettel: find files _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
 - [x] `<leader>spg` -- [pickers] spickzettel: live grep _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
-- [x] `<leader>wkf` -- [pickers] wkdbooks: find files _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
-- [x] `<leader>wkg` -- [pickers] wkdbooks: live grep _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
-- [x] `<leader>wks` -- [pickers] wkdbooks: smart (grep + find) _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
-- [x] `<leader>wlf` -- [pickers] wkdbooks_lua: find files _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
-- [x] `<leader>wlg` -- [pickers] wkdbooks_lua: live grep _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
+- [x] `<leader>Wkf` -- [pickers] wkdbooks: find files _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
+- [x] `<leader>Wkg` -- [pickers] wkdbooks: live grep _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
+- [x] `<leader>Wks` -- [pickers] wkdbooks: smart (grep + find) _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
+- [x] `<leader>Wlf` -- [pickers] wkdbooks_lua: find files _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
+- [x] `<leader>Wlg` -- [pickers] wkdbooks_lua: live grep _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
 - [x] `<leader>wvf` -- [pickers] wkdbooks_nvim: find files _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
 - [x] `<leader>wvg` -- [pickers] wkdbooks_nvim: live grep _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
 - [x] `<leader>fc` -- pickers: Find files in nvim config _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
@@ -2481,7 +2481,7 @@ caution, not a verdict. Read the description before triggering any of these.
 - [ ] `dw` (bindings) -- [Edit] Delete word backwards without yanking
 - [ ] `x` (bindings) -- [Edit] Delete char without yanking
 - [ ] `<leader>ntS` (config) -- Stop test
-- [x] `<leader>dcf` (fileops) -- fileops: Delete current file _(auto 2026-11-06: TESTS/sheets/fileops-delete.sheet.lua)_
+- [x] `<leader>fD` (fileops) -- fileops: Delete current file _(auto 2026-11-06: TESTS/sheets/fileops-delete.sheet.lua)_
 - [x] `<leader>fa` (pickers) -- pickers: Find all files in CWD (forces hidden+no_ignore+follow) _(auto 2026-11-16: pickers.nvim/TESTS/sheets/pickers-bindings-keys.sheet.lua)_
 - [ ] `:Ai stop` -- Stop every running stream (one-shot asks and edits cannot be stopped)
 - [ ] `:Ai key` -- Choose the API-key profile for this session (reset = back to the configured one)
