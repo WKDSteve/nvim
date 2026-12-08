@@ -126,15 +126,14 @@ nach `pickers.setup()` per `vim.keymap.set` gesetzt (Weiche auf
 | `<leader>fk` | Keymaps | [custom] |
 | `<leader>sM` | Man Pages | [custom] |
 | `<leader>help` | Help Pages | [custom] |
-| `<leader>ch` | Colorschemes | [custom] |
+| `<leader>cH` | Colorschemes | [custom] |
 
-**Prefix-Kollisionen (headless belegt 2026-12-07, `timeoutlen` 1000 ms, kein
-`nowait`):** `<leader>ch` ist Prefix von `<leader>chf`/`<leader>chg`
-(Checklisten-Picker); die kürzere Taste feuert deshalb erst nach
-`timeoutlen`. Stefan hat 2026-12-07 die Verlegung von Colorschemes auf
-`<leader>cH` gewählt. Der Pickers-Tab-Picker lag auf `<leader>s`, einem Prefix
-von `<leader>sM`, `<leader>sS` und zehn weiteren Maps; er liegt seitdem auf
-`<leader>st` (s. Telescope.md).
+**Verlegt 2026-12-07 (Prefix-Kollisionen, headless belegt, `timeoutlen`
+1000 ms, kein `nowait`):** Colorschemes lagen auf `<leader>ch`, einem Prefix von
+`<leader>chf`/`<leader>chg` (Checklisten-Picker), und feuerten erst nach
+`timeoutlen`; seitdem `<leader>cH`. Der Pickers-Tab-Picker lag auf `<leader>s`,
+einem Prefix von `<leader>sM`, `<leader>sS` und zehn weiteren Maps; er liegt
+seitdem auf `<leader>st` (s. Telescope.md).
 
 ## Gruppe: LSP
 

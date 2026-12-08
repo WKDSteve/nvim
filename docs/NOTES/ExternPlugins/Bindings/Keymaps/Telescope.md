@@ -72,7 +72,7 @@ Die früher auskommentierten Telescope-Direktaufrufe (`<leader><leader>`,
 Quelldatei. Ihre Tasten sind heute engine-agnostische pickers.nvim-`mappings`
 (Tabelle in [Snacks.md](Snacks.md), Quelle
 `plugins/personal/specs/navigate.lua`); `<leader>col` und `<leader>bu` gibt es
-nicht mehr, Colorschemes liegen auf `<leader>ch`.
+nicht mehr, Colorschemes liegen auf `<leader>cH`.
 
 **Tab-Picker seit 2026-12-07 auf `<leader>st`:** Ein blankes `<leader>s` war
 Prefix von zwölf weiteren Maps (`sC`, `sK`, `sL`, `sM`, `sS`, `sT`, `sW`,
