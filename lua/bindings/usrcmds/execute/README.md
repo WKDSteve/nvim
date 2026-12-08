@@ -8,7 +8,7 @@ runs it, or copies it.
 :Execute[!] [how] [--from=<where>] [--as=<kind>] [--yes]
 ```
 
-Keys: `<leader>x` is `:Execute`, `<leader>X` is `:Execute!` (Normal and Visual mode).
+Keys: `<leader>ex` is `:Execute`, `<leader>eX` is `:Execute!` (Normal and Visual mode).
 
 ## Which text (`--from`)
 

@@ -68,6 +68,6 @@ return {
     "The split shows the output of the command and nothing of the shell's own noise",
   },
   manual = {
-    "Once in a real session: <leader>X on a `code` span asks before it runs; [R]un shows the output as a message",
+    "Once in a real session: <leader>eX on a `code` span asks before it runs; [R]un shows the output as a message",
   },
 }

@@ -20,9 +20,9 @@ return {
   },
   {
     id = "nvim-config.execute",
-    title = "<leader>X / :Execute! runs the `code` or line under the cursor (Ex, Lua or shell) and shows or copies "
+    title = "<leader>eX / :Execute! runs the `code` or line under the cursor (Ex, Lua or shell) and shows or copies "
       .. "the output",
-    surface = { "command:Execute", "binding:<leader>x", "binding:<leader>X" },
+    surface = { "command:Execute", "binding:<leader>ex", "binding:<leader>eX" },
   },
   {
     id = "nvim-config.powershell-profile",

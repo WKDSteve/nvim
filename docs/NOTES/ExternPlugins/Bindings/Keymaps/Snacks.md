@@ -79,7 +79,7 @@ lazy-`keys` des Snacks-Specs, die Datei ist gelöscht). Alles dispatcht über
 | `<leader>pro` | Projects | [custom] | `pickers.builtins.run("projects")` |
 | `<leader>fo` / `<leader>old` | Recent Files (ein Picker auf zwei Tasten) | [custom] | `pickers.builtins.run("recent")` |
 | `<leader>fq` | Quickfix | [custom] | `pickers.builtins.run("quickfix")` |
-| `<leader>ftf` | Tree-sitter-Symbole | [custom] | `pickers.builtins.run("treesitter")` |
+| `<leader>fy` | Tree-sitter-Symbole | [custom] | `pickers.builtins.run("treesitter")` |
 | `<leader>UN` | Undo History | [custom] | `pickers.builtins.run("undo")` |
 | `<leader>mp` | Files+`grep=` (cwd) | [custom] | pickers.nvim `keymaps.cwd_filegrep` |
 | `<leader>mC` / `<leader>mF` | Files+`grep=` (nvim-Config / gewählter Ordner) | [custom] | `config_filegrep` / `folder_filegrep` |

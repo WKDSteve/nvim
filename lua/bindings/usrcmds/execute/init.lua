@@ -26,7 +26,7 @@
 --- ask `[R]un / [C]ancel` before they run; `--yes` skips the question. `cmdline` and `clipboard` never run
 --- anything.
 ---
---- Mappings (`bindings.mappings.execute`): `<leader>x` is `:Execute`, `<leader>X` is `:Execute!`, in Normal and
+--- Mappings (`bindings.mappings.execute`): `<leader>ex` is `:Execute`, `<leader>eX` is `:Execute!`, in Normal and
 --- Visual mode.
 ---
 --- Key responsibilities:

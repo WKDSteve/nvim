@@ -647,7 +647,7 @@ return {
 
   {
     -- Eager: setup() derives roughly twenty keymaps from the `collections`
-    -- table below (`<leader>mnf`, `<leader>wkg`, ...). Lazy-loading on `keys`
+    -- table below (`<leader>mnf`, `<leader>Wkg`, ...). Lazy-loading on `keys`
     -- would mean listing every one of those lhs in the spec as well, kept in
     -- step with the table by hand -- two sources for the same bindings, and
     -- the drift only shows up as a key that silently does nothing.
@@ -765,12 +765,12 @@ return {
             name = "wkdbooks",
             dir = repos .. "/WKDBooks",
             prefix = "wkdbook-",
-            keys = { files = "<leader>wkf", grep = "<leader>wkg", smart = "<leader>wks" },
+            keys = { files = "<leader>Wkf", grep = "<leader>Wkg", smart = "<leader>Wks" },
           },
           {
             name = "wkdbooks_lua",
             dir = repos .. "/WKDBooks/Development/wkdbook-Lua",
-            keys = { files = "<leader>wlf", grep = "<leader>wlg" },
+            keys = { files = "<leader>Wlf", grep = "<leader>Wlg" },
           },
           {
             name = "wkdbooks_nvim",
@@ -876,7 +876,7 @@ return {
           -- bindings/mappings/fzf.lua, same lhs kept (2026-10-01, externe-plugins
           -- report §9.2).
           quickfix = { "<leader>fq", desc = "Quickfix" },
-          treesitter = { "<leader>ftf", desc = "Search Tree-sitter Symbols" },
+          treesitter = { "<leader>fy", desc = "Search Tree-sitter Symbols" },
           undo = { "<leader>UN", desc = "Undo History" },
           lsp_definitions = { "GD", desc = "Goto Definition" },
           lsp_declarations = { "gD", desc = "Goto Declaration" },
@@ -1956,21 +1956,21 @@ return {
       -- (false disables one, another string remaps it).
       -- keymaps = {
       --   cycle = true, -- <leader>nf / <leader>pf family
-      --   delete = true, -- <leader>dcf
+      --   delete = true, -- <leader>fD
       --   lhs = {
       --     next_replace = "<leader>nf",
       --     prev_replace = "<leader>pf",
-      --     next_current = "<leader>nfn",
-      --     prev_current = "<leader>pfn",
+      --     next_current = "<leader>nl",
+      --     prev_current = "<leader>pl",
       --     next_background = "<leader>nF",
       --     prev_background = "<leader>pF",
-      --     next_vsplit = "<leader>NF",
-      --     prev_vsplit = "<leader>PF",
-      --     delete = "<leader>dcf",
+      --     next_vsplit = "<leader>nv",
+      --     prev_vsplit = "<leader>pv",
+      --     delete = "<leader>fD",
       --     -- Unset by default; bound only when named:
-      --     -- next_filtered = "<leader>nfg", -- prompt for a glob, then cycle within it
-      --     -- prev_filtered = "<leader>pfg",
-      --     -- delete_force = "<leader>dcF", -- the `:File! delete` form
+      --     -- next_filtered = "<leader>ng", -- prompt for a glob, then cycle within it
+      --     -- prev_filtered = "<leader>pg",
+      --     -- delete_force = "<leader>fX", -- the `:File! delete` form
       --     -- path = "<leader>fp",
       --     -- cd = "<leader>fd",
       --     -- info = "<leader>fi",
@@ -2023,8 +2023,8 @@ return {
       -- },
 
       -- COMMANDS AND KEYMAPS (reference, from fileops' docs/BINDINGS.md).
-      -- Keymaps: the `keymaps.lhs` defaults above (<leader>nf/pf, nfn/pfn,
-      -- nF/pF, NF/PF cycle; <leader>dcf delete), all honouring v:count1;
+      -- Keymaps: the `keymaps.lhs` defaults above (<leader>nf/pf, nl/pl,
+      -- nF/pF, nv/pv cycle; <leader>fD delete), all honouring v:count1;
       -- the other `lhs` keys are unbound unless named.
       -- :File {sub} (one command, gated by `commands`): new, write, save,
       --   saveas, writeto, mkdir, touch, rename, move, duplicate, copy,

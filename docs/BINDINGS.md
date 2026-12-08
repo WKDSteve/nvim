@@ -104,7 +104,7 @@ right, bottom and rotate variants are keymap-only.
 | `x` | n | Delete a character without touching a register | `[Edit] Delete char without yanking` | `general.lua` |
 | `dw` | n | Delete the word *backwards*, no yank. Shadows builtin `dw`, which deletes forward | `[Edit] Delete word backwards without yanking` | `general.lua` |
 | `<F1>` | n, i, v, t, c | `<Nop>` — disabled outright, so a mis-hit next to `<Esc>` does not open help | `[General] Disable F1` | `general.lua` |
-| `<leader>date` | n | Insert today's date as `dd.mm.yyyy` at the cursor | `Datum einfügen` | `general.lua` |
+| `<leader>iD` | n | Insert today's date as `dd.mm.yyyy` at the cursor | `Datum einfügen` | `general.lua` |
 
 ### Editing overrides (`editing.lua`)
 
@@ -216,13 +216,13 @@ toggle are gone. A count picks the terminal: `3<A-h>` opens terminal "3".
 
 | Key | Mode | Effect | desc | Source |
 | --- | --- | --- | --- | --- |
-| `<leader>x` | n | `:Execute` — type the `` `code` `` span / fenced block / line under the cursor into the command line, do not run it | `[Execute] Put the `code` / line under the cursor on the command line` | `execute.lua` |
-| `<leader>X` | n | `:Execute!` — run the same text at once (a shell command asks first) | `[Execute] Run the `code` / line under the cursor` | `execute.lua` |
-| `<leader>x` | x | `:'<,'>Execute` — the same for the selection | `[Execute] Put the selection on the command line` | `execute.lua` |
-| `<leader>X` | x | `:'<,'>Execute!` — run the selection | `[Execute] Run the selection` | `execute.lua` |
+| `<leader>ex` | n | `:Execute` — type the `` `code` `` span / fenced block / line under the cursor into the command line, do not run it | `[Execute] Put the `code` / line under the cursor on the command line` | `execute.lua` |
+| `<leader>eX` | n | `:Execute!` — run the same text at once (a shell command asks first) | `[Execute] Run the `code` / line under the cursor` | `execute.lua` |
+| `<leader>ex` | x | `:'<,'>Execute` — the same for the selection | `[Execute] Put the selection on the command line` | `execute.lua` |
+| `<leader>eX` | x | `:'<,'>Execute!` — run the selection | `[Execute] Run the selection` | `execute.lua` |
 
-`<leader>x` is also the prefix of the Trouble keys (`<leader>xx`, `<leader>xt`, ...): Neovim waits for `'timeoutlen'` after `<leader>x`
-before it runs `:Execute`; the longer Trouble keys are not affected.
+The keys moved from `<leader>x`/`<leader>X` to `<leader>ex`/`<leader>eX` on 2026-12-08: `<leader>x` is the start of the
+Trouble keys (`<leader>xx`, `<leader>xt`, ...), so `:Execute` waited `'timeoutlen'` before it ran.
 
 Full implementation notes: [`lua/bindings/usrcmds/context_open/README.md`](../lua/bindings/usrcmds/context_open/README.md).
 
@@ -316,7 +316,7 @@ bottom and rotate variants are keymap-only.
 | `:ContextOpen` / `:ContextOpen list` | — | Open whatever is under the cursor, through one verb instead of five plugin-specific keys: gopath, markdown, images, pdfport, media, hover, mdview and open.nvim are tried in turn. `list` shows every openable target in the buffer and jumps to the one you pick |
 | `:Cdx prompt <name> [sha ...]` | — | Copy `docs/NOTES/CDX/templates/PROMPT/<name>.md` to the clipboard (cross-platform via `lib.nvim.cross.copy_to_clipboard`; read from `stdpath("config")`, so it works from any project). `<name>` is every `.md` file of that folder, completed with `<Tab>` (case-insensitive; `base` and `review` stay as short names for `Base.md` and `review_w_ultracode.md`, a file of that very name wins (`review.md`); a new file is there at once). SHAs — separate arguments, one comma-separated token, or a quoted string — replace `{SHA}` as `a, b` in a template that has the placeholder (`ultra_sha`); without a SHA the template is copied unchanged, arguments for a template without `{SHA}` are ignored with a warning. Non-hex SHAs are rejected |
 | `:Cdx open prompt <name>` | — | Open the template file `docs/NOTES/CDX/templates/PROMPT/<name>.md` itself in the current window (`:edit`), to change it. Names and completion as for `:Cdx prompt`; SHAs do not apply, nothing is copied. A window that refuses the buffer (`winfixbuf`, `nohidden` over a modified buffer) gets an error message. `:Cdx open` is the home for further things to open |
-| `:Execute[!] [how] [--from=<where>] [--as=<kind>] [--yes]` | yes | Run the text you point at. The text: the selection (with a range), else the `` `code` `` span under the cursor, else the fenced block, else the line (`--from=auto\|selection\|backtick\|line\|fence\|clipboard`). The kind: a fence language (`bash`, `lua`, `vim`, ...) or the first character (`!cmd` and `$ cmd` are shell, `:cmd` is Ex, the rest Ex) — `--as=auto\|ex\|lua\|shell` pins it. `how` (`<Tab>` completes it): `cmdline` (default: typed into the command line, not run), `run` (default with `!`: run, output as a message), `split`, `vsplit`, `tab`, `float` (run, output in a scratch buffer / window), `clipboard` (copy the command text), `result` (run, copy the output). Shell commands, an Ex shell filter (`:r !`, `:%!`, `:terminal`) and Lua that names `os.execute`/`vim.system`/... ask `[R]un / [C]ancel` first (`--yes` skips it); `cmdline` and `clipboard` run nothing. Several Ex or shell lines run one after the other and stop at the first error. Keys: `<leader>x` / `<leader>X` |
+| `:Execute[!] [how] [--from=<where>] [--as=<kind>] [--yes]` | yes | Run the text you point at. The text: the selection (with a range), else the `` `code` `` span under the cursor, else the fenced block, else the line (`--from=auto\|selection\|backtick\|line\|fence\|clipboard`). The kind: a fence language (`bash`, `lua`, `vim`, ...) or the first character (`!cmd` and `$ cmd` are shell, `:cmd` is Ex, the rest Ex) — `--as=auto\|ex\|lua\|shell` pins it. `how` (`<Tab>` completes it): `cmdline` (default: typed into the command line, not run), `run` (default with `!`: run, output as a message), `split`, `vsplit`, `tab`, `float` (run, output in a scratch buffer / window), `clipboard` (copy the command text), `result` (run, copy the output). Shell commands, an Ex shell filter (`:r !`, `:%!`, `:terminal`) and Lua that names `os.execute`/`vim.system`/... ask `[R]un / [C]ancel` first (`--yes` skips it); `cmdline` and `clipboard` run nothing. Several Ex or shell lines run one after the other and stop at the first error. Keys: `<leader>ex` / `<leader>eX` |
 
 `:BindingsPath` used to sit here and copied `docs/NOTES/BINDINGS`, a
 directory that never existed — the two trees were

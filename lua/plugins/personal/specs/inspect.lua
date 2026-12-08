@@ -777,7 +777,7 @@ return {
     --     --   trouble_references <leader>xlr, trouble_definitions <leader>xld,
     --     --   trouble_type_definitions <leader>xlt, trouble_implementations <leader>xli,
     --     --   trouble_symbols <leader>xls, trouble_outline <leader>xo,
-    --     --   trouble_loclist <leader>xl, trouble_qflist <leader>xq,
+    --     --   trouble_loclist <leader>xL, trouble_qflist <leader>xq,
     --     --   trouble_diag_next ]w, trouble_diag_prev [w,
     --     --   picker_document_symbols <leader>dS, picker_workspace_symbols <leader>wS,
     --     --   picker_document_diagnostics <leader>do, picker_workspace_diagnostics <leader>wo,
@@ -1247,7 +1247,7 @@ return {
       -- overrides (an lhs, a list of them, or false to drop one).
       -- keymaps = true,
       -- keymaps = {
-      --   run = "<leader>lr",
+      --   run = "<leader>lra",
       --   replace = "<leader>lR",
       --   regex = "<leader>lrr",
       --   treesitter = "<leader>lrt",
@@ -1285,7 +1285,7 @@ return {
       -- },
 
       -- COMMANDS AND KEYMAPS (reference, from recommender's docs/BINDINGS.md).
-      -- Keymaps: <leader>lr open, <leader>lR replace mode, <leader>lrr regex,
+      -- Keymaps: <leader>lra open, <leader>lR replace mode, <leader>lrr regex,
       -- <leader>lrt treesitter, <leader>lrj javascript, <leader>lrp python,
       -- <leader>lrh regex threshold 5, <leader>lrc project scope; the float
       -- has local keys (above).

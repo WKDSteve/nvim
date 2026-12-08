@@ -86,7 +86,7 @@ function M.setup()
 
   -- Insert today's date as dd.mm.yyyy. buffer-ctx.nvim's :Insert can also
   -- place timestamps, but this is the one-key shortcut for the common case.
-  map("n", "<leader>date", function()
+  map("n", "<leader>iD", function()
     vim.api.nvim_put({ tostring(os.date("%d.%m.%Y")) }, "c", false, true)
   end, { desc = "[General] Insert date" })
 

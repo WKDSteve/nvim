@@ -46,7 +46,7 @@ trotz gleicher lhs, weil hier eigenständig vergeben statt aus dem README
 
 | Mapping | Aktion | = Command | Status |
 |---|---|---|---|
-| `<leader>xl` | Location List | `:Trouble loclist` | [custom] |
+| `<leader>xL` | Location List | `:Trouble loclist` | [custom] |
 | `<leader>xq` | Quickfix List | `:Trouble qflist` | [custom] |
 
 ## Navigation (nativ, plugin-unabhängig)
