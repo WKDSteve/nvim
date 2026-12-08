@@ -13,15 +13,27 @@
 -- lock file is not tracked.)
 -- @cache-inputs init.lua lua/ after/ TESTS/sheets/
 ---@diagnostic disable: undefined-global
+-- luacheck: read globals describe it
 
 local sheet = require("testing.sheet")
 local this = vim.fs.normalize(vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p"))
 local root = vim.fs.dirname(vim.fs.dirname(this))
+-- The sheets are kept for this config's Windows installation: they drive Windows programs (PowerShell, explorer) and
+-- start the plugins installed there. Elsewhere (WSL2, where `testing ci commit --wsl` runs, or a Linux machine) another
+-- plugin set is installed (lazy.nvim's lock file is not tracked), so a case there is n/a, not red; on CI a
+-- `config = "user"` sheet is a skip anyway. `testing ci commit --no-wsl` runs them.
+local on_windows = vim.fn.has("win32") == 1
 
 describe("test sheets", function()
   for _, path in ipairs(sheet.files(root .. "/TESTS/sheets")) do
     local s, err = sheet.load(path)
     it(s and sheet.spec_name(s) or path, function()
+      if not on_windows then
+        print(
+          "n/a  the config's sheets run on its Windows installation (testing ci commit --no-wsl)"
+        )
+        return
+      end
       assert(s, err)
       sheet.check(s, { root = root })
     end)
