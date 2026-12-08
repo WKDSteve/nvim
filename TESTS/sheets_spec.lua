@@ -21,7 +21,9 @@ local root = vim.fs.dirname(vim.fs.dirname(this))
 -- The sheets are kept for this config's Windows installation: they drive Windows programs (PowerShell, explorer) and
 -- start the plugins installed there. Elsewhere (WSL2, where `testing ci commit --wsl` runs, or a Linux machine) another
 -- plugin set is installed (lazy.nvim's lock file is not tracked), so a case there is n/a, not red; on CI a
--- `config = "user"` sheet is a skip anyway. `testing ci commit --no-wsl` runs them.
+-- `config = "user"` sheet is a skip anyway. So the WSL2 proof before a push does not check them: the daily smoke
+-- alarm (scripts/rauchmelder.ps1, `testing sheets run --all` on the installed config) does, and a change to
+-- TESTS/sheets/ or to config code a sheet drives gets one `testing ci commit --no-wsl` before its push.
 local on_windows = vim.fn.has("win32") == 1
 
 describe("test sheets", function()
