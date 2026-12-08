@@ -329,6 +329,7 @@ end
 ---@field failed? string[] The red cases of the repo (`file::case (status)`), from its IR.
 ---@field failed_total? integer How many red cases there are (`failed` holds at most `MAX_FAILED_SHOWN`).
 ---@field behind? integer Commits the checkout is behind its upstream (nil: unknown).
+---@field ir? string Where the IR of a repo that is not green was kept (its red cases' messages).
 
 --- The red cases listed per repo under the table.
 local MAX_FAILED_SHOWN = 10
@@ -451,13 +452,14 @@ local function spawn(argv, opts, timeout_ms)
   return nil
 end
 
---- One repo through `scripts/test.sh --json`.
+--- One repo through `scripts/test.sh --json`: its row and the IR as it was written (nil without one).
 ---@param p table
 ---@param bash string
 ---@param timeout_ms integer
 ---@param env? table<string, string> `$<NAME>_DIR` of the dependencies (`--at=origin`)
----@return RunRow
-local function run_testing(p, bash, timeout_ms, env)
+---@return RunRow row
+---@return string? raw
+local function judge_testing(p, bash, timeout_ms, env)
   local ir_file = vim.fn.tempname() .. "-" .. p.name .. ".json"
   local started = uv.hrtime()
   -- The editor's RPC socket must not leak into the child: a spec could reach back into this session.
@@ -480,12 +482,12 @@ local function run_testing(p, bash, timeout_ms, env)
   os.remove(ir_file) -- on every path, a timed out run included
   if not res or res.code == 124 then
     row.note = ("timed out after %d s"):format(timeout_ms / 1000)
-    return row
+    return row, raw
   end
   if res.signal ~= 0 then
     -- not a timeout: the suite (or someone) killed it, and the row must not send anyone hunting a slow spec
     row.note = ("killed by signal %d"):format(res.signal)
-    return row
+    return row, raw
   end
   -- JSON null stays out of the tables (`luanil`): a null count must not pass for a number
   local ok, ir = pcall(vim.json.decode, raw or "", { luanil = { object = true, array = true } })
@@ -494,14 +496,14 @@ local function run_testing(p, bash, timeout_ms, env)
       ((res.stderr or "") ~= "" and res.stderr or res.stdout or ""):match("([^\n]*)%s*$") or ""
     )
     row.note = ("no result IR (exit %s): %s"):format(tostring(res.code), tail:sub(1, 60))
-    return row
+    return row, raw
   end
   for _, s in ipairs(STATUSES) do
     local v = ir.summary[s]
     if v ~= nil and type(v) ~= "number" then
       row.counts = {}
       row.note = "the IR holds a non-number for '" .. s .. "'"
-      return row
+      return row, raw
     end
     row.counts[s] = v or 0
   end
@@ -519,6 +521,42 @@ local function run_testing(p, bash, timeout_ms, env)
     row.note = "exit 1 but the IR holds no failure"
   else
     row.note = "exit " .. tostring(res.code) .. " (the runner's own error)"
+  end
+  return row, raw
+end
+
+--- Writes the IR of a repo to `<dir>/<name>.json` and returns that path; nil (and nothing written) when it fails.
+---@param raw string
+---@param dir string
+---@param name string
+---@return string?
+local function keep_ir(raw, dir, name)
+  if vim.fn.mkdir(dir, "p") == 0 and not uv.fs_stat(dir) then
+    return nil
+  end
+  local path = vim.fs.joinpath(dir, name .. ".json")
+  local f = io.open(path, "wb")
+  if not f then
+    return nil
+  end
+  f:write(raw)
+  f:close()
+  return path
+end
+
+--- One repo through `scripts/test.sh --json`. The IR holds each red case's message, which the table does not show,
+--- and the temp file is gone when the run's editor exits: with `keep_dir`, a repo that is not green keeps a copy of
+--- its IR there (`row.ir`). A green repo keeps nothing.
+---@param p table
+---@param bash string
+---@param timeout_ms integer
+---@param env? table<string, string> `$<NAME>_DIR` of the dependencies (`--at=origin`)
+---@param keep_dir? string
+---@return RunRow
+local function run_testing(p, bash, timeout_ms, env, keep_dir)
+  local row, raw = judge_testing(p, bash, timeout_ms, env)
+  if row.kind ~= "ok" and keep_dir and raw and raw ~= "" then
+    row.ir = keep_ir(raw, keep_dir, p.name)
   end
   return row
 end
@@ -631,6 +669,12 @@ local function main()
   if bash == "" then
     die("no bash found", 3)
   end
+  -- the IRs of the repos that are not green, one folder per run (outside the temp folder, which goes with this editor)
+  local keep_dir = vim.fs.joinpath(
+    vim.fn.stdpath("state"),
+    "run_all_tests",
+    os.date("%Y-%m-%d_%H%M%S") --[[@as string]]
+  )
   -- first: it puts lib.nvim on the runtimepath, which testing.queue needs
   local list = projects()
   local testing_dir = vim.env.TESTING_NVIM_DIR
@@ -723,7 +767,7 @@ local function main()
             or "no runner (no scripts/test.sh)",
         }
       else
-        row = run_testing(p, bash, timeout_ms, env)
+        row = run_testing(p, bash, timeout_ms, env, keep_dir)
       end
       if pool then
         if at_sha then
@@ -839,6 +883,9 @@ local function main()
       if (row.failed_total or 0) > #row.failed then
         io.stdout:write(("  ... and %d more\n"):format(row.failed_total - #row.failed))
       end
+    end
+    if row.ir then
+      io.stdout:write(("  IR with the messages: %s\n"):format(row.ir))
     end
   end
 

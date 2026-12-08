@@ -317,6 +317,37 @@ return function(H)
     "a run that died is not reported as a timeout: " .. died.note
   )
 
+  -- A red repo keeps its IR (the messages of its red cases) in keep_dir; a green one keeps nothing.
+  local keep = vim.fs.joinpath(H.tmpdir(), "kept")
+  local red_ir = '{"summary":{"pass":1,"error":1},"cases":[{"id":"TESTS/a_spec.lua::x","status":"error",'
+    .. '"message":"boom under load"}]}'
+  H.write(
+    fake .. "/scripts/test.sh",
+    "#!/usr/bin/env bash\nprintf '%s' '" .. red_ir .. '\' > "$2"\nexit 1\n'
+  )
+  local red = lib.run_testing({ name = "red.nvim", dir = fake }, bash, 30000, nil, keep)
+  eq(red.kind, "red", "a red IR with exit 1 is a red row: " .. red.note)
+  ok(red.ir ~= nil, "the red row names where its IR was kept")
+  local kept = red.ir and io.open(red.ir, "rb")
+  local kept_raw = kept and kept:read("*a") or ""
+  if kept then
+    kept:close()
+  end
+  H.has(kept_raw, "boom under load", "the kept IR holds the red case's message")
+  local no_keep = lib.run_testing({ name = "red2.nvim", dir = fake }, bash, 30000, nil)
+  eq(no_keep.ir, nil, "without keep_dir no IR is kept")
+  H.write(
+    fake .. "/scripts/test.sh",
+    '#!/usr/bin/env bash\nprintf \'%s\' \'{"summary":{"pass":3}}\' > "$2"\nexit 0\n'
+  )
+  local green = lib.run_testing({ name = "green.nvim", dir = fake }, bash, 30000, nil, keep)
+  eq(green.kind, "ok", "a green IR with exit 0 is a green row: " .. green.note)
+  eq(green.ir, nil, "a green row keeps no IR")
+  ok(
+    vim.uv.fs_stat(vim.fs.joinpath(keep, "green.nvim.json")) == nil,
+    "and nothing is written for it"
+  )
+
   -- the queue: one slot for the whole run
   local found = vim.api.nvim_get_runtime_file("lua/testing/queue.lua", false)[1]
   local testing_dir = found and vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(found)))
