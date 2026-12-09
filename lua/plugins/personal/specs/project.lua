@@ -954,7 +954,9 @@ return {
       -- Worklog (docs/worklog.md in casedesk.nvim): record when which case was worked
       -- on; `:Cases worklog last month` estimates the time per case. Off by default.
       worklog = {
-        enabled = true,
+        -- Only the workstation works on cases; elsewhere the log held nothing but Neovim time
+        -- without a case (tricentis-vault Zeit/ROADMAP/reports/2026-12-07_auswertung-worklog.md).
+        enabled = require("machine").is("workstation"),
         -- Folder of the log; nil = `worklog/` beside `usage_path`. Every machine writes
         -- its own file, so a synced folder is fine.
         -- dir = nil,
