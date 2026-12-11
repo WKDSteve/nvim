@@ -968,6 +968,14 @@ return {
         -- session_gap_minutes = 30,
       },
 
+      -- Standard wordings: `:Cases clipboard <key>` copies them, `:Cases wordings <key>` opens
+      -- them. Name-keyed: these are added to the built-in ones (firstResponse, germanSpeaker,
+      -- startCdxChat). `root = "repo"` makes `file` relative to repo_root.
+      wordings = {
+        -- The prompt that starts a Claude chat for a new CS case.
+        new_CS_Chat = { file = "Workflow/CDX/NewCSChat.md", root = "repo" },
+      },
+
       -- Paths. Normally only `repo_root` needs setting; `root`, `cases_root`,
       -- `workflow_templates_dir`, `sla_doc_path` and every built-in area's `dir`
       -- follow it unless set explicitly (an explicit value is never recomputed).
