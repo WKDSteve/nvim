@@ -261,6 +261,14 @@
       "alt": { "cargo": "cargo-deny" }
     },
     {
+      "bin": "wasm-pack",
+      "group": "dev",
+      "why": "Builds the Rust/WASM renderer of mdview.nvim (npm run build; the page sheets need the client bundle). Needs cargo first.",
+      "used_by": ["mdview.nvim"],
+      "pkg": { "pacman": "wasm-pack", "brew": "wasm-pack" },
+      "alt": { "cargo": "wasm-pack" }
+    },
+    {
       "bin": "jq",
       "group": "dev",
       "why": "JSON in shell steps: docmap-desktop and the release workflows.",

@@ -183,6 +183,7 @@ andere schaltet eine Funktion frei oder macht sie schneller.
 | `pwsh` | PowerShell 7: workflow steps with shell: pwsh, the scripts of the nvim config, several plugin helpers. | nvim-config, lib.nvim, workflows | winget `Microsoft.PowerShell` | brew `powershell` |
 | `shellcheck` | Hygiene jobs: lints the shell scripts of the repos. | hygiene jobs | winget `koalaman.shellcheck` | apt `shellcheck`, brew `shellcheck` |
 | `stylua` | Lua formatter of every .nvim repo (format gates, CI parity before push). | all .nvim repos | winget `JohnnyMorganz.StyLua` | brew `stylua` |
+| `wasm-pack` | Builds the Rust/WASM renderer of mdview.nvim (npm run build; the page sheets need the client bundle). | mdview.nvim | cargo `wasm-pack` | brew `wasm-pack` |
 | `webview2` | WebView2 runtime the Tauri apps render in (preinstalled on Windows 11). | docmap-desktop, tasks-desktop, rules-desktop | winget `Microsoft.EdgeWebView2Runtime` | nur Windows |
 | `wezterm` | The terminal the Configs repo sets up; terminal.nvim's WezTerm backend. | Configs, terminal.nvim | winget `wez.wezterm` | brew `wezterm` |
 
