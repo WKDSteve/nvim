@@ -19,7 +19,8 @@
   pwsh scripts/runner_tools_check.ps1 -CargoHome C:\Temp\fake-cargo   # try the cargo check on a copy
 #>
 param(
-  [string] $CargoHome = (Join-Path $env:USERPROFILE '.cargo'),
+  # rustup's own variable first: a toolchain installed elsewhere (D:\tools\Rust\.cargo) is not a missing one
+  [string] $CargoHome = $(if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }),
   [string] $Owner = 'WKDSteve'
 )
 
@@ -66,11 +67,17 @@ $tools = @(
 
 foreach ($t in $tools) {
   $name, $cmd, $args1, $needed, $hint = $t
-  if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
+  # The program itself (.exe, .cmd), not a PowerShell shim of the same name: npm's npx.ps1 and pnpm.ps1 rebuild
+  # their arguments from the text of the calling line, so `& $cmd @args1` reached npx as `npx cmd --version` --
+  # which installed and ran the npm package `cmd` (or, in a terminal, waited for a yes that never came).
+  $found = Get-Command $cmd -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $found) { $found = Get-Command $cmd -ErrorAction SilentlyContinue | Select-Object -First 1 }
+  if (-not $found) {
     Write-Result -State 'MISSING' -Name $name -Detail "not on PATH - $needed - $hint"
     continue
   }
-  $version = Get-FirstLine { & $cmd @args1 }
+  $exe = if ($found.Path) { $found.Path } else { $cmd }
+  $version = Get-FirstLine { & $exe @args1 }
   # `cargo audit --version` etc. print an error line when the subcommand is not installed
   if (-not $version -or $version -match 'no such command|is not installed|error:|is not recognized') {
     Write-Result -State 'MISSING' -Name $name -Detail "does not run (${version}) - $needed - $hint"
