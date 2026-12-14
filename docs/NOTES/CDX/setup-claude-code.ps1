@@ -368,6 +368,24 @@ if (-not $vaultRoot -or -not (Test-Path (Join-Path $vaultRoot '.git')) -or -not 
     }
 }
 
+# Vault-Hooks (tasks.nvim, `tasks hook install`): pre-commit lehnt einen Commit mit veralteter, gestagter TASKS.md ab;
+# pre-rebase lehnt im geteilten Hauptklon (nicht in einem Worktree) ein Rebase ab und verweist auf `tasks push`;
+# post-merge warnt nach einem Fast-Forward-Pull. Setzt pull.rebase=true im Vault-Klon. Ueberschreibt nie einen fremden
+# Hook derselben Namen; die globalen Hooks (core.hooksPath) reichen an diese weiter. Idempotent; auf jeder Maschine.
+Write-Host "`n[git] Vault-Hooks von tasks-vault (pre-commit, pre-rebase, post-merge)"
+if (-not $vaultRoot -or -not (Test-Path (Join-Path $vaultRoot '.git')) -or -not $tasksDriver -or -not (Test-Path $tasksDriver)) {
+    Write-Host "  tasks-vault oder tasks.nvim fehlt unter '$reposDir': uebersprungen (klonen, dann das Skript erneut ausfuehren)." -ForegroundColor Yellow
+} elseif (-not (Get-Command nvim -ErrorAction SilentlyContinue)) {
+    Write-Host "  nvim nicht auf dem PATH: Hooks nicht installiert." -ForegroundColor Yellow
+} else {
+    & nvim -n -i NONE --headless -u NONE -l $tasksDriver hook install "--vault=$vaultRoot" | Out-Null
+    # status prints one line per hook and exits 1 unless all three are installed and a pull rebases
+    & nvim -n -i NONE --headless -u NONE -l $tasksDriver hook status "--vault=$vaultRoot"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "  Hooks nicht vollstaendig (Exit $LASTEXITCODE): ein fremder Hook gleichen Namens? Siehe Ausgabe oben." -ForegroundColor Yellow
+    }
+}
+
 # WKDBook-Tricentis und tricentis-vault werden nur von Hand gepusht (Kundendaten, Arbeitsaufgaben): der pre-push fragt
 # nach (Terminal oder Neovim) und weist jeden unbestaetigten Push ab - Claude, Agenten, Plugin-Jobs, GUI-Clients.
 # Auf jeder Maschine, auch der Workstation. Ein fremder pre-push bleibt, wie er ist (install.sh meldet ihn).

@@ -251,6 +251,24 @@ elif ! nvim -n -i NONE --headless -u NONE -l "$TASKS_DRIVER" merge-driver instal
   echo "  Treiber nicht installiert, siehe Ausgabe oben."
 fi
 
+# The vault hooks (tasks.nvim, `tasks hook install`): pre-commit refuses a commit whose staged TASKS.md is stale;
+# pre-rebase refuses a rebase in the shared main clone (not in a worktree) with a pointer to `tasks push`; post-merge
+# warns after a fast-forward pull. Sets pull.rebase=true in the vault clone. Never overwrites another hook of the same
+# name; the global hooks (core.hooksPath) hand over to these. Idempotent; on every machine. Same step as in the .ps1.
+echo
+echo "[git] Vault-Hooks von tasks-vault (pre-commit, pre-rebase, post-merge)"
+if [ -z "$VAULT_ROOT" ] || [ ! -e "$VAULT_ROOT/.git" ] || [ -z "$TASKS_DRIVER" ] || [ ! -f "$TASKS_DRIVER" ]; then
+  echo "  tasks-vault oder tasks.nvim fehlt unter '$REPOS_DIR_VALUE': uebersprungen (klonen, dann das Skript erneut ausfuehren)."
+elif ! command -v nvim > /dev/null 2>&1; then
+  echo "  nvim nicht auf dem PATH: Hooks nicht installiert."
+else
+  nvim -n -i NONE --headless -u NONE -l "$TASKS_DRIVER" hook install "--vault=$VAULT_ROOT" > /dev/null || true
+  # status prints one line per hook and exits 1 unless all three are installed and a pull rebases
+  if ! nvim -n -i NONE --headless -u NONE -l "$TASKS_DRIVER" hook status "--vault=$VAULT_ROOT"; then
+    echo "  Hooks nicht vollstaendig: ein fremder Hook gleichen Namens? Siehe Ausgabe oben."
+  fi
+fi
+
 echo
 echo "[git] Commit-Signatur (Geraete-Registry fuer den runner-guard von testing.nvim)"
 bash "$SCRIPT_DIR/setup-git-signing.sh" || echo "  Signatur nicht eingerichtet (siehe oben)."

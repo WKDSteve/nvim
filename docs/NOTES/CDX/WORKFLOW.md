@@ -68,6 +68,12 @@ git add CLAUDE.md .claude/settings.json; git commit -m "chore: add Claude Code p
    Es klont bzw. pullt den rules-vault (nur sauber und auf `main`, sonst
    Warnung) und verlinkt dessen Kontext-Dokumente nach `~/.claude/rules/`
    (Workstation zusaetzlich `kontext/workstation/`).
+   Im tasks-vault richtet es pro Rechner den Merge-Treiber `tasks-index`
+   (generierte `TASKS.md` ohne Konflikte) und die Vault-Hooks ein:
+   pre-commit lehnt eine veraltete `TASKS.md` ab, pre-rebase verbietet ein
+   Rebase im geteilten Hauptklon (dort `tasks push`; Worktrees duerfen
+   rebasen), post-merge warnt nach einem Fast-Forward-Pull. Nachpruefen:
+   `tasks merge-driver status` und `tasks hook status` im Vault.
    Am Ende zeigt das Skript, was schon installiert ist, und fragt nach
    Toolchain-Profilen (`nvim,cpp,rust,web,tauri`, oder `all` fuer alle). Auf
    der Workstation kommen auch die Bau-Toolchains; ausgelassen werden nur die
