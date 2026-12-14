@@ -5,7 +5,8 @@
 -- vault's HEAD already has the .gitattributes lines (else `install` would write them uncommitted into the shared
 -- working tree), and it never fails the setup: a missing tasks.nvim or vault, an unpulled vault, a failing install
 -- only print a line. Whether the config really lands on a second machine stays a hand run (vault task tag
--- needs-live-test).
+-- needs-live-test). The vault hooks step after it (`tasks hook install`, then `tasks hook status`) is cut out and run
+-- the same way: it never fails the setup either, and a status that is not all green only warns.
 
 return function(H)
   local ok, eq, has = H.ok, H.eq, H.has
@@ -29,8 +30,24 @@ return function(H)
   end
   local blocks = {
     sh = cut(sh, 'TASKS_DRIVER="', "\nfi\n", "merge-driver install") .. "\nfi\n",
-    ps1 = cut(ps1, "$tasksDriver = ", "\n# WKDBook-Tricentis", "merge-driver install"),
+    ps1 = cut(ps1, "$tasksDriver = ", "\n# Vault-Hooks", "merge-driver install"),
   }
+  -- The hooks step; it reuses the driver path the merge step set, so the cut puts that line first.
+  local hooks = {
+    sh = 'TASKS_DRIVER="${REPOS_DIR_VALUE:+$REPOS_DIR_VALUE/tasks.nvim/scripts/tasks.lua}"\n'
+      .. cut(sh, 'echo "[git] Vault-Hooks', "\nfi\n", "hook status")
+      .. "\nfi\n",
+    ps1 = "$tasksDriver = Join-Path $reposDir 'tasks.nvim/scripts/tasks.lua'\n"
+      .. cut(ps1, 'Write-Host "`n[git] Vault-Hooks', "\n# WKDBook-Tricentis", "hook status"),
+  }
+  for kind, block in pairs(hooks) do
+    has(block, "hook install", kind .. ": calls hook install")
+    has(block, "hook status", kind .. ": shows hook status")
+    ok(
+      not block:find("merge-driver", 1, true),
+      kind .. ": the hooks step is apart from the merge step"
+    )
+  end
   for kind, block in pairs(blocks) do
     has(block, "merge-driver install", kind .. ": calls merge-driver install")
     has(block, "--vault=", kind .. ": names the vault")
@@ -107,14 +124,14 @@ return function(H)
   local bash = vim.fn.has("win32") == 1 and "C:/Program Files/Git/bin/bash.exe"
     or vim.fn.exepath("bash")
   if bash ~= "" and vim.fn.executable(bash) == 1 then
-    runners.sh = function(dir, vault)
+    runners.sh = function(dir, vault, block)
       local file = base .. "/step" .. n .. ".sh"
       H.write(
         file,
         ("set -euo pipefail\nREPOS_DIR_VALUE='%s'\nVAULT_ROOT='%s'\n%s"):format(
           dir,
           vault,
-          blocks.sh
+          block or blocks.sh
         )
       )
       return { bash, file }
@@ -125,14 +142,14 @@ return function(H)
   local pwsh = vim.fn.executable("pwsh") == 1 and "pwsh"
     or vim.fn.executable("powershell") == 1 and "powershell"
   if pwsh then
-    runners.ps1 = function(dir, vault)
+    runners.ps1 = function(dir, vault, block)
       local file = base .. "/step" .. n .. ".ps1"
       H.write(
         file,
         ("$ErrorActionPreference = 'Stop'\n$reposDir = '%s'\n$vaultRoot = '%s'\n%s\n"):format(
           dir,
           vault,
-          blocks.ps1
+          block or blocks.ps1
         )
       )
       return { pwsh, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", file }
@@ -142,11 +159,11 @@ return function(H)
   end
 
   for kind, argv_of in pairs(runners) do
-    local function run(state, fake_exit)
+    local function run(state, fake_exit, block)
       local dir, vault = fixture(state)
       local log = base .. "/log" .. n
       local res = vim
-        .system(argv_of(dir, vault), {
+        .system(argv_of(dir, vault, block), {
           env = vim.tbl_extend("force", env, { FAKE_LOG = log, FAKE_EXIT = fake_exit or "0" }),
           text = true,
         })
@@ -184,5 +201,21 @@ return function(H)
     out, called = run("ready", "1")
     ok(called, kind .. ": install was called")
     has(out, "nicht installiert", kind .. ": a failing install only warns")
+
+    local hook = hooks[kind]
+    out, called = run("none", nil, hook)
+    has(out, "tasks.nvim fehlt", kind .. " hooks: without tasks.nvim it says so")
+    eq(called, nil, kind .. " hooks: without tasks.nvim nothing is called")
+
+    out, called, vault = run("ready", nil, hook)
+    eq(
+      vim.trim((called or ""):gsub("\r", "")),
+      "hook install --vault=" .. vault .. "\nhook status --vault=" .. vault,
+      kind .. " hooks: install, then status, for the vault: " .. out
+    )
+
+    out, called = run("ready", "1", hook)
+    has(called or "", "hook status", kind .. " hooks: status runs even when install failed")
+    has(out, "nicht vollstaendig", kind .. " hooks: a status that is not green only warns")
   end
 end
