@@ -72,8 +72,12 @@ git add CLAUDE.md .claude/settings.json; git commit -m "chore: add Claude Code p
    (generierte `TASKS.md` ohne Konflikte) und die Vault-Hooks ein:
    pre-commit lehnt eine veraltete `TASKS.md` ab, pre-rebase verbietet ein
    Rebase im geteilten Hauptklon (dort `tasks push`; Worktrees duerfen
-   rebasen), post-merge warnt nach einem Fast-Forward-Pull. Nachpruefen:
-   `tasks merge-driver status` und `tasks hook status` im Vault.
+   rebasen), post-merge warnt nach einem Fast-Forward-Pull. Dazu kommt der
+   Alias `git tp` (= `tasks push --attempts=5`): lehnt `git push` im
+   Hauptklon ab, weil eine andere Sitzung vorher gepusht hat, pusht `git tp`
+   die eigenen Commits ueber einen Wegwerf-Worktree, ohne den Hauptklon
+   umzuschreiben. Nachpruefen: `tasks merge-driver status`,
+   `tasks hook status` und `git config alias.tp` im Vault.
    Am Ende zeigt das Skript, was schon installiert ist, und fragt nach
    Toolchain-Profilen (`nvim,cpp,rust,web,tauri`, oder `all` fuer alle). Auf
    der Workstation kommen auch die Bau-Toolchains; ausgelassen werden nur die

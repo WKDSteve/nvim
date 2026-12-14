@@ -267,6 +267,14 @@ else
   if ! nvim -n -i NONE --headless -u NONE -l "$TASKS_DRIVER" hook status "--vault=$VAULT_ROOT"; then
     echo "  Hooks nicht vollstaendig: ein fremder Hook gleichen Namens? Siehe Ausgabe oben."
   fi
+  # `git tp` in the vault clone = `tasks push --attempts=5` (git cannot rename `push` itself); the full path, because
+  # `tasks` is not on the PATH everywhere. Git appends the arguments (`git tp HEAD`). Same as in the .ps1.
+  TASKS_BIN="${TASKS_DRIVER%/scripts/tasks.lua}/bin/tasks"
+  if git -C "$VAULT_ROOT" config --local alias.tp "!'$TASKS_BIN' push --attempts=5"; then
+    echo "  git tp = tasks push --attempts=5"
+  else
+    echo "  Alias git tp nicht gesetzt."
+  fi
 fi
 
 echo

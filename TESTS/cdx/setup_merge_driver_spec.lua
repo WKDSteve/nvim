@@ -6,7 +6,8 @@
 -- working tree), and it never fails the setup: a missing tasks.nvim or vault, an unpulled vault, a failing install
 -- only print a line. Whether the config really lands on a second machine stays a hand run (vault task tag
 -- needs-live-test). The vault hooks step after it (`tasks hook install`, then `tasks hook status`) is cut out and run
--- the same way: it never fails the setup either, and a status that is not all green only warns.
+-- the same way: it never fails the setup either, and a status that is not all green only warns. It also sets the
+-- vault-local alias `git tp` to `tasks push --attempts=5` (git cannot alias `push` itself).
 
 return function(H)
   local ok, eq, has = H.ok, H.eq, H.has
@@ -213,6 +214,16 @@ return function(H)
       "hook install --vault=" .. vault .. "\nhook status --vault=" .. vault,
       kind .. " hooks: install, then status, for the vault: " .. out
     )
+    -- `git tp` = tasks push, with the full path of tasks.nvim's bin/tasks beside the driver
+    local alias = vim
+      .system({ "git", "-C", vault, "config", "--local", "--get", "alias.tp" }, { env = env, text = true })
+      :wait()
+    eq(
+      vim.trim((alias.stdout or ""):gsub("\\", "/")),
+      "!'" .. vim.fs.dirname(vault) .. "/tasks.nvim/bin/tasks' push --attempts=5",
+      kind .. " hooks: git tp is tasks push in the vault clone"
+    )
+    has(out, "git tp = tasks push", kind .. " hooks: and the step says so")
 
     out, called = run("ready", "1", hook)
     has(called or "", "hook status", kind .. " hooks: status runs even when install failed")

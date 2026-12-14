@@ -384,6 +384,12 @@ if (-not $vaultRoot -or -not (Test-Path (Join-Path $vaultRoot '.git')) -or -not 
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  Hooks nicht vollstaendig (Exit $LASTEXITCODE): ein fremder Hook gleichen Namens? Siehe Ausgabe oben." -ForegroundColor Yellow
     }
+    # `git tp` im Vault-Klon = `tasks push --attempts=5` (git laesst `push` selbst nicht umbenennen); der volle Pfad,
+    # weil `tasks` nicht in jeder Umgebung auf dem PATH liegt. Git haengt die Argumente an (`git tp HEAD`).
+    $tasksBin = (Join-Path (Split-Path (Split-Path $tasksDriver)) 'bin/tasks').Replace('\', '/')
+    & git -C $vaultRoot config --local alias.tp "!'$tasksBin' push --attempts=5"
+    if ($LASTEXITCODE -eq 0) { Write-Host "  git tp = tasks push --attempts=5" }
+    else { Write-Host "  Alias git tp nicht gesetzt (Exit $LASTEXITCODE)." -ForegroundColor Yellow }
 }
 
 # WKDBook-Tricentis und tricentis-vault werden nur von Hand gepusht (Kundendaten, Arbeitsaufgaben): der pre-push fragt
