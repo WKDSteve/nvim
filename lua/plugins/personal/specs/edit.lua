@@ -569,15 +569,14 @@ return {
           -- },
           -- Filetypes the spell session attaches to.
           -- filetypes = { "markdown", "text", "gitcommit", "tex", "rst", "asciidoc", "help" },
-          -- Scope used when none is given: "buffer" | "visible" | "cwd" | "path".
-          -- The type (LanguageScopeKind) also lets "selection" and "cword"
-          -- through, which only :Translate knows.
+          -- Scope used when none is given: "buffer" | "visible" | "cwd" | "path"
+          -- (setup() refuses any other value).
           -- default_scope = "buffer",
           -- Opt-in live scan.
           -- live = false,
           -- Live scans only within this scope (perf): "visible" limits a scan
-          -- to the window range, every other kind ("buffer" | "cwd" | "path";
-          -- "selection" | "cword" pass the type too) scans the whole buffer.
+          -- to the window range, "buffer" scans the whole buffer (setup()
+          -- refuses any other value).
           -- live_scope = "visible",
           -- Debounce before a live scan, in ms.
           -- scan_debounce_ms = 400,
