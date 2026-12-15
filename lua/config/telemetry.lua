@@ -152,12 +152,35 @@ end
 ---@field plugins table<string, Config.Telemetry.PluginOpts>
 ---@field lib_nvim table|false   # { profile_args?, timing? }, or false when lib.nvim is excluded
 ---@field extra Config.Telemetry.ExtraTarget[]
----@field export { dir: fun(): string|nil }   # where `:RATelemetry export-all` writes without an argument
+---@field export { dir: fun(): string|nil, exclude: string[] }   # where `:RATelemetry export-all` writes without an argument, and what it leaves out
+---@field retention_days integer   # days of per-day timing every instance keeps
+
+---Namespaces `:RATelemetry export-all` leaves out of the tasks-vault archive. Tricentis work belongs in the
+---tricentis-vault (decision in nvim-config/entscheidung-telemetrie-namespace-wkdbook-tricentis-im-tasks);
+---`:RATelemetry export-all <dir> --only=WKDBook-Tricentis` puts it there.
+M.EXPORT_EXCLUDE = { "WKDBook-Tricentis" }
+
+---Days of per-day timing every instance keeps (runtime-analysis.nvim's default is 30): a measurement period of two
+---to three weeks plus the time until its export must fit, with room to spare.
+M.RETENTION_DAYS = 60
+
+---The archive folder of this machine: `Workstation` when `NVIM_MACHINE_ROLE` says so, else the host name
+---(STEVESPC, OHANA) up to its first dot. Two private machines no longer share one folder.
+---@return string
+function M.machine_folder()
+  if require("machine").is("workstation") then
+    return "Workstation"
+  end
+  local host = (vim.uv or vim.loop).os_gethostname() or ""
+  host = host:match("^[^.]+") or ""
+  host = host:gsub("[^%w%-_]", "")
+  return host ~= "" and host or "PC"
+end
 
 ---Where `:RATelemetry export-all` writes without an argument: the vault archive
----`$REPOS_DIR/tasks-vault/_Telemetry/<PC|Workstation>/<YYYY-MM-DD>`. The machine is `Workstation` when
----`NVIM_MACHINE_ROLE` says so, else `PC`. nil (the command then wants an argument, as it always did) without
----`REPOS_DIR` or without the vault: a target that would create the vault by itself is no target.
+---`$REPOS_DIR/tasks-vault/_Telemetry/<machine>/<YYYY-MM-DD>` (`M.machine_folder`). nil (the command then wants an
+---argument, as it always did) without `REPOS_DIR` or without the vault: a target that would create the vault by
+---itself is no target.
 ---@return string|nil
 function M.export_dir()
   local repos = vim.env.REPOS_DIR
@@ -168,8 +191,7 @@ function M.export_dir()
   if vim.fn.isdirectory(archive) == 0 then
     return nil
   end
-  local machine = require("machine").is("workstation") and "Workstation" or "PC"
-  return ("%s/%s/%s"):format(archive, machine, os.date("%Y-%m-%d"))
+  return ("%s/%s/%s"):format(archive, M.machine_folder(), os.date("%Y-%m-%d"))
 end
 
 ---Build the `opts.telemetry` table for `runtime-analysis.nvim`'s own spec.
@@ -226,7 +248,8 @@ function M.build(opts)
   return {
     plugins = plugins,
     lib_nvim = lib_nvim,
-    export = { dir = M.export_dir },
+    export = { dir = M.export_dir, exclude = vim.list_slice(M.EXPORT_EXCLUDE) },
+    retention_days = M.RETENTION_DAYS,
     extra = {
       {
         namespace = "nvim-config",

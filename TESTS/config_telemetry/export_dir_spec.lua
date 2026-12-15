@@ -1,5 +1,5 @@
 -- TESTS/config_telemetry/export_dir_spec.lua -- the default target of `:RATelemetry export-all`: the vault archive
--- `$REPOS_DIR/tasks-vault/_Telemetry/<PC|Workstation>/<YYYY-MM-DD>`, and no target at all when it cannot be one.
+-- `$REPOS_DIR/tasks-vault/_Telemetry/<host|Workstation>/<YYYY-MM-DD>`, and no target at all when it cannot be one.
 
 return function(H)
   local eq, ok = H.eq, H.ok
@@ -8,6 +8,8 @@ return function(H)
 
   local saved_repos = vim.env.REPOS_DIR
   local real_is = machine.is
+  local uv = vim.uv or vim.loop
+  local real_host = uv.os_gethostname
   local base = vim.fs.normalize(vim.fn.tempname()) .. "_repos"
 
   local function run()
@@ -30,11 +32,25 @@ return function(H)
     machine.is = function()
       return false
     end
+    uv.os_gethostname = function()
+      return "OHANA.fritz.box"
+    end
+    eq(
+      telemetry.export_dir(),
+      base .. "/tasks-vault/_Telemetry/OHANA/" .. today,
+      "a private machine files under its host name (up to the first dot), ISO date"
+    )
+    uv.os_gethostname = function()
+      return ""
+    end
     eq(
       telemetry.export_dir(),
       base .. "/tasks-vault/_Telemetry/PC/" .. today,
-      "a private machine files under PC, ISO date"
+      "without a host name: PC, as before"
     )
+    uv.os_gethostname = function()
+      return "STEVESPC"
+    end
 
     machine.is = function(role)
       return role == "workstation"
@@ -42,7 +58,7 @@ return function(H)
     eq(
       telemetry.export_dir(),
       base .. "/tasks-vault/_Telemetry/Workstation/" .. today,
-      "the workstation files under Workstation"
+      "the workstation files under Workstation, whatever its host name"
     )
 
     local built = telemetry.build({})
@@ -50,10 +66,17 @@ return function(H)
       type(built.export) == "table" and built.export.dir == telemetry.export_dir,
       "build() hands the resolver to the plugin"
     )
+    eq(
+      built.export.exclude,
+      { "WKDBook-Tricentis" },
+      "build(): Tricentis work stays out of the tasks-vault export"
+    )
+    eq(built.retention_days, 60, "build(): per-day timing kept for 60 days")
   end
 
   local finished, err = pcall(run)
   machine.is = real_is
+  uv.os_gethostname = real_host
   vim.env.REPOS_DIR = saved_repos
   vim.fn.delete(base, "rf")
   if not finished then
