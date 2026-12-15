@@ -218,6 +218,7 @@ end
 ---@field sha string|nil  the commit of `ref`
 ---@field family_ruleset table<string, string>  family -> the ruleset that holds it
 ---@field family_rules table<string, {id: string, n: integer}[]>  family -> its rules, by number
+---@field family_conflict table<string, string>  family -> the two rulesets that both hold it
 ---@field ruleset_docs table<string, string[]>  ruleset -> its `regeln/*.md` file names, sorted
 ---@field rulesets string[]  sorted
 ---@field warnings string[]  what did not stop the read (a failed fetch)
@@ -253,9 +254,10 @@ local function index_paths(vault, rels)
     if rs and num == fam then
       local other = vault.family_ruleset[fam]
       if other and other ~= rs then
-        return ("family %s is in two rulesets: %s and %s"):format(fam, other, rs)
+        -- only a bundle that names the family fails on it (M.expand), not every bundle
+        vault.family_conflict[fam] = ("%s and %s"):format(other, rs)
       end
-      vault.family_ruleset[fam] = rs
+      vault.family_ruleset[fam] = other or rs
       local list = vault.family_rules[fam] or {}
       vault.family_rules[fam] = list
       list[#list + 1] = {
@@ -374,6 +376,7 @@ function M.open_vault(opts)
     root = root,
     family_ruleset = {},
     family_rules = {},
+    family_conflict = {},
     ruleset_docs = {},
     rulesets = {},
     warnings = {},
@@ -516,6 +519,9 @@ function M.expand(vault, token)
       )
   end
 
+  if vault.family_conflict[family] then
+    return nil, ("family %s is in two rulesets: %s"):format(family, vault.family_conflict[family])
+  end
   local rules = vault.family_rules[family]
   local items = {}
   if single or from then

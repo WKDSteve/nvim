@@ -239,6 +239,19 @@ return function(H)
     "a file of another id"
   )
   rule("arbeit", "GIT-03", "Signed")
+  -- a family in two rulesets fails only the bundle that names it
+  rule("web", "GIT-09", "Elsewhere")
+  fails(
+    "# broken\n\nX.\n\n## Regeln\n\n- `GIT-01`\n",
+    "family GIT is in two rulesets",
+    "a family in two rulesets"
+  )
+  bundle("broken", "# broken\n\nX.\n\n## Regeln\n\n- `ALLG`\n")
+  local other_family =
+    rules.assemble(assert(rules.parse_bundle(bundles .. "/broken.md")), { fetch = false })
+  ok(other_family and other_family.count == 3, "a bundle without that family still assembles")
+  vim.uv.fs_unlink(("%s/rulesets/web/_rules/GIT/GIT-09.md"):format(vault))
+  vim.uv.fs_rmdir(("%s/rulesets/web/_rules/GIT"):format(vault))
   vim.uv.fs_unlink(bundles .. "/broken.md")
 
   vim.env.RULES_VAULT = ""
