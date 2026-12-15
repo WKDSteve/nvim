@@ -105,6 +105,33 @@ foreach ($var in @(
 }
 New-Item -ItemType Directory -Force -Path $stateHome, $testingShare | Out-Null
 
+# TESTING_SNAPSHOT_DIR: testing.nvim legt die Snapshots von `ci commit` und `ci --snapshot` (auch die warmen je Repo)
+# sonst unter %TEMP%\testing\snap ab, also auf dem Systemlaufwerk. Ist C: klein (OHANA: 119 GB, oft unter 2 GB frei),
+# endet jeder Prueflauf mit INFRA oder `os error 112` (tasks-vault ALL/platte-c-laeuft-voll-...). Gewaehlt wird das
+# lokale Festplattenlaufwerk (DriveType 3) ausser dem Systemlaufwerk mit dem meisten freien Platz, darauf
+# <Laufwerk>:\testing-snap: kein AppData (MSIX-Umleitung der Claude-App), WSL und Container sehen es als /mnt/<x>.
+# Gibt es kein anderes lokales Laufwerk, bleibt die Variable ungesetzt (Vorgabe %TEMP%). Eine schon gesetzte Variable
+# bleibt stehen, solange sie nicht unter %LOCALAPPDATA% zeigt; wer einen anderen Ort will, setzt sie vorher von Hand.
+function Select-SnapshotBase($drives, [string] $systemDrive) {
+    $pick = @($drives | Where-Object { $_.DriveType -eq 3 -and $_.DeviceID -ine $systemDrive } |
+            Sort-Object -Property FreeSpace -Descending)
+    if ($pick.Count -eq 0) { return $null }
+    return "$($pick[0].DeviceID)\testing-snap"
+}
+$snapCurrent = [Environment]::GetEnvironmentVariable('TESTING_SNAPSHOT_DIR', 'User')
+if ($snapCurrent -and -not $snapCurrent.StartsWith($localApp, [StringComparison]::OrdinalIgnoreCase)) {
+    Write-Host "  TESTING_SNAPSHOT_DIR bereits gesetzt: $snapCurrent"
+} else {
+    $drives = @(Get-CimInstance -ClassName Win32_LogicalDisk -ErrorAction SilentlyContinue)
+    $snapBase = Select-SnapshotBase $drives $env:SystemDrive
+    if ($snapBase) {
+        New-Item -ItemType Directory -Force -Path $snapBase | Out-Null
+        Set-UserEnvVar -name 'TESTING_SNAPSHOT_DIR' -value $snapBase
+    } else {
+        Write-Host "  TESTING_SNAPSHOT_DIR nicht gesetzt: kein lokales Laufwerk ausser $env:SystemDrive (Snapshots bleiben unter %TEMP%)."
+    }
+}
+
 # PATH: die Befehle der Lua-Plugins aus ihren Checkouts, die Meldungen und Doku nennen: `testing`
 # (z.B. "after a review: testing ci trust ..."), `tasks` und `rules` (je <repo>/bin/<befehl>.cmd). Ohne sie gibt es
 # die Befehle nicht. Die Befehle der nativen Apps (tasks-desktop, hub-desktop, ...) legt deren install an

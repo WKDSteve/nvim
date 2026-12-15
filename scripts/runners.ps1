@@ -11,7 +11,9 @@
   Actions:
     status  one line per runner: <repo> <local: running|stopped> <github: online|offline|missing> [busy];
             then an `env:` line for each runner whose .env lacks a setting or that runs with an older .env than the
-            one there now (scripts/runner_env.ps1 -Check; exit 1 for those as well)
+            one there now (scripts/runner_env.ps1 -Check; exit 1 for those as well); a `space:` line when the drive
+            the jobs build on (through a junction of the root, if any) has less than -MinFreeGB (default 20) free
+            (scripts/runner_space.ps1; only a warning)
     start   start the runners that are not running (detached, hidden window); returns at once. Detached means
             outside this shell's process tree and job objects (WMI Win32_Process.Create), so a runner started from a
             Claude Code session outlives the session
@@ -48,6 +50,7 @@ param(
   [string] $Root = (Join-Path $env:USERPROFILE 'actions-runners'),
   [string] $Owner = 'WKDSteve',
   [int] $WaitSeconds = 90,
+  [int] $MinFreeGB = 20,
   [switch] $SkipCheck,
   [switch] $NoGuard
 )
@@ -65,6 +68,7 @@ if (-not (Test-Path $Root)) {
 }
 
 . (Join-Path $PSScriptRoot 'runner_names.ps1')
+. (Join-Path $PSScriptRoot 'runner_space.ps1')
 $names = @(Expand-RunnerFolder $Root $Repo)
 foreach ($n in $names) {
   if (-not (Test-Path (Join-Path $Root "$n\run.cmd"))) { Write-Output "unknown runner: $n (no $Root\$n\run.cmd)"; exit 2 }
@@ -140,6 +144,13 @@ switch ($Action) {
     $envReport = @(& (Join-Path $PSScriptRoot 'runner_env.ps1') -Root $Root -Name $names -Check)
     if ($LASTEXITCODE -ne 0) { $ok = $false }
     $envReport | Where-Object { $_ -notmatch '^ok\s' } | ForEach-Object { [Console]::WriteLine("env: $_") }
+    # The jobs build in <runner>\_work (cargo target included) on the drive of $Root, through a junction if there is
+    # one. A full drive breaks release builds with os error 112 and says nothing before (tasks-vault
+    # ALL/platte-c-laeuft-voll-...). Only a warning, the exit code stays the runners'.
+    $space = Get-RunnerSpace $Root
+    if ($space -and $space.FreeGB -lt $MinFreeGB) {
+      [Console]::WriteLine(('space: only {0} GB free on {1} for the runner jobs (below {2} GB): free room there, or move {3} to another drive and leave a junction (mklink /J)' -f $space.FreeGB, $space.Drive, $MinFreeGB, $Root))
+    }
     exit ([int] (-not $ok))
   }
   'stop' {

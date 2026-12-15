@@ -80,6 +80,10 @@ Gesetzt von `setup-claude-code.ps1` pro Maschine (User-Scope); Bedeutung:
   Terminal, Runner) sehen sie nie. Nichts, was Sitzungen und solche
   Programme teilen, unter `%LOCALAPPDATA%` ablegen oder von dort aus einer
   Sitzung installieren.
+- `$TESTING_SNAPSHOT_DIR`: Basis der Snapshots von testing.nvim
+  (`ci commit`, `ci --snapshot`); das Skript legt sie auf das lokale
+  Laufwerk außer C: mit dem meisten Platz (`<X>:\testing-snap`), ohne
+  solches bleibt sie leer (Vorgabe `%TEMP%`). Grund: C: lief voll.
 - `$NVIM_MACHINE_ROLE` setzt das Skript nie, es zeigt sie nur an: auf einer
   (neuen) Workstation einmal von Hand setzen (`setx NVIM_MACHINE_ROLE
   workstation`, `WORKFLOW.md` Abschnitt 4) und die App neu starten.

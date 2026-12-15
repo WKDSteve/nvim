@@ -50,6 +50,9 @@ known_value() {
   printf '%s' "$value"
 }
 
+# TESTING_SNAPSHOT_DIR is not set here: on Linux/macOS testing.nvim keeps its snapshots below the state directory,
+# which lives with the home directory. setup-claude-code.ps1 sets it on Windows, where the default %TEMP% sits on the
+# often small system drive (tasks-vault ALL/platte-c-laeuft-voll-...). Set it by hand if the home disk is small.
 # TESTING_TRUST_ROOTS: testing.nvim runs a project's .testing.lua only once it is trusted. Without it local runs end
 # with exit 2, and so does the pre-push gate of tasks-vault below, for every push. A list that is set stays.
 TRUST_ROOTS_VALUE="$(known_value TESTING_TRUST_ROOTS)"
