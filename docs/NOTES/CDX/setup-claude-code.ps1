@@ -72,12 +72,63 @@ if (-not $rulesVault) {
 
 # TESTING_TRUST_ROOTS: testing.nvim fuehrt die .testing.lua eines Projekts erst aus, wenn es vertraut ist (Workspace
 # trust, docs/CONFIG.md). Alle eigenen Repos unter $REPOS_DIR gelten als vertraut; sonst enden lokale Laeufe
-# (scripts/test.sh, :Testing) mit Exit 2. Eine schon gesetzte Liste (mehrere Wurzeln, ';'-getrennt) bleibt stehen.
+# (scripts/test.sh, :Testing) mit Exit 2. Vertraut sind die eigenen Wurzeln: $REPOS_DIR, die nvim-Config (sie liegt
+# unter AppData, nicht unter $REPOS_DIR) und der Worktree-Ordner der Claude-App (dort legen die Sitzungen ihre
+# Worktrees aller Repos an; ein Worktree erbt den Trust nur von einem vertrauten Haupt-Checkout). Eine schon gesetzte
+# Liste (';'-getrennt) bleibt stehen, fehlende eigene Wurzeln kommen hinten dazu, ohne Dubletten
+# (tasks-vault nvim-config/ci-commit-ohne-wsl-verweigert-config-worktrees).
+
+# The worktree folder of the Claude desktop app (Settings > Code), or $null. The app keeps it in
+# preferences.chillingSlothLocation.customPath of claude_desktop_config.json; that key is the app's own, not a
+# documented one, so a missing or unreadable file, a missing key or a path that is no folder adds nothing (a fixed
+# D:\ClaudeWorktrees would trust a folder that may not exist or belong to anyone on another machine).
+function Get-ClaudeWorktreeRoot([string[]]$configFiles) {
+    foreach ($f in $configFiles) {
+        if (-not $f -or -not (Test-Path -LiteralPath $f -PathType Leaf)) { continue }
+        try { $j = Get-Content -LiteralPath $f -Raw | ConvertFrom-Json } catch { continue }
+        $p = $j.preferences.chillingSlothLocation.customPath
+        if ($p -is [string] -and $p -and (Test-Path -LiteralPath $p -PathType Container)) { return $p }
+    }
+    return $null
+}
+
+# $current with every entry of $wanted that it lacks appended. Entries compare without case and without a trailing
+# \ or /; the existing entries stay as they are; empty or $null wanted entries are skipped. Unchanged input comes back
+# unchanged (the caller then writes nothing).
+function Merge-TrustRoots([string]$current, [string[]]$wanted) {
+    $seen = @{}
+    $out = [System.Collections.Generic.List[string]]::new()
+    foreach ($e in @($current -split ';')) {
+        if (-not $e -or -not $e.Trim()) { continue }
+        $seen[$e.Trim().TrimEnd('\', '/').ToLowerInvariant()] = $true
+        $out.Add($e)
+    }
+    $added = $false
+    foreach ($e in $wanted) {
+        if (-not $e -or -not $e.Trim()) { continue }
+        $k = $e.Trim().TrimEnd('\', '/').ToLowerInvariant()
+        if ($seen.ContainsKey($k)) { continue }
+        $seen[$k] = $true
+        $out.Add($e.Trim())
+        $added = $true
+    }
+    if (-not $added) { return $current }
+    return ($out -join ';')
+}
+
+$appConfigs = @(Join-Path $env:APPDATA 'Claude\claude_desktop_config.json')
+$appConfigs += @(Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'Packages') -Filter 'Claude_*' -Directory -ErrorAction SilentlyContinue |
+    ForEach-Object { Join-Path $_.FullName 'LocalCache\Roaming\Claude\claude_desktop_config.json' })
+$worktreeRoot = Get-ClaudeWorktreeRoot $appConfigs
+if (-not $worktreeRoot) {
+    Write-Host "  Worktree-Ordner der Claude-App nicht gefunden (kein eigener in den Code-Einstellungen): nicht in TESTING_TRUST_ROOTS."
+}
 $trustRoots = [Environment]::GetEnvironmentVariable('TESTING_TRUST_ROOTS', 'User')
-if (-not $trustRoots) {
-    Set-UserEnvVar -name 'TESTING_TRUST_ROOTS' -value $reposDir
+$mergedRoots = Merge-TrustRoots $trustRoots @($reposDir, $nvimConfig, $worktreeRoot)
+if ($mergedRoots -ne $trustRoots) {
+    Set-UserEnvVar -name 'TESTING_TRUST_ROOTS' -value $mergedRoots
 } else {
-    Write-Host "  TESTING_TRUST_ROOTS bereits gesetzt: $trustRoots"
+    Write-Host "  TESTING_TRUST_ROOTS bereits vollstaendig: $trustRoots"
 }
 
 # Zustand ausserhalb von AppData: Die Claude-Desktop-App (MSIX) leitet neue Dateien ihrer Sitzungen unter
