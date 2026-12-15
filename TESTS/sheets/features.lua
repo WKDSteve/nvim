@@ -14,6 +14,12 @@ return {
     docs = "docs/NOTES/CDX/README.md",
   },
   {
+    id = "nvim-config.cdx-rules",
+    title = ":Cdx rules <bundle> [--full] copies the rules of a bundle from the rules-vault to the clipboard",
+    surface = { "command:Cdx rules", "command:Cdx open rules" },
+    docs = "docs/NOTES/CDX/templates/RULES/README.md",
+  },
+  {
     id = "nvim-config.clipboard",
     title = ":Clipboard <target> copies the path of a folder of this config, :Clipboard <snippet> a ready-made text",
     surface = { "command:Clipboard" },
