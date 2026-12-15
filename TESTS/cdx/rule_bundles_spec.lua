@@ -1,0 +1,380 @@
+-- TESTS/cdx/rule_bundles_spec.lua -- `:Cdx rules <bundle> [--full]` and `:Cdx open rules <bundle>` against a fake
+-- rules-vault: resolving the tokens of a bundle (family, ID, range, ruleset pointer), the order and the dedupe, the
+-- brief and the full form, a rule without a brief form, every error that must copy nothing, reading a git clone
+-- through `origin/main` (not its working tree), and the completion of the names.
+
+return function(H)
+  local ok, eq, has, lacks = H.ok, H.eq, H.has, H.lacks
+
+  -- ── a config folder with a RULES folder ──────────────────────────────────
+  local config = H.tmpdir()
+  local bundles = config .. "/docs/NOTES/CDX/templates/RULES"
+  local function bundle(name, body)
+    H.write(bundles .. "/" .. name .. ".md", body)
+  end
+  bundle(
+    "newChat",
+    table.concat({
+      "# newChat",
+      "",
+      "Every new session:",
+      "the core.",
+      "",
+      "## Regeln",
+      "",
+      "- `GIT-02` -- first, on purpose",
+      "- `ALLG` -- the whole family",
+      "- `GIT-01..03` -- GIT-02 again: used once",
+      "- `ruleset:web`",
+      "",
+      "## Notes",
+      "",
+      "- `GIT-03` is not a rule item here: outside `## Regeln`",
+    }, "\n")
+  )
+  bundle("webUi", "# webUi\n\nWeb work.\n\n## Regeln\n\n- `BASE-01`\n- `GIT-01..GIT-01`\n")
+  bundle("README", "# RULES\n\nThe folder.\n\n## Regeln\n\n- `ALLG`\n")
+  vim.fn.mkdir(bundles .. "/sub.md", "p")
+
+  local stdpath = vim.fn.stdpath
+  ---@diagnostic disable-next-line: duplicate-set-field -- the spec stubs stdpath on purpose (restored below)
+  vim.fn.stdpath = function(what)
+    if what == "config" then
+      return config
+    end
+    return stdpath(what)
+  end
+
+  -- ── a fake vault ─────────────────────────────────────────────────────────
+  local vault = vim.fs.normalize(H.tmpdir())
+  local function rule(ruleset, id, title, opts)
+    opts = opts or {}
+    local family = id:match("^(.-)%-%d+$")
+    H.write(
+      ("%s/rulesets/%s/_rules/%s/%s.md"):format(vault, ruleset, family, id),
+      table.concat({
+        "---",
+        "id: " .. (opts.fm_id or id),
+        "severity: critical",
+        "family: " .. family,
+        "---",
+        "",
+        ("#### `%s` — %s"):format(id, title),
+        "",
+        opts.text or ("Rule text of " .. id),
+        "continues here.",
+        "",
+        "- a list item",
+        "",
+        "Begründung: why " .. id .. ".",
+        "",
+        "Beleg: here.",
+        "",
+        "---",
+        "",
+      }, "\n")
+    )
+  end
+  rule("arbeit", "ALLG-01", "One")
+  rule("arbeit", "ALLG-02", "Two")
+  rule("arbeit", "ALLG-10", "Ten")
+  rule("arbeit", "GIT-01", "Land")
+  rule("arbeit", "GIT-02", "No co-author")
+  rule("arbeit", "GIT-03", "Signed")
+  rule("web", "BASE-01", "Target", { text = "Pick a target:\n\n```json\n{}\n```\n\nand keep it" })
+  H.write(vault .. "/rulesets/arbeit/regeln/ALL.md", "# all\n")
+  H.write(vault .. "/rulesets/web/regeln/WEB.md", "# web\n")
+  H.write(vault .. "/rulesets/web/_rules/BASE/notes.txt", "not a rule\n")
+
+  -- capture the clipboard and the messages; the module binds both at load, so load it again
+  local copied
+  local copy_was = package.loaded["lib.nvim.cross.copy_to_clipboard"]
+  ---@diagnostic disable-next-line: duplicate-set-field -- replaces the loaded module on purpose (restored below)
+  package.loaded["lib.nvim.cross.copy_to_clipboard"] = function(text)
+    copied = text
+    return true
+  end
+  package.loaded["bindings.usrcmds.cdx"] = nil
+  package.loaded["bindings.usrcmds.cdx.rules"] = nil
+  local notes = {}
+  local notify_was = vim.notify
+  vim.notify = function(msg, level)
+    notes[#notes + 1] = { msg = msg, level = level }
+  end
+  local env_was = vim.env.RULES_VAULT
+  vim.env.RULES_VAULT = vault
+
+  local cdx = require("bindings.usrcmds.cdx")
+  local rules = require("bindings.usrcmds.cdx.rules")
+  cdx.enable()
+
+  -- ── names ────────────────────────────────────────────────────────────────
+  eq(rules.names(), { "newChat", "webUi" }, "every .md but the README, no folder")
+  eq(rules.resolve("NEWCHAT"), "newChat.md", "any case")
+  local none, rerr = rules.resolve("nope")
+  ok(
+    none == nil and (rerr or ""):find("have: newChat, webUi", 1, true),
+    "an unknown name lists what there is"
+  )
+
+  -- ── the bundle file ──────────────────────────────────────────────────────
+  local b = assert(rules.parse_bundle(bundles .. "/newChat.md"))
+  eq(b.occasion, "Every new session: the core.", "the paragraph under the title, joined")
+  eq(
+    vim.tbl_map(function(t)
+      return t.token
+    end, b.tokens),
+    { "GIT-02", "ALLG", "GIT-01..03", "ruleset:web" },
+    "only the items of ## Regeln"
+  )
+
+  -- ── assemble: order, dedupe, brief form ──────────────────────────────────
+  local res = assert(rules.assemble(b, { fetch = false }))
+  eq(res.count, 6, "GIT-02 counts once")
+  local text = res.text
+  local order = {}
+  for id in text:gmatch("\n%- `(%u+%-%d+)`") do
+    order[#order + 1] = id
+  end
+  eq(
+    order,
+    { "GIT-02", "ALLG-01", "ALLG-02", "ALLG-10", "GIT-01", "GIT-03" },
+    "bundle order, numbers sorted as numbers"
+  )
+  has(text, "# Regeln: newChat")
+  has(text, "Every new session: the core.")
+  has(
+    text,
+    "- `ALLG-01` **One**: Rule text of ALLG-01 continues here.\n  - a list item",
+    "the brief form"
+  )
+  lacks(text, "why GIT-02", "the brief form stops before the reason")
+  has(text, "Kurzform", "the head says which form")
+  has(
+    text,
+    "- Regelwerk `web` (1 Regeln; Familien BASE 1)",
+    "the pointer, not the rules of the ruleset"
+  )
+  has(text, "`$RULES_VAULT/rulesets/web/regeln/WEB.md`")
+  lacks(text, "Rule text of BASE-01", "the pointed-to ruleset's rules stay out")
+  has(text, "`rulesets/arbeit`, `rulesets/web`", "the head names the rulesets")
+  lacks(text, "Stand `origin/main`", "a plain folder has no ref")
+
+  -- ── full form ────────────────────────────────────────────────────────────
+  local full = assert(rules.assemble(b, { fetch = false, full = true })).text
+  has(
+    full,
+    "#### `GIT-02` — No co-author\n\nRule text of GIT-02\ncontinues here.",
+    "the rule file as it reads"
+  )
+  has(full, "Begründung: why GIT-02.", "with the reason")
+  has(full, "Beleg: here.", "and the evidence")
+  lacks(full, "\n---\n", "without the closing separator line")
+  ok(full:find("GIT-02", 1, true) < full:find("ALLG-01", 1, true), "the same order")
+
+  -- ── a rule without a brief form comes in full and is named ───────────────
+  local w =
+    assert(rules.assemble(assert(rules.parse_bundle(bundles .. "/webUi.md")), { fetch = false }))
+  eq(w.count, 2)
+  has(w.text, "Im Wortlaut, weil ohne Kurzform: `BASE-01`.", "the head names it")
+  has(w.text, "```json", "its text is complete")
+  has(w.text, "- `GIT-01` **Land**:", "the others stay brief")
+
+  -- ── an example in a fenced block of a bundle is text, not a rule item ────
+  bundle(
+    "fenced",
+    "# fenced\n\nX.\n\n## Regeln\n\n- `GIT-01`\n\n```markdown\n## Regeln\n\n- `NOPE`\n- no token\n```\n"
+  )
+  local fb, ferr = rules.parse_bundle(bundles .. "/fenced.md")
+  ok(fb, "a fenced example does not break the bundle: " .. tostring(ferr))
+  eq(fb and #fb.tokens, 1, "only the item outside the fence")
+  vim.uv.fs_unlink(bundles .. "/fenced.md")
+
+  -- ── errors: never a shorter text ─────────────────────────────────────────
+  local function fails(body, needle, what)
+    bundle("broken", body)
+    local parsed, perr = rules.parse_bundle(bundles .. "/broken.md")
+    local out, aerr
+    if parsed then
+      out, aerr = rules.assemble(parsed, { fetch = false })
+    end
+    eq(out, nil, what .. ": no text")
+    has(perr or aerr or "", needle, what)
+  end
+  fails("# broken\n\nX.\n\n## Regeln\n\n- `NOPE`\n", "no family NOPE", "an unknown family")
+  fails("# broken\n\nX.\n\n## Regeln\n\n- `GIT-01..05`\n", "no rule GIT-04", "a gap in a range")
+  fails("# broken\n\nX.\n\n## Regeln\n\n- `GIT-07`\n", "no rule GIT-07", "a missing rule")
+  fails(
+    "# broken\n\nX.\n\n## Regeln\n\n- `ruleset:lua`\n",
+    "no ruleset 'lua'",
+    "an unknown ruleset"
+  )
+  fails(
+    "# broken\n\nX.\n\n## Regeln\n\n- GIT-01 without ticks\n",
+    "starts with no `token`",
+    "an item without a token"
+  )
+  fails(
+    "# broken\n\nX.\n\n## Regeln\n\n- `git-01`\n",
+    "not a rule token",
+    "a token of no known shape"
+  )
+  fails("# broken\n\nX.\n\n## Regeln\n\n- `GIT-03..01`\n", "runs backwards", "a backwards range")
+  fails(
+    "# broken\n\nX.\n\n## Regeln\n\n- `GIT-01..ALLG-02`\n",
+    "spans two families",
+    "a range over two families"
+  )
+  fails("# broken\n\nX.\n", "no `## Regeln` section", "no rules section")
+  fails(
+    "# broken\n\nX.\n\n## Regeln\n\nnothing listed\n",
+    "lists no rule",
+    "an empty rules section"
+  )
+  fails("# broken\n\n## Regeln\n\n- `ALLG`\n", "names the occasion", "no occasion")
+  rule("arbeit", "GIT-03", "Signed", { fm_id = "GIT-33" })
+  fails(
+    "# broken\n\nX.\n\n## Regeln\n\n- `GIT-03`\n",
+    "frontmatter id GIT-33 is not GIT-03",
+    "a file of another id"
+  )
+  rule("arbeit", "GIT-03", "Signed")
+  vim.uv.fs_unlink(bundles .. "/broken.md")
+
+  vim.env.RULES_VAULT = ""
+  local unset, uerr = rules.assemble(b, { fetch = false })
+  ok(unset == nil and (uerr or ""):find("$RULES_VAULT is not set", 1, true), "no $RULES_VAULT")
+  vim.env.RULES_VAULT = vault .. "/missing"
+  local gone, gerr = rules.assemble(b, { fetch = false })
+  ok(gone == nil and (gerr or ""):find("no folder", 1, true), "a $RULES_VAULT that is not there")
+  vim.env.RULES_VAULT = vault
+
+  -- ── the command line ─────────────────────────────────────────────────────
+  eq(
+    vim.fn.getcompletion("Cdx rules ", "cmdline"),
+    { "newChat", "webUi" },
+    "<Tab> offers the bundles"
+  )
+  eq(vim.fn.getcompletion("Cdx rules w", "cmdline"), { "webUi" }, "and narrows by prefix")
+  eq(vim.fn.getcompletion("Cdx rules N", "cmdline"), { "newChat" }, "in any case")
+  eq(
+    vim.fn.getcompletion("Cdx open rules ", "cmdline"),
+    { "newChat", "webUi" },
+    "open rules completes too"
+  )
+
+  copied = nil
+  vim.cmd("Cdx rules newChat")
+  eq(copied, text, "the route copies the brief form")
+  vim.cmd("Cdx rules newchat --full")
+  eq(copied, full, "--full copies the full text")
+
+  copied, notes = nil, {}
+  vim.env.RULES_VAULT = ""
+  vim.cmd("Cdx rules newChat")
+  eq(copied, nil, "an error copies nothing")
+  has(notes[#notes].msg, "$RULES_VAULT is not set")
+  vim.env.RULES_VAULT = vault
+
+  copied = nil
+  local keep = vim.api.nvim_get_current_buf()
+  vim.cmd("silent! Cdx rules nope")
+  eq(copied, nil, "an unknown bundle copies nothing")
+  vim.cmd("silent! Cdx open rules nope")
+  eq(vim.api.nvim_get_current_buf(), keep, "and opens nothing")
+
+  vim.cmd("Cdx open rules WEBUI")
+  eq(
+    vim.fs.normalize(vim.api.nvim_buf_get_name(0)),
+    vim.fs.normalize(bundles .. "/webUi.md"),
+    "open rules opens the bundle file itself"
+  )
+  eq(vim.bo.buftype, "", "a normal file buffer")
+  eq(copied, nil, "open rules leaves the clipboard alone")
+  vim.cmd("enew")
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_get_name(buf):find("RULES", 1, true) then
+      pcall(vim.api.nvim_buf_delete, buf, { force = true })
+    end
+  end
+
+  -- ── a git clone is read through origin/main, after a fetch ───────────────
+  if vim.fn.executable("git") == 1 then
+    local base = vim.fs.normalize(H.tmpdir())
+    local gitcfg = base .. "/gitconfig"
+    H.write(gitcfg, "")
+    local git_env = {
+      GIT_CONFIG_GLOBAL = gitcfg,
+      GIT_CONFIG_NOSYSTEM = "1",
+      GIT_AUTHOR_NAME = "t",
+      GIT_AUTHOR_EMAIL = "t@example.invalid",
+      GIT_COMMITTER_NAME = "t",
+      GIT_COMMITTER_EMAIL = "t@example.invalid",
+    }
+    -- the module's own git calls inherit the process environment
+    local saved = {}
+    for k, v in pairs(git_env) do
+      saved[k] = vim.env[k]
+      vim.env[k] = v
+    end
+    local function git(cwd, ...)
+      local r = vim.system({ "git", ... }, { cwd = cwd, text = true }):wait()
+      eq(
+        r.code,
+        0,
+        "git " .. table.concat({ ... }, " ") .. ": " .. (r.stdout or "") .. (r.stderr or "")
+      )
+    end
+    git(vault, "init", "-q", "-b", "main")
+    git(vault, "add", "-A")
+    git(vault, "commit", "-q", "-m", "rules")
+    git(base, "clone", "-q", "--bare", vault, base .. "/remote.git")
+    git(base, "clone", "-q", base .. "/remote.git", base .. "/clone")
+    local clone = base .. "/clone"
+
+    -- the working tree of the shared checkout is never pulled: it may lag behind or carry edits
+    H.write(clone .. "/rulesets/arbeit/_rules/GIT/GIT-01.md", "garbage\n")
+    vim.uv.fs_unlink(clone .. "/rulesets/arbeit/_rules/GIT/GIT-03.md")
+    local g = assert(rules.assemble(b, { root = clone, fetch = false }))
+    eq(g.count, 6, "every rule, from the ref")
+    has(g.text, "- `GIT-01` **Land**:", "not the working tree's edit")
+    has(g.text, "- `GIT-03` **Signed**:", "not the working tree's deletion")
+    has(g.text, "Stand `origin/main`", "the head names the ref")
+
+    -- a new rule on the remote arrives through the fetch
+    rule("arbeit", "GIT-04", "Never push")
+    git(vault, "add", "-A")
+    git(vault, "commit", "-q", "-m", "GIT-04")
+    git(vault, "push", "-q", base .. "/remote.git", "main")
+    bundle("gitFour", "# gitFour\n\nX.\n\n## Regeln\n\n- `GIT-04`\n")
+    local four = assert(rules.parse_bundle(bundles .. "/gitFour.md"))
+    local stale, serr = rules.assemble(four, { root = clone, fetch = false })
+    ok(
+      stale == nil and (serr or ""):find("no rule GIT-04", 1, true),
+      "without a fetch the ref is the old one"
+    )
+    local fresh = assert(rules.assemble(four, { root = clone }))
+    has(fresh.text, "- `GIT-04` **Never push**:", "the fetch brings the new rule")
+    eq(fresh.warnings, {}, "a fetch that works warns about nothing")
+
+    -- a fetch that fails only warns
+    git(clone, "remote", "set-url", "origin", base .. "/nowhere.git")
+    local offline = assert(rules.assemble(four, { root = clone }))
+    has(offline.warnings[1] or "", "git fetch", "a failed fetch is a warning")
+    has(offline.text, "GIT-04", "and the ref is read as it is")
+    vim.uv.fs_unlink(bundles .. "/gitFour.md")
+
+    for k in pairs(git_env) do
+      vim.env[k] = saved[k]
+    end
+  else
+    print("n/a  git missing: the git source of the vault is not covered")
+  end
+
+  vim.env.RULES_VAULT = env_was
+  vim.notify = notify_was
+  vim.fn.stdpath = stdpath
+  package.loaded["lib.nvim.cross.copy_to_clipboard"] = copy_was
+  package.loaded["bindings.usrcmds.cdx"] = nil
+  package.loaded["bindings.usrcmds.cdx.rules"] = nil
+end

@@ -34,10 +34,26 @@
 --- repository the current window happens to be in, so the command works from
 --- any project. The copy goes through `lib.nvim.cross.copy_to_clipboard`
 --- (Windows, macOS, Linux X11/Wayland, WSL).
+---
+--- Rule bundles work the same way, from `docs/NOTES/CDX/templates/RULES/`:
+---
+---   :Cdx rules <bundle> [--full]
+---   :Cdx open rules <bundle>
+---
+--- A bundle (`newChat`, `childChat`, `orchestrator`, ...; every `*.md` but
+--- the README, completed with `<Tab>`, any case) names the rule IDs and
+--- families that apply to one occasion. `:Cdx rules` reads their text from
+--- `$RULES_VAULT` and copies it: the brief form of each rule (one list item,
+--- as in the vault's `kontext/` documents), or with `--full` the full text with
+--- reason and evidence. A missing `$RULES_VAULT`, an unknown ID or a missing
+--- rule file is an error and copies nothing. `:Cdx open rules` opens the
+--- bundle file itself. The file format and the resolution are described in
+--- `bindings.usrcmds.cdx.rules`.
 
 local composer = require("lib.nvim.bindings.usercmd.composer")
 local copy_to_clipboard = require("lib.nvim.cross.copy_to_clipboard")
 local notify = require("lib.nvim.notify").create("[Cdx]")
+local rules = require("bindings.usrcmds.cdx.rules")
 
 local M = {}
 
@@ -216,6 +232,18 @@ function M.copy_prompt(typed, tokens)
   return copy(filled, ("%s (%d SHA)"):format(file, #shas))
 end
 
+---@param path string
+---@return boolean
+local function edit_file(path)
+  -- Fails in a 'winfixbuf' window (E1513) or with 'nohidden' over a modified buffer (E37).
+  local opened, oerr = pcall(vim.cmd.edit, vim.fn.fnameescape(path))
+  if not opened then
+    notify.error(("Could not open %s: %s"):format(path, tostring(oerr)))
+    return false
+  end
+  return true
+end
+
 ---Open the template file itself in the current window, to edit it.
 ---@param typed string  the name as typed
 ---@return boolean
@@ -225,14 +253,48 @@ function M.open_prompt(typed)
     notify.error(rerr or "unknown prompt template")
     return false
   end
-  local path = vim.fs.joinpath(prompt_dir(), file)
-  -- Fails in a 'winfixbuf' window (E1513) or with 'nohidden' over a modified buffer (E37).
-  local opened, oerr = pcall(vim.cmd.edit, vim.fn.fnameescape(path))
-  if not opened then
-    notify.error(("Could not open %s: %s"):format(path, tostring(oerr)))
+  return edit_file(vim.fs.joinpath(prompt_dir(), file))
+end
+
+---Copy the rules of a bundle, read from `$RULES_VAULT`, to the clipboard.
+---@param typed string  the bundle name as typed
+---@param full boolean|nil  the full text instead of the brief form
+---@return boolean
+function M.copy_rules(typed, full)
+  local file, rerr = rules.resolve(typed)
+  if not file then
+    notify.error(rerr or "unknown rule bundle")
     return false
   end
-  return true
+  local bundle, perr = rules.parse_bundle(vim.fs.joinpath(rules.bundle_dir(), file))
+  if not bundle then
+    notify.error(perr or "rule bundle not readable")
+    return false
+  end
+  local result, aerr = rules.assemble(bundle, { full = full })
+  if not result then
+    notify.error(aerr or "rules not readable")
+    return false
+  end
+  for _, warning in ipairs(result.warnings) do
+    notify.warn(warning)
+  end
+  return copy(
+    result.text,
+    ("%s (%d rules%s)"):format(file, result.count, full and ", full text" or "")
+  )
+end
+
+---Open the bundle file itself in the current window, to edit it.
+---@param typed string  the bundle name as typed
+---@return boolean
+function M.open_rules(typed)
+  local file, rerr = rules.resolve(typed)
+  if not file then
+    notify.error(rerr or "unknown rule bundle")
+    return false
+  end
+  return edit_file(vim.fs.joinpath(rules.bundle_dir(), file))
 end
 
 ---@return nil
@@ -257,14 +319,40 @@ function M.enable()
     end,
   })
 
+  composer.register_type("CDX_RULES", {
+    desc = "Name of a rule bundle in docs/NOTES/CDX/templates/RULES (file name without .md)",
+    validate = function(raw)
+      local file, err = rules.resolve(raw)
+      if not file then
+        return false, nil, err
+      end
+      return true, raw, nil
+    end,
+    complete = function(arg_lead)
+      local out, low = {}, (arg_lead or ""):lower()
+      for _, name in ipairs(rules.names()) do
+        if name:lower():sub(1, #low) == low then
+          out[#out + 1] = name
+        end
+      end
+      return out
+    end,
+  })
+
   local name_arg = {
     name = "name",
     type = "CDX_PROMPT",
     desc = "Template of the PROMPT folder, without .md (base and review are short names)",
   }
 
+  local bundle_arg = {
+    name = "bundle",
+    type = "CDX_RULES",
+    desc = "Rule bundle of the RULES folder, without .md (newChat, childChat, ...)",
+  }
+
   composer.verb("Cdx", {
-    desc = "Claude Code helpers: copy CDX prompt templates to the clipboard or open their files",
+    desc = "Claude Code helpers: copy CDX prompt templates and rule bundles to the clipboard or open their files",
     routes = {
       {
         path = { "prompt" },
@@ -293,6 +381,29 @@ function M.enable()
         desc = "Open the file of a prompt template (any .md of PROMPT/) in the current window to edit it",
         run = function(ctx)
           M.open_prompt(ctx.args.name)
+        end,
+      },
+      {
+        path = { "rules" },
+        args = { bundle_arg },
+        flags = {
+          {
+            name = "full",
+            bool = true,
+            desc = "The full text of each rule, with reason and evidence, instead of its brief form",
+          },
+        },
+        desc = "Copy the rules of a bundle (any .md of RULES/), read from $RULES_VAULT, to the clipboard",
+        run = function(ctx)
+          M.copy_rules(ctx.args.bundle, ctx.flags.full == true)
+        end,
+      },
+      {
+        path = { "open", "rules" },
+        args = { bundle_arg },
+        desc = "Open the file of a rule bundle (any .md of RULES/) in the current window to edit it",
+        run = function(ctx)
+          M.open_rules(ctx.args.bundle)
         end,
       },
     },

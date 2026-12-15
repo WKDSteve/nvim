@@ -24,6 +24,10 @@ rules.nvim, danach `nvim -l scripts/kontext.lua rulesets/arbeit`);
 Die Prompt-Vorlagen (`:Cdx prompt base|full|tasks|base_workstation`) sind
 darum kurz; fuer eine Sitzung ohne `~/.claude/rules` (Cloud, Rechner ohne
 Klon) die Langfassung `*_standalone` nehmen.
+Muss eine Sitzung die Regeln eines Anlasses doch als Text bekommen (Cloud,
+Brief an ein Child), legt `:Cdx rules <buendel>` sie aus dem rules-vault in die
+Zwischenablage (`newChat`, `childChat`, `orchestrator`, ...; `--full` fuer den
+Wortlaut); die Buendel unter `templates/RULES/` nennen nur Regel-IDs.
 
 ## 2. Ablauf pro neuem Chat
 
