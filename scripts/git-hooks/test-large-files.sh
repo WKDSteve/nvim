@@ -166,6 +166,104 @@ NVIM=fake NVIM_ASK="$stub" STUB_MAIN="Compress to .zip" STUB_DELETE="Delete orig
   git commit -qm t </dev/null 2>/dev/null
 check "\$NVIM_ASK alone (terminal.nvim's own bridge) is used" in_head n.log.zip
 
+# ---- ignore: the file leaves the commit and goes into .gitignore -----------------------------------------------
+in_ignore() { git show HEAD:.gitignore 2>/dev/null | grep -qxF -- "$1"; }
+
+new_repo ign_env
+big_text ig.log
+git add -A
+LARGE_FILE_ACTION=ignore git commit -qm t </dev/null 2>/dev/null
+check "action=ignore: the file is not committed" not in_head ig.log
+check "action=ignore: .gitignore is committed with the entry" in_ignore /ig.log
+check "action=ignore: the file stays on disk" test -f ig.log
+
+new_repo ign_cfg
+printf 'build' >.gitignore
+big_text ic.log
+git add -A
+git config largefiles.action ignore
+git commit -qm t </dev/null 2>/dev/null
+check "config ignore: an existing .gitignore keeps its last line" in_ignore build
+check "config ignore: the entry is on a line of its own" in_ignore /ic.log
+
+new_repo ign_tty
+big_text it.log
+git add -A
+printf 'i\n' >"$root/answers"
+LARGE_FILE_TTY="$root/answers" git commit -qm t 2>/dev/null
+check "interactive i ignores the file" in_ignore /it.log
+check "interactive i leaves the file out of the commit" not in_head it.log
+
+# An archive cannot be compressed: c goes back to the question instead of aborting.
+new_repo ign_zip
+head -c 1500000 /dev/urandom >z.zip
+git add -A
+printf 'c\ni\n' >"$root/answers"
+LARGE_FILE_TTY="$root/answers" git commit -qm t 2>/dev/null
+check "already packed: c asks again, then i ignores it" in_ignore /z.zip
+
+# Several files: e decides per file.
+new_repo each_files
+big_text a.log
+big_text b.log
+git add -A
+printf 'e\ni\ny\n' >"$root/answers"
+LARGE_FILE_TTY="$root/answers" git commit -qm t 2>/dev/null
+check "each: the first file is ignored" in_ignore /a.log
+check "each: the first file is not committed" not in_head a.log
+check "each: the second file is committed anyway" in_head b.log
+
+new_repo each_mixed
+big_text a.log
+big_text b.log
+git add -A
+printf 'e\nc\ni\nn\n' >"$root/answers"
+LARGE_FILE_TTY="$root/answers" git commit -qm t 2>/dev/null
+check "each: compress and ignore in one commit (zip)" in_head a.log.zip
+check "each: compress and ignore in one commit (ignored)" in_ignore /b.log
+
+new_repo each_abort
+big_text a.log
+big_text b.log
+git add -A
+printf 'e\ni\nn\n' >"$root/answers"
+LARGE_FILE_TTY="$root/answers" git commit -qm t 2>/dev/null
+check "each: No for one file aborts the commit" no_commit
+
+# `git commit <paths>`: ignoring would stage a .gitignore the commit does not carry.
+new_repo ign_partial
+echo seed >seed.txt && git add seed.txt && git commit -qm seed
+big_text pp.log
+git add pp.log
+LARGE_FILE_ACTION=ignore git commit -qm p -- pp.log </dev/null 2>/dev/null
+check "partial commit: ignoring is refused" not in_head pp.log
+check "partial commit: no .gitignore written" test ! -e .gitignore
+
+new_repo ign_standalone
+big_text st.log
+git add -A
+bash "$hook" --ignore 2>/dev/null
+check "--ignore unstages the file" test -z "$(git diff --cached --name-only | grep -x st.log)"
+check "--ignore stages the .gitignore" test "$(git diff --cached --name-only)" = .gitignore
+
+# Neovim dialog: no Compress entry for a packed file, the ignore entry works.
+new_repo nvim_zip
+head -c 1500000 /dev/urandom >n.zip
+git add -A
+: >"$STUB_LOG"
+NVIM=fake LARGE_FILE_NVIM_ASK="$stub" STUB_MAIN="Add to .gitignore" git commit -qm t </dev/null 2>/dev/null
+check "nvim: a packed file is not offered for compression" not grep -q "Compress to .zip" "$STUB_LOG"
+check "nvim: Add to .gitignore ignores the file" in_ignore /n.zip
+
+new_repo nvim_each
+big_text c1.log
+big_text c2.log
+git add -A
+: >"$STUB_LOG"
+NVIM=fake LARGE_FILE_NVIM_ASK="$stub" STUB_MAIN="Choose per file" git commit -qm t </dev/null 2>/dev/null
+check "nvim: Choose per file asks for the first file" grep -q "c1.log" "$STUB_LOG"
+check "nvim: a stub that never decides ends in an abort" no_commit
+
 echo
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit $((fails > 0))
