@@ -4,6 +4,13 @@
 -- vim.fn.systemlist on every attach (196-441 ms frozen UI per file) and `git check-ignore` through vim.fn.system
 -- (55-70 ms). lsp.nvim turned both off (7bad357, 9bc7f66); this sheet keeps every plugin of the config to that.
 -- Counted: vim.fn.system, vim.fn.systemlist and vim.system(...):wait() while the file opens and the LSP settles.
+--
+-- Known, accepted `testing perf` finding "repeat" (a program started twice within 2 s): gitsigns runs `git --version`
+-- twice when the file opens (lua/gitsigns/async.lua, called from gitsigns/git/version.lua). `check()` finds
+-- `M.version` still unset for the second caller (the LSP hunk actions and the buffer attach run at the same time)
+-- because the first `git --version` has not come back yet, so both start it. It is asynchronous (no frozen UI) and
+-- happens once per session, so it is accepted; pinning gitsigns' private `_git_version` would only hide a git
+-- upgrade. Not reported upstream yet (a note sits in nvim-config/upstream-neotest-reports in the tasks-vault).
 return {
   id = "nvim-config.no-sync-spawn-on-open",
   title = "nvim-config: opening a Lua file starts no process synchronously (LuaLS, lensline, gitsigns, ...)",
