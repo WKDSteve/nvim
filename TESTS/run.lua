@@ -109,6 +109,7 @@ local specs = {
   "cdx/setup_cli_path_check_spec.lua",
   "cdx/setup_merge_driver_spec.lua",
   "cdx/setup_vault_hook_spec.lua",
+  "cdx/setup_skills_spec.lua",
   "cdx/setup_snapshot_dir_spec.lua",
   "cdx/setup_trust_roots_spec.lua",
   "cdx/rule_refs_spec.lua",

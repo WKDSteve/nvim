@@ -254,6 +254,38 @@ elif ! nvim -n -i NONE --headless -u NONE -l "$TASKS_DRIVER" merge-driver instal
   echo "  Treiber nicht installiert, siehe Ausgabe oben."
 fi
 
+# The versioned skills (skills/<name>/SKILL.md): one link ~/.claude/skills/<name> each (copy when no link is possible,
+# then run this script again after a change). A foreign folder of the same name is moved aside, never overwritten.
+# Same step as in the .ps1.
+echo
+echo "[skills] ~/.claude/skills aus skills/"
+mkdir -p "$HOME/.claude/skills"
+for skill_dir in "$SCRIPT_DIR"/skills/*/; do
+  [ -f "${skill_dir}SKILL.md" ] || continue
+  skill_dir="${skill_dir%/}"
+  skill_name="$(basename "$skill_dir")"
+  dest="$HOME/.claude/skills/$skill_name"
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$skill_dir" ]; then
+    echo "  $skill_name: Symlink bereits korrekt."
+    continue
+  fi
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    if [ ! -L "$dest" ] && [ "$(find "$dest" -type f | wc -l)" -eq 1 ] && cmp -s "$dest/SKILL.md" "$skill_dir/SKILL.md"; then
+      rm -rf "$dest"
+    else
+      backup="$dest.bak-$(date +%Y%m%d-%H%M%S)"
+      mv "$dest" "$backup"
+      echo "  $skill_name: Bestehenden Skill gesichert nach: $backup"
+    fi
+  fi
+  if ln -s "$skill_dir" "$dest" 2> /dev/null; then
+    echo "  $skill_name: Symlink angelegt."
+  else
+    cp -R "$skill_dir" "$dest"
+    echo "  $skill_name: kein Symlink moeglich - kopiert."
+  fi
+done
+
 # The vault hooks (tasks.nvim, `tasks hook install`): pre-commit refuses a commit whose staged TASKS.md is stale;
 # pre-rebase refuses a rebase in the shared main clone (not in a worktree) with a pointer to `tasks push`; post-merge
 # warns after a fast-forward pull. Sets pull.rebase=true in the vault clone. Never overwrites another hook of the same

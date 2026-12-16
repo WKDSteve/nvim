@@ -355,6 +355,44 @@ $linkArgs = @('link', $(if ($rulesVaultNow) { $rulesVaultNow } else { '-' }), $c
 if ($isWorkstation) { $linkArgs += '--workstation' }
 node $rulesVaultJs @linkArgs
 
+# --- ~/.claude/skills: die versionierten Skills (skills/<name>/SKILL.md) -------
+# Je Ordner unter skills/ ein Symlink ~/.claude/skills/<name> (Fallback Kopie, dann bei Aenderungen erneut
+# ausfuehren). Ein vorhandener fremder Ordner gleichen Namens wird gesichert, nie ueberschrieben ohne Sicherung.
+Write-Host "`n[skills] ~/.claude/skills aus skills/"
+$skillsSource = Join-Path $PSScriptRoot 'skills'
+$skillsTarget = Join-Path $claudeDir 'skills'
+New-Item -ItemType Directory -Path $skillsTarget -Force | Out-Null
+foreach ($skillDir in Get-ChildItem $skillsSource -Directory -ErrorAction SilentlyContinue) {
+    if (-not (Test-Path (Join-Path $skillDir.FullName 'SKILL.md'))) { continue }
+    $dest = Join-Path $skillsTarget $skillDir.Name
+    $destItem = Get-Item -LiteralPath $dest -ErrorAction SilentlyContinue
+    if ($destItem -and $destItem.LinkType -and ($destItem.Target -eq $skillDir.FullName)) {
+        Write-Host "  $($skillDir.Name): Symlink bereits korrekt."
+        continue
+    }
+    if ($destItem) {
+        $same = $false
+        if (-not $destItem.LinkType) {
+            $a = Join-Path $dest 'SKILL.md'; $b = Join-Path $skillDir.FullName 'SKILL.md'
+            $same = (Test-Path $a) -and ((Get-FileHash $a).Hash -eq (Get-FileHash $b).Hash) -and ((Get-ChildItem $dest -Recurse -File).Count -eq 1)
+        }
+        if ($same) {
+            Remove-Item -LiteralPath $dest -Recurse -Force
+        } else {
+            $backup = "$dest.bak-$(Get-Date -Format 'yyyyMMdd-HHmmssfff')"
+            Move-Item -LiteralPath $dest $backup -Force
+            Write-Host "  $($skillDir.Name): Bestehenden Skill gesichert nach: $backup"
+        }
+    }
+    try {
+        New-Item -ItemType SymbolicLink -Path $dest -Target $skillDir.FullName | Out-Null
+        Write-Host "  $($skillDir.Name): Symlink angelegt."
+    } catch {
+        Copy-Item $skillDir.FullName $dest -Recurse
+        Write-Host "  $($skillDir.Name): kein Symlink moeglich - kopiert (bei Aenderungen das Skript erneut ausfuehren)."
+    }
+}
+
 # --- LuaLS-Config fuer die Repos-Wurzel ------------------------------------
 # Sitzungen mit cwd = $REPOS_DIR starten (Plugin lua-lsp) einen LuaLS ueber den
 # ganzen Repos-Baum; ohne diese Datei laedt er tausende Dateien inkl. Worktrees
