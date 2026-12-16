@@ -160,6 +160,13 @@ ignore_one() {
   local file="$1" top ignore
   top="$(git rev-parse --show-toplevel)" || return 1
   ignore="$top/.gitignore"
+  # A file the repository tracks already would be deleted from it by `git rm --cached` (and an entry in
+  # .gitignore does not untrack it anyway): leave only the staged change out of the commit.
+  if git cat-file -e "HEAD:$file" 2>/dev/null; then
+    git reset -q HEAD -- "$file" || return 1
+    echo "  left out: $file (tracked already: its change stays unstaged, nothing ignored)" >&2
+    return 0
+  fi
   git rm --cached -q -- "$file" || return 1
   if ! { [ -f "$ignore" ] && grep -qxF -- "/$file" "$ignore"; }; then
     # a file that does not end in a newline must not swallow the entry

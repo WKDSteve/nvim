@@ -239,6 +239,20 @@ LARGE_FILE_ACTION=ignore git commit -qm p -- pp.log </dev/null 2>/dev/null
 check "partial commit: ignoring is refused" not in_head pp.log
 check "partial commit: no .gitignore written" test ! -e .gitignore
 
+# A large file the repository tracks already: ignoring must not delete it from the repository, only keep
+# the staged change out of the commit.
+new_repo ign_tracked
+big_text t.log
+git add t.log && LARGE_FILE_OK=1 git commit -qm base t.log
+echo more >>t.log
+echo x >other.txt
+git add t.log other.txt
+LARGE_FILE_ACTION=ignore git commit -qm second </dev/null 2>/dev/null
+check "ignore of a tracked file: it stays in HEAD" in_head t.log
+check "ignore of a tracked file: no .gitignore entry" test ! -e .gitignore
+check "ignore of a tracked file: the rest is committed" in_head other.txt
+check "ignore of a tracked file: its change is not in the commit" test -z "$(git diff HEAD~1 HEAD --name-only | grep -x t.log)"
+
 new_repo ign_standalone
 big_text st.log
 git add -A
