@@ -244,6 +244,27 @@ return function(H)
     "CLAUDE.global.md, the prompt templates, the repo templates and the skills are checked"
   )
 
+  -- `testing ci commit` (the check before a push) skips a commit of only markdown as DOCS-ONLY and passes a spec only
+  -- the variables of `env_allow`: every file read here must match a glob of `ci_commit.docs_as_code`, and
+  -- RULES_VAULT must be allowed, or a copied rule goes out unchecked (.testing.lua). Runs without a rules vault too.
+  local project = dofile(root .. "/.testing.lua")
+  local globs = type(project.ci_commit) == "table" and project.ci_commit.docs_as_code or {}
+  for _, f in ipairs(files) do
+    local rel = f.path:sub(#root + 2)
+    local covered = false
+    for _, glob in ipairs(globs) do
+      covered = covered or vim.glob.to_lpeg(glob):match(rel) ~= nil
+    end
+    ok(
+      covered,
+      "a commit of " .. rel .. " is checked by ci commit (ci_commit.docs_as_code in .testing.lua)"
+    )
+  end
+  ok(
+    vim.tbl_contains(project.env_allow or {}, "RULES_VAULT"),
+    "ci commit passes RULES_VAULT to this spec (env_allow in .testing.lua)"
+  )
+
   local vault = vim.env.RULES_VAULT
   if not vault or vault == "" or vim.fn.isdirectory(vault .. "/rulesets/arbeit/_rules") ~= 1 then
     print("n/a  no rules vault ($RULES_VAULT) here: no rule text to compare against")
