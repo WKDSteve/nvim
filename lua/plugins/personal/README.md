@@ -16,6 +16,7 @@ split between them is the point:
 | [`plugins.personal.core.export`](core/export.lua) | **The repo list plus each local checkout path.** |
 | [`plugins.personal.core.utils`](core/utils.lua) | **Where `repos` is on this machine**, and whether a given plugin is cloned there. |
 | [`plugins.personal.core.orphans`](core/orphans.lua) | **Left-behind clones**: folders in lazy's root named like a plugin that now loads from elsewhere. |
+| [`plugins.personal.core.slim`](core/slim.lua) | **Clones without tests**: the build step that leaves `TESTS/` out of lazy's clones. |
 | [`plugins.personal.health`](health.lua) | **`:checkhealth plugins.personal`**, reports those clones. |
 
 To turn a repo off, or move it between local and remote, edit
@@ -174,8 +175,21 @@ grew by a full set each time — measured at 84 entries for 28 plugins.
 | Mode | Effect on the spec |
 | --- | --- |
 | `"dir"` | `spec.dir = local_dev(name)` — local checkout, **falling back to remote** when the folder is missing. The default for anything not listed. |
-| `"remote"` | `dir` stays `nil`, so lazy uses `repo[1]` and manages it as a GitHub remote. |
+| `"remote"` | `dir` stays `nil`, so lazy uses `repo[1]` and manages it as a GitHub remote. The clone leaves out the plugin's `TESTS/` (see below). |
 | `"disabled"` | `spec.enabled = false`. Loaded neither way. |
+
+#### Clones without tests
+
+Every personal plugin that lazy clones (mode `"remote"`, or `"dir"` without a local
+checkout) gets a build step from [`core/slim.lua`](core/slim.lua) that runs
+`git sparse-checkout set --no-cone '/*' '!/TESTS/'` in the clone. The tests are about
+a third of a plugin's working tree, and nothing at runtime reads a plugin's own
+`TESTS/`. The pattern lives in the clone's git config, so `:Lazy update` and
+`:Lazy restore` keep it, and lazy's local-changes check does not see the missing
+files. The spec's own `build` (string, function, list) still runs after it, and so
+does a `build.lua` of the plugin. A clone made before this change is narrowed on its
+next update that moves it to a new commit. Undo for one clone:
+`git -C <clone> sparse-checkout disable`. Local checkouts (`"dir"`) are never touched.
 
 #### Precedence
 

@@ -95,6 +95,10 @@ local function resolve(spec, configured, name)
     spec.dir = personal_utils.local_dev(name) -- nil → remote, if the folder is missing
   end
   -- "remote": dir stays nil → lazy uses repo[1]
+  if mode ~= "disabled" and spec.dir == nil then
+    -- lazy clones it: leave the tests out of the clone (plugins.personal.core.slim)
+    require("plugins.personal.core.slim").wrap(spec)
+  end
 end
 
 local plugins = control.new({ resolve = resolve })
