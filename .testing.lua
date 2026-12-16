@@ -33,6 +33,11 @@ return {
   -- would be DOCS-ONLY and not run, so a copied rule (the typical change there) would go out unchecked; listed here
   -- they count as code. Exactly the files the spec reads; the glob cannot leave out the `*_standalone.md` templates
   -- the spec skips, so a commit of one of those runs too.
+  -- `testing ci land` (CI-05): this config is public, so a push goes to a check branch `ci/nvim-<sha>` first, the hosted
+  -- legs of .github/workflows/ci.yml (stylua, luacheck, specs) run there, and `main` moves only once they are green.
+  -- The workflow runs on `ci/**` for that (`on: push: branches`). The hosted run does not replace the local suite
+  -- (the `sync/` specs, the sheets and everything that needs the plugin checkouts); `ci commit` still runs it per commit.
+  ci = { workflow = { land = true } },
   ci_commit = {
     docs_as_code = {
       "docs/NOTES/CDX/CLAUDE.global.md",
