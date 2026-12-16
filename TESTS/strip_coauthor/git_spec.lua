@@ -246,6 +246,8 @@ return function(H)
   end
   local work4 = H.tmpdir()
   git(work4, { "init", "-q", "-b", "main" })
+  -- same isolation as `work`: the machine's global pre-push guard would refuse the trailer commit
+  git(work4, { "config", "core.hooksPath", no_hooks })
   git(work4, { "remote", "add", "origin", bare4 })
   commit(work4, "a", "root", "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>")
   commit(work4, "b", "second")
