@@ -1,7 +1,10 @@
 -- TESTS/spec_options_spec.lua -- drift guard for the install specs of the own plugins: every option of a plugin's
 -- `config/DEFAULTS.lua` has to be named in its spec in `lua/plugins/personal/specs/<category>.lua` (set, or commented
 -- with its default; the convention is tasks-vault TOOLS/spec-full-options.md). The check itself is the vault's
--- `TOOLS/scripts/spec-options/audit.py --check`, run against this checkout and the plugin checkouts below $REPOS_DIR.
+-- `TOOLS/scripts/spec-options/audit.py --strict`, run against this checkout and the plugin checkouts below $REPOS_DIR.
+-- --strict also fails on a value, command or keymap of a plugin that its spec does not name (`Werte:`, `Befehle:`,
+-- `Keymaps:`), on a key the spec assigns that the plugin no longer has (`Veraltet:`) and on a plugin segment without
+-- its COMMANDS AND KEYMAPS block (`Block:`).
 --
 -- A gap FAILS this spec (decided 2026-11-17): the fix is a comment line in this repository, and the failure names
 -- the missing paths. It says n/a and passes where it cannot judge: no $REPOS_DIR, no vault script or no python
@@ -74,6 +77,11 @@ local function gap_lines(out, hint)
       gaps[#gaps + 1] = ("%s: %s"):format(current or "?", table.concat(paths, ", "))
     elseif failed then
       gaps[#gaps + 1] = ("%s: DEFAULTS not readable (%s)"):format(current or "?", failed)
+    elseif line:match("^Werte: ") or line:match("^Befehle: ") or line:match("^Keymaps: ") then
+      -- the strict findings: values, commands and keymaps the spec does not name
+      gaps[#gaps + 1] = ("%s: %s"):format(current or "?", line)
+    elseif line:match("^Veraltet: ") or line:match("^Block: ") then
+      gaps[#gaps + 1] = ("%s: %s"):format(current or "?", line)
     end
   end
   return gaps
@@ -112,6 +120,15 @@ local function test_hint_format(H)
     ("demo: `display.preview_wrap` (%s), `display.missing_key` (?)"):format(sha),
     "other: DEFAULTS not readable (boom)",
   }, "each missing option names the commit that brought it, ? when git knows none")
+  local strict_out = '### demo\n\nWerte: `a` ohne "x"\nBefehle: `:Demo`\nKeymaps: `<leader>d`\nVeraltet: `old`\n'
+    .. "Block: die Zeile `COMMANDS AND KEYMAPS` fehlt im Segment\n"
+  H.eq(gap_lines(strict_out), {
+    'demo: Werte: `a` ohne "x"',
+    "demo: Befehle: `:Demo`",
+    "demo: Keymaps: `<leader>d`",
+    "demo: Veraltet: `old`",
+    "demo: Block: die Zeile `COMMANDS AND KEYMAPS` fehlt im Segment",
+  }, "the strict findings of a plugin stay in the message with their line kind")
   H.eq(
     gap_lines(out),
     { "demo: `display.preview_wrap`, `display.missing_key`", "other: DEFAULTS not readable (boom)" },
@@ -166,12 +183,13 @@ return function(H)
   -- The audit stops its own children (30 s each, process tree included) and starts none after its
   -- --deadline; waiting 20 s longer than that never leaves a child behind, and both stay under the
   -- 120 s file limit of .testing.lua.
-  local argv = { python, script, root, repos, "--lib", lib, "--check", "--deadline", "90" }
+  local argv = { python, script, root, repos, "--lib", lib, "--strict", "--deadline", "90" }
   local t0 = vim.uv.hrtime()
   local res = vim.system(argv, { text = true }):wait(110000)
   local out = (res.stdout or "") .. (res.stderr or "")
   H.ok(res.code ~= 124 and res.signal == 0, "audit.py finished within 110 s\n" .. out)
-  -- Only the per-plugin sections ("### <name>" then "Spec: ..." or "Fehler: ..."), the table is noise. The commit
+  -- Only the per-plugin sections ("### <name>" then "Spec: ...", "Werte: ...", "Veraltet: ..." or "Fehler: ..."), the
+  -- table is noise. The commit
   -- hints only on failure (a green run stays as fast as before) and until hint_stop; later paths say "no hint".
   local gaps = {}
   if res.code ~= 0 then
