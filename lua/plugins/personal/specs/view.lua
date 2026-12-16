@@ -943,6 +943,25 @@ return {
           -- Images: "inline" (in place, button enlarges) | "collapsed" (alt text,
           -- button loads them) | "off" (alt text only); `:MDView images` switches live.
           -- images = "inline",
+          -- Where a plain click on a relative link goes: "same_tab" (Ctrl/Cmd or middle click opens a
+          -- tab of its own) | "new_tab". Needs experimental.click_navigate.
+          -- link_click = "same_tab",
+          -- Keep the tab when the session ends so the next :MDView start takes it over (not with
+          -- open_mode = "isolated"); false closes it.
+          -- reuse_orphan_tab = true,
+          -- A click on the text of the preview puts the Neovim cursor there (`:MDView clickcursor`).
+          -- click_sets_cursor = false,
+          -- A bar of the Neovim tabs at the top of the preview (`:MDView tabbar`).
+          -- tab_bar = false,
+          -- A bar of the listed Neovim buffers (`:MDView bufferbar`).
+          -- buffer_bar = false,
+          -- A bar of the Neovim tabs, each with its buffers (`:MDView groupbar`); false leaves it out.
+          -- group_bar = true,
+          -- Reload the buffer in front when its file changes on disk behind Neovim's back (Claude, a
+          -- formatter, git); a buffer with unsaved changes is never touched.
+          -- auto_reload = true,
+          -- How often the shown buffers are checked for such a change, in ms (at least 200).
+          -- auto_reload_ms = 1000,
           -- Font-size zoom factor (1.0 = 100%); `:MDView zoom` changes it live.
           -- zoom = 1.0,
           -- Overlays that start enabled (`:MDView overlay`); for presenting.

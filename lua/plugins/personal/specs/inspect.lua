@@ -1686,6 +1686,9 @@ return {
       -- { keys = { run = "r", failed = "R" } } for the keys of that view (an lhs, a list
       -- of them, or false: the action stays in the menu).
       -- tree = true,
+      -- What testing.nvim contributes to other plugins. `ui_menu = false`: no entries in ui.nvim's
+      -- context menu (run the test here, test this file, show the last result; in spec buffers).
+      -- integrations = { ui_menu = true },
       -- The repositories `:Testing ci repos` runs one after the other: every sub-directory of a root
       -- whose `.testing.lua` has a `ci` section ("$VAR" is expanded by testing.nvim); `include` /
       -- `exclude` narrow them by directory name.

@@ -719,6 +719,10 @@ return {
         -- every key still works.
         -- Values: true | false. Default: true.
         -- context_menu = true,
+        -- The empty dashboard (no usable base_dir) offers `a`: a search for git repositories in a few
+        -- usual places. `roots` replaces the built-in places, `depth` is how many levels below a
+        -- place a repository may lie, `timeout_ms` bounds the whole search.
+        -- autoscan = { roots = {}, depth = 3, timeout_ms = 3000 },
         -- `gf` (fetch the whole page), the syncs `gS`/`gs` and fetch on open run this
         -- many fetches at once. Fetch only reads the remote; push and pull stay one
         -- after another.
@@ -966,6 +970,9 @@ return {
         -- flush_minutes = 5,
         -- Longest gap inside one sitting, in the summaries.
         -- session_gap_minutes = 30,
+        -- An absence is written as `away` up to this long; beyond it (a night, a weekend with
+        -- Neovim open) it is written as `unknown`.
+        -- max_away_minutes = 120,
       },
 
       -- Standard wordings: `:Cases clipboard <key>` copies them, `:Cases wordings <key>` opens
@@ -1067,6 +1074,13 @@ return {
       -- infocard_field_aliases = { account = "company", contact = "name" },
       -- Gap in minutes between file touches before `:Case timeline` starts a new session.
       -- timeline_session_gap_minutes = 120,
+      -- How many cases `:Cases recent` lists when no count is given.
+      -- recent_limit = 25,
+      -- SLA profiles by name (docs: SLA). `gold` (the normal support) and `platinum` are built in; a
+      -- level's `window = "24x7"` counts it around the clock, a new name adds a profile.
+      -- sla_profiles = { gold = {}, platinum = {} }, -- levels per profile, see the plugin's SLA doc
+      -- Mark the ticket's AI summary above a CS stream in the stream buffer (bar, badge, dimmed caveat).
+      -- stream_ai_decorate = true,
       -- Fallback target language of `:Case translate` (language.nvim).
       -- translate_default_target = "DE",
       -- `:Case ocr --preset=<name>`: named tesseract argument bundles.
@@ -1089,6 +1103,8 @@ return {
       --   content = { "casenumber", "title" },
       --   -- "center": every line centred on the widest one (display width); "left": flush left.
       --   align = "center",
+      --   -- Widest a line may be, in display columns (at least 10); a longer one ends in "…".
+      --   max_width = 60,
       -- },
 
       -- Keymap overrides (pickers.nvim-backed search): `action = lhs | lhs[] | false`,
@@ -1901,6 +1917,9 @@ return {
       -- there, and it IS the mandatory warning popup -- no send without a yes.
       -- activity_ask_anonymize = true,
       -- activity_ask_translate = true,
+      -- `:Case activity` condenses the Virtual Agent chat of a CS stream (each answer under its
+      -- question, no greetings); false files the chat as it was copied.
+      -- activity_condense_chat = true,
       -- Which engine the `:Case activity` translation uses: `"language"`
       -- (`language.nvim`, no AI) or `"ai"` (only through the `casedesk.ai`
       -- facade: data class `kunde`, its gate, allow-list and audit line).
@@ -2067,6 +2086,9 @@ return {
       -- XP per learning point, the level reached and the open rewards in the learning
       -- tree view, plus one quiet line when a level is reached. false hides all of it.
       -- gamification = true,
+      -- Entries of tasks_nvim.integrations.menu in the context menu of ui.nvim ("task from the
+      -- selection", "open the task under the cursor"); false leaves the menu without them.
+      -- integrations = { ui_menu = true },
       -- The AI functions of the ai family (handing a task to an agent): false none at
       -- all, true always offered, "auto" only where ai.nvim or ai-desktop is found.
       -- ai = "auto",
@@ -2156,6 +2178,10 @@ return {
       --   --   open = "<CR>",
       --   --   delete = "D",
       --   --   promote = "T",
+      --   --   indent = ">>", -- nest the item under the one above
+      --   --   outdent = "<<", -- lift the item one level
+      --   --   split = "gs", -- split the item at the cursor
+      --   --   join = "gJ", -- join the item with the next one
       --   --   filter = "f",
       --   --   clear = "F",
       --   --   state = "s",
