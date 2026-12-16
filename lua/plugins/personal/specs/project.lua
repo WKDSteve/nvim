@@ -307,8 +307,8 @@ return {
     --   codeberg_token = "",
     --   -- Maximum search results per query.
     --   results_limit = 25,
-    --   -- UI layout; only "default" is implemented. The type also names
-    --   -- "horizontal" | "vertical" | "float" | "" (no code reads them).
+    --   -- UI layout; only "default" exists. setup() reports any other value
+    --   -- and keeps the default.
     --   layout = "default",
     --   clone = {
     --     -- Directory a selected repository is cloned into; default $REPOS_DIR, else "~/temp".
