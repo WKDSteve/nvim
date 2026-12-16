@@ -15,6 +15,8 @@ split between them is the point:
 | [`plugins.personal.core.list`](core/list.lua) | **The repo list**, derived from the resolved spec. |
 | [`plugins.personal.core.export`](core/export.lua) | **The repo list plus each local checkout path.** |
 | [`plugins.personal.core.utils`](core/utils.lua) | **Where `repos` is on this machine**, and whether a given plugin is cloned there. |
+| [`plugins.personal.core.orphans`](core/orphans.lua) | **Left-behind clones**: folders in lazy's root named like a plugin that now loads from elsewhere. |
+| [`plugins.personal.health`](health.lua) | **`:checkhealth plugins.personal`**, reports those clones. |
 
 To turn a repo off, or move it between local and remote, edit
 [`core/source.lua`](core/source.lua) — never `init.lua`, and never a single spec.
@@ -186,7 +188,7 @@ do not need should load neither locally nor remotely.
 
 #### `OVERRIDE`
 
-One line near the top of [`core/source.lua`](core/source.lua), currently `"dir"`. It
+One line near the top of [`core/source.lua`](core/source.lua), currently `"auto"`. It
 forces a single source for *all* personal plugins.
 
 | Value | Meaning |
@@ -198,6 +200,12 @@ forces a single source for *all* personal plugins.
 
 `:MyPlugins mode <value>` rewrites that exact line. A restart is required —
 `require()` caches the file.
+
+Switching back from `"remote"` to `"dir"` leaves lazy's clones behind in
+`stdpath("data")/lazy/<name>`. Neovim no longer loads them, but tools that look for a
+dependency there (testing.nvim's deps resolution) read their stale code.
+`:checkhealth plugins.personal` lists them, and `:Lazy clean` removes them (lazy cleans
+every folder in its root that no plugin loads from).
 
 With `OVERRIDE = "auto"`, the machine role decides: `machine.is("workstation")`
 never has local checkouts, so it goes `remote` unconditionally rather than
