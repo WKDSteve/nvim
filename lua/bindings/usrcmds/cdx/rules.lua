@@ -30,8 +30,9 @@
 --- whatever ruleset holds the family. The shared checkout of the vault is never
 --- pulled (it is read through `origin/main`), so when `$RULES_VAULT` is a git
 --- clone with `origin/main` the rules come from that ref, after a short
---- `git fetch` (a failed fetch only warns and reads the ref as it is); a plain
---- folder is read as it is on disk.
+--- `git fetch` (a failed fetch only warns and reads the ref as it is; one that
+--- takes longer than 15 s goes on in the background, never killed, and the
+--- warning says how old the ref is); a plain folder is read as it is on disk.
 ---
 --- A rule named twice is used once, at its first place. Anything that does not
 --- resolve -- no `$RULES_VAULT`, an unknown family, a missing rule file, an
@@ -56,11 +57,28 @@ local RULES_HEADING = "Regeln"
 --- The ref of the vault the rules are read from when it is a git clone.
 local VAULT_REF = "origin/main"
 
---- How long the `git fetch` before reading may take, in ms.
+--- How long to wait for the `git fetch` before reading, in ms. A fetch that takes
+--- longer is not killed: killed in the middle of a ref update, git leaves a
+--- `*.lock` behind in the shared clone and every later fetch or pull fails on it.
+--- It goes on in the background, and the rules come from the ref as it is.
 local FETCH_TIMEOUT_MS = 15000
 
---- How long one other git call may take, in ms.
+--- How long one other git call may take, in ms. These only read, so a killed
+--- one leaves nothing behind.
 local GIT_TIMEOUT_MS = 10000
+
+--- The environment of every git call: a git that would ask for credentials
+--- fails instead of waiting on a terminal prompt or opening a window of Git
+--- Credential Manager, which would hold the editor until the timeout.
+local GIT_ENV = { GIT_TERMINAL_PROMPT = "0", GCM_INTERACTIVE = "never" }
+
+--- The program that stands for `git` in every call, with any arguments before
+--- the subcommand; a spec puts a stand-in here.
+M.git = { "git" }
+
+--- The vault roots whose fetch is still running in the background.
+---@type table<string, true>
+local fetching = {}
 
 ---@return string
 function M.bundle_dir()
@@ -224,8 +242,15 @@ end
 ---@field warnings string[]  what did not stop the read (a failed fetch)
 ---@field read fun(rels: string[]): table<string, string>|nil, string|nil  the texts of paths relative to the root
 
----Run a git command and wait for it; a git that would ask for credentials fails instead of hanging the editor.
+---The command line for `argv`, whose first word is `git`, with `M.git` in its place.
 ---@param argv string[]
+---@return string[]
+local function git_argv(argv)
+  return vim.list_extend(vim.list_extend({}, M.git), argv, 2)
+end
+
+---Run a git command that only reads and wait for it; a git that would ask for credentials fails instead.
+---@param argv string[]  starting with `git`
 ---@param opts {stdin: string|nil, timeout: integer}
 ---@return integer code  124 on a timeout, -1 when it cannot start
 ---@return string stdout
@@ -233,14 +258,51 @@ end
 local function run(argv, opts)
   -- vim.system throws when the program cannot be started (ENOENT)
   local ok, res = pcall(function()
-    return vim
-      .system(argv, { stdin = opts.stdin, env = { GIT_TERMINAL_PROMPT = "0" } })
-      :wait(opts.timeout)
+    return vim.system(git_argv(argv), { stdin = opts.stdin, env = GIT_ENV }):wait(opts.timeout)
   end)
   if not ok or not res then
     return -1, "", tostring(res)
   end
   return res.code, res.stdout or "", res.stderr or ""
+end
+
+---Fetch `origin` into the clone at `root`, waiting at most `timeout` ms. A fetch
+---that takes longer is left to finish in the background (never killed, see
+---FETCH_TIMEOUT_MS), and while it runs no second one starts for the same root.
+---@param root string
+---@param timeout integer
+---@return string|nil problem  why the ref may be stale; nil when the fetch went through
+local function fetch(root, timeout)
+  if fetching[root] then
+    return "a git fetch started earlier is still running"
+  end
+  local res
+  fetching[root] = true
+  local ok, err = pcall(
+    vim.system,
+    git_argv({ "git", "-C", root, "fetch", "-q", "origin" }),
+    { env = GIT_ENV, text = true },
+    function(r)
+      res = r
+      fetching[root] = nil
+    end
+  )
+  if not ok then
+    fetching[root] = nil
+    return ("git fetch did not start: %s"):format(tostring(err))
+  end
+  vim.wait(timeout, function()
+    return res ~= nil
+  end, 20)
+  if not res then
+    return ("git fetch did not finish within %g s and goes on in the background"):format(
+      timeout / 1000
+    )
+  end
+  if res.code ~= 0 then
+    return ("git fetch failed (%d): %s"):format(res.code, vim.trim(res.stderr or ""))
+  end
+  return nil
 end
 
 ---Index the paths of the vault (relative to its root, `/`-separated) into rulesets, families, rules and documents.
@@ -355,6 +417,7 @@ end
 ---@class Cdx.OpenOpts
 ---@field root string|nil  defaults to `$RULES_VAULT`
 ---@field fetch boolean|nil  `git fetch` before reading a git clone (default true)
+---@field fetch_timeout integer|nil  ms to wait for that fetch (default FETCH_TIMEOUT_MS)
 
 ---The rules-vault of `$RULES_VAULT`: its rulesets, families and rules, read from `origin/main` or from the folder.
 ---@param opts Cdx.OpenOpts|nil
@@ -394,16 +457,18 @@ function M.open_vault(opts)
       == 0
   if is_git then
     if opts.fetch ~= false then
-      local code, _, err = run(
-        { "git", "-C", root, "fetch", "-q", "origin" },
-        { timeout = FETCH_TIMEOUT_MS }
-      )
-      if code ~= 0 then
-        vault.warnings[#vault.warnings + 1] = ("git fetch in %s failed (%d), reading %s as it is: %s"):format(
+      local problem = fetch(root, opts.fetch_timeout or FETCH_TIMEOUT_MS)
+      if problem then
+        local _, age = run(
+          { "git", "-C", root, "log", "-1", "--format=%cr", VAULT_REF },
+          { timeout = GIT_TIMEOUT_MS }
+        )
+        age = vim.trim(age)
+        vault.warnings[#vault.warnings + 1] = ("%s in %s, reading %s as it is%s"):format(
+          problem,
           root,
-          code,
           VAULT_REF,
-          vim.trim(err)
+          age ~= "" and (" (last commit %s)"):format(age) or ""
         )
       end
     end

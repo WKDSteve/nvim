@@ -377,6 +377,62 @@ return function(H)
     has(offline.text, "GIT-04", "and the ref is read as it is")
     vim.uv.fs_unlink(bundles .. "/gitFour.md")
 
+    -- a slow fetch is waited for, never killed, and never asks for credentials:
+    -- a stand-in for git records the environment of its fetch, sleeps past the
+    -- wait and then leaves a mark; every other call goes to the real git
+    local marks = base .. "/marks"
+    vim.fn.mkdir(marks, "p")
+    local fake = base .. "/fake-git.lua"
+    H.write(
+      fake,
+      table.concat({
+        ("local marks = %q"):format(marks),
+        "if vim.tbl_contains(arg, 'fetch') then",
+        "  local f = assert(io.open(marks .. '/env', 'w'))",
+        "  f:write((os.getenv('GCM_INTERACTIVE') or '') .. ' ' .. (os.getenv('GIT_TERMINAL_PROMPT') or ''))",
+        "  f:close()",
+        "  vim.uv.sleep(5000)",
+        "  assert(io.open(marks .. '/done', 'w')):close()",
+        "  os.exit(0)",
+        "end",
+        "local r = vim.system(vim.list_extend({ 'git' }, arg)):wait()",
+        -- raw writes: io.stdout would turn the NUL-separated ls-tree output into text on Windows
+        "vim.uv.fs_write(1, r.stdout or '')",
+        "vim.uv.fs_write(2, r.stderr or '')",
+        "os.exit(r.code)",
+      }, "\n")
+    )
+    local git_was = rules.git
+    rules.git = { vim.v.progpath, "-u", "NONE", "-i", "NONE", "-n", "--headless", "-l", fake }
+    local slow, slow_err = rules.open_vault({ root = clone, fetch_timeout = 300 })
+    ok(slow ~= nil, "a slow fetch does not stop the read: " .. tostring(slow_err))
+    slow = slow or { warnings = {}, family_rules = {} }
+    has(slow.warnings[1] or "", "did not finish within", "the wait ends with a warning")
+    has(slow.warnings[1] or "", "last commit", "which says how old the ref is")
+    ok(slow.family_rules.GIT ~= nil, "and the ref is read as it is")
+    local again = rules.open_vault({ root = clone, fetch_timeout = 300 })
+    has(
+      again and again.warnings[1] or "",
+      "still running",
+      "no second fetch starts while the first one runs"
+    )
+    ok(
+      vim.wait(15000, function()
+        return vim.uv.fs_stat(marks .. "/done") ~= nil
+      end, 50),
+      "the fetch that outlasted the wait ran to its end, it was not killed"
+    )
+    eq(H.read(marks .. "/env"), "never 0", "GCM_INTERACTIVE=never and GIT_TERMINAL_PROMPT=0")
+    rules.git = git_was
+    -- the finished fetch frees the root: the next one runs (and fails, origin is gone)
+    local next_warning = ""
+    vim.wait(2000, function()
+      local v = rules.open_vault({ root = clone })
+      next_warning = v and v.warnings[1] or ""
+      return not next_warning:find("still running", 1, true)
+    end, 50)
+    has(next_warning, "git fetch failed", "a finished fetch lets the next one start")
+
     for k in pairs(git_env) do
       vim.env[k] = saved[k]
     end
