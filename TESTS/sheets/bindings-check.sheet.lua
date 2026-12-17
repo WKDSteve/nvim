@@ -1,6 +1,10 @@
 -- Live check: `:Bindings check` runs on the installed config and opens its drift report. The number of findings is in
--- the title (`Bindings — check (N)`); around 50 is the known state, a number far above 100 points at the tool rather
--- than at the bindings. Whether a reported keymap really is missing from the notes tree is a judgement (below).
+-- the title (`Bindings — check (N)`). The number depends on what is loaded when the check runs: casedesk.nvim, which
+-- the config loads on its own at some point after start, brings about 30 more commands without a cheatsheet row, and
+-- autocmds register as the plugins get used. Measured on 2026-12-17 (about 20 runs): 70 to 129 findings. So the sheet loads
+-- casedesk.nvim first (one state instead of two) and allows 170: a number far above that (a past bug reported 218 for
+-- one plugin) points at the tool rather than at the bindings. Whether a reported keymap really is missing from the
+-- notes tree is a judgement (below).
 return {
   id = "nvim-config.bindings-check",
   title = "nvim-config: :Bindings check runs and reports a plausible number of drift findings",
@@ -13,6 +17,15 @@ return {
       note = "the no-error check, loaded while the cwd is the project root",
     },
     { wait = "package.loaded['lazy'] ~= nil", timeout = 10000, note = "the config is up" },
+    {
+      lua = "pcall(function() require('lazy').load({ plugins = { 'casedesk.nvim' } }) end)",
+      note = "casedesk.nvim is loaded before the check: the count must not depend on when the config loads it",
+    },
+    {
+      wait = "(require('lazy.core.config').plugins['casedesk.nvim'] or { _ = {} })._.loaded ~= nil",
+      timeout = 30000,
+      note = "casedesk.nvim is loaded",
+    },
     {
       lua = [[
         -- The title of the report float, or nil.
@@ -37,8 +50,8 @@ return {
       note = "the title carries the number of findings",
     },
     {
-      expect = "tonumber(_G.__report_title():match('%((%d+)%)')) <= 100",
-      note = "at most 100 findings (around 50 is the known state; far more means the tool is suspect)",
+      expect = "tonumber(_G.__report_title():match('%((%d+)%)')) <= 170",
+      note = "at most 170 findings (70 to 129 measured with casedesk.nvim loaded; far more means the tool is suspect)",
     },
     {
       expect = "SheetErrors.none()",
