@@ -423,6 +423,37 @@ return function(H)
       "the fetch that outlasted the wait ran to its end, it was not killed"
     )
     eq(H.read(marks .. "/env"), "never 0", "GCM_INTERACTIVE=never and GIT_TERMINAL_PROMPT=0")
+
+    -- leaving Neovim waits for a fetch that still runs: Neovim takes its child processes down with it when it ends,
+    -- which would kill the fetch in the middle of a ref update (the lock the wait above exists to avoid)
+    local wait_was = rules.exit_wait_ms
+    vim.uv.fs_unlink(marks .. "/done")
+    rules.open_vault({ root = clone, fetch_timeout = 100 })
+    ok(vim.uv.fs_stat(marks .. "/done") == nil, "a second slow fetch is running")
+    rules.exit_wait_ms = 15000
+    vim.api.nvim_exec_autocmds("VimLeavePre", { group = "CdxRulesFetch" })
+    ok(
+      vim.uv.fs_stat(marks .. "/done") ~= nil,
+      "VimLeavePre waited for the running fetch until it was done"
+    )
+    -- a fetch that does not come back does not hold the editor longer than the wait
+    vim.uv.fs_unlink(marks .. "/done")
+    rules.open_vault({ root = clone, fetch_timeout = 100 })
+    rules.exit_wait_ms = 300
+    local t0 = vim.uv.hrtime()
+    vim.api.nvim_exec_autocmds("VimLeavePre", { group = "CdxRulesFetch" })
+    local waited_ms = (vim.uv.hrtime() - t0) / 1e6
+    ok(
+      waited_ms < 2500,
+      ("a stuck fetch holds the exit only for the wait, not for %d ms"):format(waited_ms)
+    )
+    ok(
+      vim.wait(15000, function()
+        return vim.uv.fs_stat(marks .. "/done") ~= nil
+      end, 50),
+      "the stuck fetch is let to its end here, nothing is left running"
+    )
+    rules.exit_wait_ms = wait_was
     rules.git = git_was
     -- the finished fetch frees the root: the next one runs (and fails, origin is gone)
     local next_warning = ""

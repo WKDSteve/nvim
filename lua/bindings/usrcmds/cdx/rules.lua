@@ -32,7 +32,8 @@
 --- clone with `origin/main` the rules come from that ref, after a short
 --- `git fetch` (a failed fetch only warns and reads the ref as it is; one that
 --- takes longer than 15 s goes on in the background, never killed, and the
---- warning says how old the ref is); a plain folder is read as it is on disk.
+--- warning says how old the ref is; leaving Neovim waits up to 3 s for it); a
+--- plain folder is read as it is on disk.
 ---
 --- A rule named twice is used once, at its first place. Anything that does not
 --- resolve -- no `$RULES_VAULT`, an unknown family, a missing rule file, an
@@ -60,7 +61,7 @@ local VAULT_REF = "origin/main"
 --- How long to wait for the `git fetch` before reading, in ms. A fetch that takes
 --- longer is not killed: killed in the middle of a ref update, git leaves a
 --- `*.lock` behind in the shared clone and every later fetch or pull fails on it.
---- It goes on in the background, and the rules come from the ref as it is.
+--- It goes on in the background, and the rules come from the ref as it is (`M.exit_wait_ms`: so does leaving Neovim).
 local FETCH_TIMEOUT_MS = 15000
 
 --- How long one other git call may take, in ms. These only read, so a killed
@@ -79,6 +80,32 @@ M.git = { "git" }
 --- The vault roots whose fetch is still running in the background.
 ---@type table<string, true>
 local fetching = {}
+
+--- How long leaving Neovim waits for such a fetch, in ms. Neovim takes the processes it started down with it when it
+--- ends, so a fetch still running then would be killed in the middle of a ref update, with the same `*.lock` as a kill
+--- on a timeout. A fetch that is not done by then is lost (a stuck one must not hold the editor for long).
+M.exit_wait_ms = 3000
+
+local exit_hook = false
+
+---Let leaving Neovim wait (up to `M.exit_wait_ms`) for a fetch that still runs; registered with the first fetch.
+local function ensure_exit_hook()
+  if exit_hook then
+    return
+  end
+  exit_hook = true
+  vim.api.nvim_create_autocmd("VimLeavePre", {
+    group = vim.api.nvim_create_augroup("CdxRulesFetch", { clear = true }),
+    desc = "wait for a running git fetch of :Cdx rules so that it is not killed mid-update",
+    callback = function()
+      if next(fetching) ~= nil then
+        vim.wait(M.exit_wait_ms, function()
+          return next(fetching) == nil
+        end, 20)
+      end
+    end,
+  })
+end
 
 ---@return string
 function M.bundle_dir()
@@ -278,6 +305,7 @@ local function fetch(root, timeout)
   end
   local res
   fetching[root] = true
+  ensure_exit_hook()
   local ok, err = pcall(
     vim.system,
     git_argv({ "git", "-C", root, "fetch", "-q", "origin" }),

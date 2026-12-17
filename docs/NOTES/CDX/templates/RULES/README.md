@@ -11,7 +11,7 @@ Familien; der Regeltext bleibt im rules-vault die Quelle (`$RULES_VAULT/rulesets
 
 Die Namen ergänzen mit `<Tab>`, Groß-/Kleinschreibung egal. Gelesen wird aus `origin/main` des Vault-Klons (nach
 einem kurzen `git fetch`; der geteilte Checkout wird nie gepullt), bei einem Ordner ohne git aus dem Ordner. Braucht
-der Fetch länger als 15 s, läuft er im Hintergrund zu Ende, und die Warnung nennt, wie alt `origin/main` ist. Fehlt
+der Fetch länger als 15 s, läuft er im Hintergrund zu Ende (Neovim wartet beim Beenden bis zu 3 s darauf), und die Warnung nennt, wie alt `origin/main` ist. Fehlt
 `$RULES_VAULT`, eine Familie oder eine Regel-Datei, kopiert der Befehl nichts und meldet den Fehler. Eine Regel ohne
 Kurzform (ein Codeblock im Regeltext) kommt im Wortlaut, und der Kopf des Texts nennt sie.
 
