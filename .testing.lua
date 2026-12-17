@@ -37,7 +37,7 @@ return {
   -- legs of .github/workflows/ci.yml (stylua, luacheck, specs) run there, and `main` moves only once they are green.
   -- The workflow runs on `ci/**` for that (`on: push: branches`). The hosted run does not replace the local suite
   -- (the `sync/` specs, the sheets and everything that needs the plugin checkouts); `ci commit` still runs it per commit.
-  ci = { workflow = { land = true } },
+  ci = { workflow = { name = "nvim", land = true } },
   ci_commit = {
     docs_as_code = {
       "docs/NOTES/CDX/CLAUDE.global.md",
