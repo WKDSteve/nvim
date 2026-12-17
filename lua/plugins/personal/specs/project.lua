@@ -981,6 +981,13 @@ return {
       wordings = {
         -- The prompt that starts a Claude chat for a new CS case.
         new_CS_Chat = { file = "Workflow/CDX/NewCSChat.md", root = "repo" },
+        -- "I'm on it, need a little time" after the customer sent something new.
+        reviewing = "Wordings/Reviewing.md",
+        -- German versions: same key as the English one plus `_de`. The `_DE` files in
+        -- `Wordings/Logs` and `Wordings/Ask` already work as `<key>_de` (keys are case-insensitive).
+        reviewing_de = "Wordings/Reviewing_DE.md",
+        firstResponse_de = "FirstResponses/FirstResponse_DE.md",
+        firstResponseDelay_de = "FirstResponses/FirstResponse_Delay_DE.md",
       },
 
       -- Paths. Normally only `repo_root` needs setting; `root`, `cases_root`,
