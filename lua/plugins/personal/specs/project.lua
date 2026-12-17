@@ -961,6 +961,9 @@ return {
         -- Only the workstation works on cases; elsewhere the log held nothing but Neovim time
         -- without a case (tricentis-vault Zeit/ROADMAP/reports/2026-12-07_auswertung-worklog.md).
         enabled = require("machine").is("workstation"),
+        -- Name above my own comments and work notes in ServiceNow; `:Cases worklog import-snow`
+        -- takes only these entries of an export ("SAP Resolve (Comment)" entries are not mine).
+        snow_author = "Stefan Bartl",
         -- Folder of the log; nil = `worklog/` beside `usage_path`. Every machine writes
         -- its own file, so a synced folder is fine.
         -- dir = nil,
