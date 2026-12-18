@@ -64,6 +64,16 @@ return {
     notify = false,
   },
 
+  -- "packspec" (a plugin's pkg.json) is left out. lazy.nvim's reader expects
+  -- `dependencies` as a { url = version } map, but plugins have started to ship
+  -- the newer list form ({ { src = url } }, nvim-dap-view since 2026-12-12),
+  -- on which lazy's packspec.lua indexes a number and aborts setup() with
+  -- "attempt to index local 'url' (a number value)". Dependencies are declared
+  -- in the specs here anyway; lazy.lua and rockspec stay as lazy's defaults.
+  pkg = {
+    sources = { "lazy", "rockspec" },
+  },
+
   ui = {
     icons = {
       ft = "",
