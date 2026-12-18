@@ -58,6 +58,15 @@ die der Brief nennt, gegen `origin/main`); was `MISSING` oder `NOT-ON-MAIN` ist,
 - der Landeweg des Repos: `testing ci land` bei `land = true` in `.testing.lua` (`CI-05`), sonst direkter Push;
   private Repos brauchen den Runner (`CI-12`)
 - Vault-Commits gehen mit `tasks push <sha> --attempts=5` hinaus
+- ein Child in der Cloud pusht auf `claude/<thema>`, nie auf `main`; das Landen macht eine lokale Sitzung per Rebase
+  (`GIT-09`; nur `tasks-vault` und `rules-vault` gehen auch aus der Cloud direkt auf `main`). Meldet der Stop-Hook
+  „Branch ohne Remote“, obwohl gepusht ist: `git fetch origin <branch>:refs/remotes/origin/<branch>`
+- ein Cloud-Child hat den tasks-vault nicht: der Brief sagt, ob der Abschluss-Katalog (Schreibzugriff auf den Vault) zum
+  Auftrag gehört oder Stefan ihn erst schickt; dafür hängt es `tasks-vault` (mit Push) und bei Bedarf `rules-vault` mit
+  `add_repo` an, ein Repo nach dem anderen, schreibt Task-Dateien von Hand nach `TASKS-09` und lässt `TASKS.md` unberührt
+  (`tasks index` nach dem Merge)
+- scheitert oder läuft ein Monitor ab, der auf einen langen Prüflauf wartet: sofort den Lauf selbst lesen (Prozess da?
+  Urteil? letzte Ausgabe) und dem Orchestrator eine Zeile melden; „warte“ allein ist keine Meldung (`ORCH-04`)
 
 Regeln: Begriff, Entscheidungen bündeln, selbst arbeiten, Kontrolltakt (`ORCH-05`, `CI-10`); Brief mit Mandat, Task,
 Worktree, Branch und Claim, gefüllte Task-Rümpfe (`ORCH-01`, `TASKS-06`);
