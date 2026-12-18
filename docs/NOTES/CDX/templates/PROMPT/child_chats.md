@@ -38,8 +38,11 @@ das child auf eine Bestätigung. Der Brief verlangt auch:
 jede angelegte Task bekommt Kontext, Akzeptanz und Notizen (kein leerer `<!-- -->`-Rumpf); der Abschluss prüft das mit
 `grep -c '<!--'` über die neuen Task-Dateien.
 
+Vor jeder Welle liest du die Queue schwerer Läufe der Maschine und richtest die Zahl der childs danach aus, nicht nur
+nach meiner Obergrenze; ebenso `list_sessions` ohne `linked`, um andere Orchestratoren abzugrenzen (`ORCH-05`).
+
 Den Brief zuerst als Datei ablegen, dann starten; ein Befund gehört genau einem child, zwei childs nie zur selben Zeit im
-selben Repo; `start_session` mit `cwd` in Backslash-Form (`E:\repos\x`). Vor jedem Brief `tasks busy <repo> --fetch`
+selben Repo (außer ich erlaube es für diesen Auftrag, je Child mit eigenem Worktree und „Deine Grenze“, `ORCH-04`); `start_session` mit `cwd` in Backslash-Form (`E:\repos\x`). Vor jedem Brief `tasks busy <repo> --fetch`
 lesen (letzte Zeile `free` oder `busy`); hebt die Task einen Pin (`engine.lock`, appkit-Tag), den Pin auf `origin/main`
 lesen, Fleet-Läufe heben ihn oft nebenher. Vor dem Start den Brief prüfen:
 `node $REPOS_DIR/tasks-vault/TOOLS/scripts/brief-check/brief-check.mjs <brief.md>` (Commits, Tasks, Pfade und Namen,
@@ -58,6 +61,12 @@ die der Brief nennt, gegen `origin/main`); was `MISSING` oder `NOT-ON-MAIN` ist,
 - der Landeweg des Repos: `testing ci land` bei `land = true` in `.testing.lua` (`CI-05`), sonst direkter Push;
   private Repos brauchen den Runner (`CI-12`)
 - Vault-Commits gehen mit `tasks push <sha> --attempts=5` hinaus
+- „Deine Grenze“ (nur wenn mehrere childs im selben Repo arbeiten): die Dateien und Ordner, in denen das child arbeitet,
+  und die, die es nicht anfasst; geteilte Dateien nur nach Rückfrage beim Orchestrator; eine Task außerhalb der Grenze
+  gibt es mit `unclaim` und Fundstelle zurück (`ORCH-04`)
+- die Abgrenzung gegen andere Chats: „Repos X, Y gehören Chat Z, nicht anfassen“ (`ORCH-05`)
+- Nachrichten des Orchestrators zwischen den Tasks lesen; nach einem Neustart zuerst `git status` und laufende
+  Hintergrundläufe prüfen; ein Prüflauf ohne Prozess und ohne Urteil ist tot und wird neu gestartet (`ORCH-04`)
 - ein Child in der Cloud pusht auf `claude/<thema>`, nie auf `main`; das Landen macht eine lokale Sitzung per Rebase
   (`GIT-09`; nur `tasks-vault` und `rules-vault` gehen auch aus der Cloud direkt auf `main`). Meldet der Stop-Hook
   „Branch ohne Remote“, obwohl gepusht ist: `git fetch origin <branch>:refs/remotes/origin/<branch>`
@@ -67,6 +76,10 @@ die der Brief nennt, gegen `origin/main`); was `MISSING` oder `NOT-ON-MAIN` ist,
   (`tasks index` nach dem Merge)
 - scheitert oder läuft ein Monitor ab, der auf einen langen Prüflauf wartet: sofort den Lauf selbst lesen (Prozess da?
   Urteil? letzte Ausgabe) und dem Orchestrator eine Zeile melden; „warte“ allein ist keine Meldung (`ORCH-04`)
+
+Eine Nachricht an ein child mit `delivery: queued` ist nicht zugestellt: nach einem App-Neustart („not delivered“)
+schickst du sie gebündelt neu, und vor jedem freigegebenen Push prüfst du im Branch, dass dein Befund behoben ist
+(`ORCH-04`).
 
 Regeln: Begriff, Entscheidungen bündeln, selbst arbeiten, Kontrolltakt (`ORCH-05`, `CI-10`); Brief mit Mandat, Task,
 Worktree, Branch und Claim, gefüllte Task-Rümpfe (`ORCH-01`, `TASKS-06`);
