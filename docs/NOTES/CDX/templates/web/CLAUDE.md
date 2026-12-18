@@ -4,6 +4,7 @@
 - Der globale Hook prueft Edits mit dem projektlokalen `prettier --check`
   (nur wenn in `node_modules` installiert).
 - Neue Abhaengigkeiten nur nach Rueckfrage.
+- Nie in `node_modules` schreiben (kein `cp`, kein Editor): die Dateien sind Hardlinks in den globalen pnpm-Store und aendern sich in allen Worktrees aller Apps mit demselben Paket. Ein lokales Kit nur ueber `pnpm add link:<pfad>` und vor dem Commit den Eintrag zurueck; nach einem Versehen `pnpm store status` und `pnpm install --force`.
 
 ## Fallen bei Svelte 5 und Browser-Tests
 
