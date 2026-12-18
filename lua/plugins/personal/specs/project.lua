@@ -955,6 +955,12 @@ return {
         -- symbols = { ahead = "↑", on = "→", behind = "↓" },
       },
 
+      -- `:Cases clipboard signature`: the name in bold italics, then each line, as rich text.
+      signature = {
+        name = "Stefan Bartl",
+        lines = { "Technical Support Specialist", "Tricentis" },
+      },
+
       -- Worklog (docs/worklog.md in casedesk.nvim): record when which case was worked
       -- on; `:Cases worklog last month` estimates the time per case. Off by default.
       worklog = {
@@ -1184,6 +1190,9 @@ return {
       -- sla_notifications_enabled = true,
       -- How often the background timer re-checks open cases, in seconds.
       -- sla_notify_interval_seconds = 900,
+      -- How a check reports breaches: "summary" (one message), "dashboard" (open
+      -- :Cases sla dashboard on the first one of a session) or "each" (one per clock).
+      -- sla_notify_style = "summary",
       -- `:Cases stale` idle threshold per priority, in days.
       -- sla_stale_days = { ["1"] = 1, ["2"] = 2, ["3"] = 5, ["4"] = 10 },
       -- Idle threshold for a case without a parseable priority.
