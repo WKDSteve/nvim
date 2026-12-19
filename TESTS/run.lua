@@ -114,6 +114,7 @@ local specs = {
   "cdx/setup_snapshot_dir_spec.lua",
   "cdx/setup_trust_roots_spec.lua",
   "cdx/rule_refs_spec.lua",
+  "cdx/standalone_spec.lua",
   "cdx/rule_drift_spec.lua",
   "cdx/new_project_claude_spec.lua",
   "cdx/cloud_push_guard_spec.lua",
