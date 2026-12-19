@@ -36,7 +36,8 @@ Das ist der Preis dafür, dass die Zahlen dem Editor entsprechen.
 `compare.py` mit nur einem Pass-Namen gibt statt eines Vergleichs die Summen
 pro Workspace und pro Regel aus.
 
-Arbeitsverzeichnis ist `$LOCALAPPDATA/nvim-data/luals-scan`, überschreibbar
+Arbeitsverzeichnis ist `$XDG_STATE_HOME/luals-scan` (Vorgabe `~/.local/state/luals-scan`, nie unter
+`%LOCALAPPDATA%`, `MASCHINE-08`), überschreibbar
 mit `LUALS_SCAN_DIR`. Die Roh-JSONs pro Lauf liegen unter `out/<pass>/` und
 sind nach Datei gruppiert -- für Fragen wie „welche Datei trägt die 173
 `duplicate-doc-field`" reicht ein kurzes Python darüber.

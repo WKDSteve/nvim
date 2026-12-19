@@ -56,6 +56,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# Same guard as runner_service.ps1: no runner runs on the workstation (MASCHINE-02, FALCON-11), whatever the action.
+if (($env:NVIM_MACHINE_ROLE + '') -ieq 'workstation') { Write-Output 'not on the workstation: no runner runs there'; exit 2 }
 if ($Action -eq 'check') {
   & (Join-Path $PSScriptRoot 'runner_tools_check.ps1') -Owner $Owner
   exit $LASTEXITCODE

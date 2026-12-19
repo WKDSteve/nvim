@@ -8,7 +8,7 @@
 #
 # Env:
 #   REPOS_DIR            where the *.nvim repos live (required)
-#   LUALS_SCAN_DIR       working dir  (default: $LOCALAPPDATA/nvim-data/luals-scan)
+#   LUALS_SCAN_DIR       working dir  (default: ${XDG_STATE_HOME:-$HOME/.local/state}/luals-scan)
 #   LUALS_SCAN_REFRESH=1 re-dump the injected library even if it is cached
 #   LUALS_SCAN_JOBS      parallel lua-language-server instances (default 3)
 set -u
@@ -41,7 +41,7 @@ if [ -z "$repos_dir" ]; then
 fi
 repos_dir="${repos_dir//\\//}"
 
-work="${LUALS_SCAN_DIR:-${LOCALAPPDATA:-$HOME}/nvim-data/luals-scan}"
+work="${LUALS_SCAN_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/luals-scan}"
 work="${work//\\//}"
 jobs="${LUALS_SCAN_JOBS:-3}"
 libdir="$work/library"

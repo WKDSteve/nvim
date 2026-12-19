@@ -22,8 +22,7 @@ NOISE = 10
 
 def pass_dir(name):
     work = os.environ.get("LUALS_SCAN_DIR") or os.path.join(
-        os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),
-        "nvim-data",
+        os.environ.get("XDG_STATE_HOME") or os.path.join(os.path.expanduser("~"), ".local", "state"),
         "luals-scan",
     )
     direct = os.path.join(work.replace("\\", "/"), "out", name)

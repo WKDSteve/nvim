@@ -11,7 +11,10 @@
 # The config must be trusted by testing.nvim once (`testing trust add $NVIM_CONFIG_DIR`): a sheet run executes its
 # .testing.lua and specs. Until then every run ends with exit 2 and files a "does not run" task, once a day.
 #
-# Logs: %LOCALAPPDATA%\nvim-rauchmelder\<date>.log (the last 30 are kept). A task is filed at most once a day
+# Logs: $XDG_STATE_HOME\nvim-rauchmelder\<date>.log (default %USERPROFILE%\.local\state; the last 30 are kept). Never
+# under %LOCALAPPDATA%: a Claude session writes there into its own container and the scheduled task outside would not
+# see it (MASCHINE-08). Never on the Tricentis workstation: a scheduled task is persistence there (FALCON-11), so every
+# mode refuses with exit 2 when NVIM_MACHINE_ROLE is `workstation`. A task is filed at most once a day
 # (slug rauchmelder-<rot|laeuft-nicht>-<date>), committed with its own paths only and pushed: the vault is a shared
 # checkout, nothing else of it is touched.
 
@@ -22,6 +25,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $TaskName = 'nvim-config Rauchmelder'
+
+# Same guard as runner_service.ps1: no scheduled task and no sheet run on the workstation (FALCON-11, MASCHINE-02).
+if (($env:NVIM_MACHINE_ROLE + '') -ieq 'workstation') {
+  Write-Output 'not on the workstation: the smoke detector runs on the private machines only'
+  exit 2
+}
 
 if ($Install) {
   $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument "-NoProfile -NonInteractive -File `"$PSCommandPath`""
@@ -41,14 +50,16 @@ if ($Uninstall) {
 $config = $env:NVIM_CONFIG_DIR
 $repos = $env:REPOS_DIR
 if (-not $config -or -not $repos) {
-  Write-Error 'NVIM_CONFIG_DIR and REPOS_DIR must be set (setup-claude-code.ps1)'
+  # Write-Output, not Write-Error: under $ErrorActionPreference = 'Stop' that would end the script with exit 1
+  Write-Output 'NVIM_CONFIG_DIR and REPOS_DIR must be set (setup-claude-code.ps1)'
   exit 2
 }
 $vault = Join-Path $repos 'tasks-vault'
 $testing = Join-Path $repos 'testing.nvim/scripts/testing.lua'
 $tasksLua = Join-Path $repos 'tasks.nvim/scripts/tasks.lua'
 
-$logDir = Join-Path $env:LOCALAPPDATA 'nvim-rauchmelder'
+$stateHome = if ($env:XDG_STATE_HOME) { $env:XDG_STATE_HOME } else { Join-Path $env:USERPROFILE '.local\state' }
+$logDir = Join-Path $stateHome 'nvim-rauchmelder'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $day = Get-Date -Format 'yyyy-MM-dd'
 $log = Join-Path $logDir "$day.log"
