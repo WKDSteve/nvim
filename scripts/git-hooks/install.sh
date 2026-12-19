@@ -12,6 +12,10 @@
 # hand, after a confirmation (WKDBook-Tricentis, tricentis-vault):
 #   pre-push    -> pre-push-manual-only.sh          (marker: manual-push-hook)
 # An existing hook that is not ours is left alone (reported, exit 1).
+#
+# The commit-msg hook overlaps with the global commit-msg of tasks-vault/TOOLS/git-global-hooks.md (GIT-02) and is kept on
+# purpose: it is the fallback for a clone or a machine without the global hooks (no setup-claude-code yet, a cloud
+# checkout, the workstation). Where both run, the second finds nothing left to strip.
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 status=0

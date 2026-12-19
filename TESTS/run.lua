@@ -144,6 +144,7 @@ local specs = {
   "ascii_look/ascii_look_spec.lua",
   "scripts/run_all_tests_spec.lua",
   "scripts/machine_guards_spec.lua",
+  "scripts/ci_status_spec.lua",
 }
 
 -- Optional filter: only the specs whose path contains one of the arguments.
