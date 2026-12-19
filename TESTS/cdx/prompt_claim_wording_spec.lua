@@ -25,5 +25,7 @@ return function(H)
       end
     end
   end
-  ok(checked >= 4, "all four claim steps were seen, got " .. checked)
+  -- The wording of TASKS-06 comes from the rules vault and is carried by the three generated standalone prompts that
+  -- hold the tasks rules (Base, base_workstation, tasks; gen-standalone-prompts.js): three hits, the detector is alive.
+  ok(checked >= 3, "the claim steps of the three generated prompts were seen, got " .. checked)
 end
