@@ -19,11 +19,13 @@ tun musst. Hintergrund und Dateien: [README.md](README.md),
 Deshalb: **keine Regeln mehr in den Chat pasten.** Aendern sich Regeln, dann
 in der jeweiligen Datei anpassen, committen, pushen. Arbeitsregeln stehen nur
 einmal, im rules-vault (`$RULES_VAULT/rulesets/arbeit`, aendern mit
-rules.nvim, danach `nvim -l scripts/kontext.lua rulesets/arbeit`);
+rules.nvim, danach `:Rules catalog` bzw. `rules.nvim/scripts/ruleset.lua catalog rulesets/arbeit`; dann
+`node gen-standalone-prompts.js` hier);
 `CLAUDE.global.md`, Repo- und Prompt-Vorlagen verweisen per Regel-ID darauf.
 Die Prompt-Vorlagen (`:Cdx prompt base|full|tasks|base_workstation`) sind
 darum kurz; fuer eine Sitzung ohne `~/.claude/rules` (Cloud, Rechner ohne
-Klon) die Langfassung `*_standalone` nehmen.
+Klon) die Langfassung `*_standalone` nehmen (von `gen-standalone-prompts.js` aus
+dem rules-vault erzeugt, nie von Hand aendern).
 Muss eine Sitzung die Regeln eines Anlasses doch als Text bekommen (Cloud,
 Brief an ein Child), legt `:Cdx rules <buendel>` sie aus dem rules-vault in die
 Zwischenablage (`newChat`, `childChat`, `orchestrator`, ...; `--full` fuer den
@@ -120,7 +122,6 @@ git merge origin/claude/<name>   # oder: git checkout claude/<name>
 git push
 ```
 
-`claude/learn-plan-viewer` ist bereits nach `main` gemergt.
 
 ## 7. Hook-Verhalten im Ueberblick
 
