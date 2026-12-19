@@ -134,11 +134,12 @@ bash scripts/git-hooks/install.sh --manual-push-only <repo> ...  # nur pre-push 
 ```
 
 Die Hooks sind Einzeiler, die das Skript aus diesem Checkout aufrufen (spätere Änderungen brauchen keine
-Neuinstallation). Ein fremder Hook gleichen Namens wird nie überschrieben, sondern gemeldet. Dieses Skript setzt
+Neuinstallation); die einzige Fassung des pre-commit-Hooks „Große Dateien“ liegt in `gitsuite.nvim`
+(`scripts/hooks/pre-commit-large-files.sh`, gefunden über `$GITSUITE_NVIM_DIR` oder `$REPOS_DIR/gitsuite.nvim`; dort
+auch sein Szenario-Test `TESTS/scripts/large_files_scenarios.sh`). Ein fremder Hook gleichen Namens wird nie überschrieben, sondern gemeldet. Dieses Skript setzt
 kein globales `core.hooksPath`; `setup-claude-code.ps1` tut es für die globalen Hooks, deren Skripte nur an
 `<git-common-dir>/hooks/<name>` weiterreichen. Deshalb schreibt `install.sh` immer dorthin (`rev-parse
---git-common-dir`) und nicht in den Ordner, den `--git-path hooks` bei gesetztem `core.hooksPath` nennt. Tests: `bash scripts/git-hooks/test-commit-msg-no-claude-trailer.sh`,
-`bash scripts/git-hooks/test-large-files.sh` und `bash scripts/git-hooks/test-pre-push-manual-only.sh`.
+--git-common-dir`) und nicht in den Ordner, den `--git-path hooks` bei gesetztem `core.hooksPath` nennt. Tests: `bash scripts/git-hooks/test-commit-msg-no-claude-trailer.sh` und `bash scripts/git-hooks/test-pre-push-manual-only.sh`.
 Bereits bestehende Historie wird nicht verändert.
 
 ### Repos, die nur von Hand gepusht werden

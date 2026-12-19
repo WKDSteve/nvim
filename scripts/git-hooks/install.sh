@@ -6,6 +6,8 @@
 # Installs two hooks, each as a one-liner that calls the script from this checkout
 # (later changes to the scripts need no reinstall):
 #   pre-commit  -> pre-commit-large-files.sh        (marker: large-files-hook)
+#                  the one copy lives in gitsuite.nvim (scripts/hooks/), found through $GITSUITE_NVIM_DIR,
+#                  or $REPOS_DIR/gitsuite.nvim
 #   commit-msg  -> commit-msg-no-claude-trailer.sh  (marker: no-claude-trailer-hook)
 # --commit-msg-only installs just the commit-msg hook, --pre-commit-only just the pre-commit hook.
 # --manual-push-only installs just the pre-push hook of repos that are pushed only by
@@ -32,6 +34,18 @@ elif [ "$1" = "--manual-push-only" ]; then
   only_manual_push=1
   shift
 fi
+
+# The large-files script of gitsuite.nvim (its single source), as an absolute path; fails when gitsuite.nvim is not there.
+large_files_script() {
+  local dir
+  for dir in "${GITSUITE_NVIM_DIR:-}" "${REPOS_DIR:+$REPOS_DIR/gitsuite.nvim}"; do
+    if [ -n "$dir" ] && [ -f "$dir/scripts/hooks/pre-commit-large-files.sh" ]; then
+      (cd "$dir/scripts/hooks" && printf '%s/pre-commit-large-files.sh' "$(pwd)")
+      return 0
+    fi
+  done
+  return 1
+}
 
 # install_hook <hooks-dir> <hook-name> <script> <marker>
 install_hook() {
@@ -63,7 +77,12 @@ for repo in "$@"; do
     continue
   fi
   if [ "$only_commit_msg" -eq 0 ]; then
-    install_hook "$hooks" pre-commit "$here/pre-commit-large-files.sh" "# large-files-hook"
+    if large_files="$(large_files_script)"; then
+      install_hook "$hooks" pre-commit "$large_files" "# large-files-hook"
+    else
+      echo "skip: pre-commit for $repo: gitsuite.nvim not found (set GITSUITE_NVIM_DIR or clone it to \$REPOS_DIR/gitsuite.nvim)" >&2
+      status=1
+    fi
   fi
   [ "$only_pre_commit" -eq 1 ] && continue
   install_hook "$hooks" commit-msg "$here/commit-msg-no-claude-trailer.sh" "# no-claude-trailer-hook"

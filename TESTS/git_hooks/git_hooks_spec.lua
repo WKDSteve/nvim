@@ -173,6 +173,10 @@ return function(H)
   vim.env.GIT_CONFIG_GLOBAL = base .. "/gitconfig"
   local done, result
   vim.env.REPOS_DIR = base
+  -- The large-files script is gitsuite.nvim's: a stand-in checkout it can be found in.
+  vim.fn.mkdir(base .. "/gs/scripts/hooks", "p")
+  H.write(base .. "/gs/scripts/hooks/pre-commit-large-files.sh", "#!/usr/bin/env bash\nexit 0\n")
+  vim.env.GITSUITE_NVIM_DIR = base .. "/gs"
   hooks.install({ "real" }, function(installed, problems)
     done, result = true, { installed = installed, problems = problems }
   end)
@@ -189,5 +193,27 @@ return function(H)
   end)
   eq(state, "ok", "the repo reads as ok afterwards")
   eq(vim.fn.glob(shared .. "/*", false, true), {}, "the shared hooksPath folder is left alone")
+  ok(
+    H.read(repo .. "/.git/hooks/pre-commit")
+      :find("/gs/scripts/hooks/pre-commit-large-files.sh", 1, true),
+    "the pre-commit hook calls gitsuite.nvim's script"
+  )
+
+  -- Without gitsuite.nvim the pre-commit hook is not installed, and that is said (the other hook still is).
+  local lone = base .. "/lone"
+  vim.fn.mkdir(lone, "p")
+  vim.system({ "git", "-C", lone, "init", "-q" }):wait()
+  vim.env.GITSUITE_NVIM_DIR = base .. "/nowhere"
+  vim.env.REPOS_DIR = base .. "/nowhere"
+  local run = vim
+    .system({ bash, vim.fn.getcwd() .. "/scripts/git-hooks/install.sh", lone }, { text = true })
+    :wait()
+  eq(run.code, 1, "no gitsuite.nvim: install.sh reports a problem")
+  ok(
+    (run.stderr or ""):find("gitsuite.nvim not found", 1, true),
+    "and names it: " .. tostring(run.stderr)
+  )
+  eq(vim.uv.fs_stat(lone .. "/.git/hooks/pre-commit"), nil, "no pre-commit hook without the script")
+  vim.env.GITSUITE_NVIM_DIR = nil
   vim.env.GIT_CONFIG_GLOBAL = nil
 end
