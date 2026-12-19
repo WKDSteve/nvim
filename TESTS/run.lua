@@ -102,6 +102,7 @@ local specs = {
   "powershell_profile/powershell_profile_spec.lua",
   "cdx/usrcmds_help_spec.lua",
   "cdx/prompt_templates_spec.lua",
+  "cdx/prompt_claim_wording_spec.lua",
   "cdx/rule_bundles_spec.lua",
   "cdx/rule_bundles_vault_spec.lua",
   "cdx/luarc_repos_root_spec.lua",

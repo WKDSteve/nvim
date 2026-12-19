@@ -1,0 +1,29 @@
+-- TESTS/cdx/prompt_claim_wording_spec.lua -- the PROMPT templates describe `claim` as the tasks CLI does: it writes only
+-- `.claims/` (list shows the task as doing), it never sets `status=doing` itself.
+
+return function(H)
+  local ok = H.ok
+
+  local spec = debug.getinfo(1, "S").source:sub(2)
+  local root =
+    vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(vim.fs.normalize(vim.fn.fnamemodify(spec, ":p")))))
+  local dir = root .. "/docs/NOTES/CDX/templates/PROMPT"
+
+  local checked = 0
+  for name, kind in vim.fs.dir(dir) do
+    if kind == "file" and name:sub(-3) == ".md" then
+      local lines = vim.fn.readfile(dir .. "/" .. name)
+      for _, line in ipairs(lines) do
+        if line:find("`claim <area>/<slug>", 1, true) then
+          checked = checked + 1
+          ok(
+            not line:find("setzt `status=doing`", 1, true),
+            name .. ": claim does not set status=doing"
+          )
+          ok(line:find(".claims/", 1, true) ~= nil, name .. ": claim names where it writes")
+        end
+      end
+    end
+  end
+  ok(checked >= 4, "all four claim steps were seen, got " .. checked)
+end

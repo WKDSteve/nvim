@@ -26,6 +26,7 @@ local leave_group = "multicursor_leave"
 ---@field word string the marked text
 ---@field boundary boolean match whole words only (a word under the cursor), not a visual selection
 ---@field marks integer[] extmark ids in the order they were marked
+---@field skipped table<string, boolean> `row:col` of occurrences passed over with skip: never marked again
 ---@field keys string[] the buffer-local keys installed while active
 
 ---@type Multicursor.State|nil
@@ -371,8 +372,9 @@ local function target_under_cursor()
       return nil
     end
     local row = a[2] - 1
-    local c1, c2 = math.min(a[3], b[3]) - 1, math.max(a[3], b[3])
-    local text = api.nvim_buf_get_text(0, row, c1, row, c2, {})[1]
+    local c1 = math.min(a[3], b[3]) - 1
+    -- getregion takes the whole last character, also a multibyte one (a byte column would cut it in half)
+    local text = vim.fn.getregion(a, b, { type = "v" })[1]
     api.nvim_feedkeys(api.nvim_replace_termcodes("<Esc>", true, false, true), "nx", false)
     return text ~= "" and text or nil, row, c1, false
   end
@@ -401,6 +403,9 @@ local function mark_next(after_r, after_c)
   for _, id in ipairs(state.marks) do
     local r, c = range_of(id)
     taken[r .. ":" .. c] = true
+  end
+  for key in pairs(state.skipped) do
+    taken[key] = true
   end
   if not after_r then
     after_r, after_c = range_of(state.marks[#state.marks])
@@ -441,6 +446,7 @@ function M.find_under()
       word = word,
       boundary = boundary == true,
       marks = {},
+      skipped = {},
       keys = {},
     }
     state.marks[1] = mark_at(row, col, true)
@@ -458,6 +464,7 @@ function M.skip()
   end
   local id = table.remove(state.marks)
   local dropped_r, dropped_c = range_of(id)
+  state.skipped[dropped_r .. ":" .. dropped_c] = true
   api.nvim_buf_del_extmark(state.buf, ns, id)
   local count = #state.marks
   mark_next(dropped_r, dropped_c)

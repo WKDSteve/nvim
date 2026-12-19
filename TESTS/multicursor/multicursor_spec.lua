@@ -108,6 +108,25 @@ return function(H)
   mc.undo_mark()
   ok(not mc.active(), "taking back the last one clears everything")
 
+  -- a skipped place is never marked again, not even after the wrap-around
+  fresh({ "w w w w" }, { 1, 0 })
+  mc.find_under()
+  mc.find_under()
+  mc.find_under()
+  mc.skip()
+  mc.skip()
+  eq(mc.count(), 2, "the two skipped places stay skipped: nothing else is left to mark")
+  mc.clear()
+
+  -- a selection that ends on a multibyte character marks the whole character
+  fresh({ "\xc3\xa4\xc3\xb6 x \xc3\xa4\xc3\xb6" }, { 1, 0 })
+  feed("vl")
+  mc.find_under()
+  mc.find_under()
+  eq(mc.count(), 2, "the selected two-character text is found at its second place")
+  feed("cZ<Esc>")
+  eq(text(), "Z x Z", "both places are replaced whole, no half character is left behind")
+
   -- a visual selection marks exactly that text, not whole words
   fresh({ "abc ab abc" }, { 1, 0 })
   feed("vl")
