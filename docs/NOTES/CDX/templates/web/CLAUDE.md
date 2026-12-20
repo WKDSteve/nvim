@@ -6,6 +6,8 @@
 - Neue Abhaengigkeiten nur nach Rueckfrage.
 - Nie in `node_modules` schreiben (kein `cp`, kein Editor): die Dateien sind Hardlinks in den globalen pnpm-Store und aendern sich in allen Worktrees aller Apps mit demselben Paket. Ein lokales Kit nur ueber `pnpm add link:<pfad>` und vor dem Commit den Eintrag zurueck; nach einem Versehen `pnpm store status` und `pnpm install --force`.
 
+- Markdown-Bilder aus `assets/` (appkit `ui-kit`, README): `parseMarkdown(text, { assets: true })` und eine `images`-Quelle (`ImageSource`) auf `Blocks`. Mit `background(url)` an der Quelle benennt die App die Adressen (ein SVG, Bytes ohne Rasterart), die nur als Hintergrund eines `role="img"` mit der Beschreibung gezeichnet werden (`Picture.svelte`): ein `<img>` bietet der Browser von selbst zum Öffnen an, und ein dort geöffnetes `blob:`-SVG ist ein Dokument im Origin der App und führt seine Skripte aus (weder die CSP der Seite noch die Header der Route erreichen es). Ein SVG daher nie als `<img>` setzen; `ImageSource.background` setzt jede App selbst (appkit `e9d5468`).
+
 ## Fallen bei Svelte 5 und Browser-Tests
 
 - **Ein `$effect` trackt alles, was der Aufruf in ihm liest.** Ruft er eine Methode,
