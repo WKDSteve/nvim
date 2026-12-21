@@ -970,6 +970,25 @@ return {
         -- Name above my own comments and work notes in ServiceNow; `:Cases worklog import-snow`
         -- takes only these entries of an export ("SAP Resolve (Comment)" entries are not mine).
         snow_author = "Stefan Bartl",
+        -- My booked time from ServiceNow (`task_time_worked`: task, time_worked, sys_created_on) for
+        -- `:Cases worklog check` and the column "booked" of `:Cases report month`: the newest
+        -- `TimeWorked_ME_*.csv` in the WKDBook exports (WKDBook Workflow/TimeTracking.md). nil without one.
+        booked_csv = (function()
+          local dir = vim.fs.joinpath(
+            vim.env.REPOS_DIR or "",
+            "WKDBook-Tricentis/MyDomains/Tricentis/ServiceNow/Exports"
+          )
+          local newest, newest_mtime
+          for _, path in
+            ipairs(vim.fn.glob(vim.fs.joinpath(dir, "TimeWorked_ME_*.csv"), false, true))
+          do
+            local stat = vim.uv.fs_stat(path)
+            if stat and (not newest_mtime or stat.mtime.sec > newest_mtime) then
+              newest, newest_mtime = path, stat.mtime.sec
+            end
+          end
+          return newest
+        end)(),
         -- Folder of the log; nil = `worklog/` beside `usage_path`. Every machine writes
         -- its own file, so a synced folder is fine.
         -- dir = nil,
