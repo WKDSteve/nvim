@@ -54,8 +54,8 @@ appkit (Bibliothek der Apps) wird nicht gebaut. appkit kommt über die Pins in
 Alle `build-install.ps1` und `uninstall.ps1` verweigern das Installieren und Entfernen in einer Claude-Sitzung
 (`CLAUDECODE`). `build-install.ps1` verweigert das Installieren auch in einer erhöhten Sitzung, weil die App sonst
 im Profil des Administrators landen kann (`-AllowElevated` für eine Build-Maschine). `:MyNative uninstall` fragt
-vorher nach. Die Engine von docmap-desktop kommt wie in der CI ohne Prüfsumme über HTTPS aus `standalone-latest`,
-denn dieses Release veröffentlicht keine `SHA256SUMS`.
+vorher nach. Die Engine von docmap-desktop kommt über HTTPS aus `standalone-latest` und wird wie in der CI gegen die
+`SHA256SUMS` dieses Releases geprüft, bevor etwas ersetzt wird.
 
 ## Was es im Release gibt (zum Vergleich)
 
