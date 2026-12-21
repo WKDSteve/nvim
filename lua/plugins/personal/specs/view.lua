@@ -520,9 +520,13 @@ return {
     -- even without a prior command call.
     cmd = { "Image" },
     ft = { "markdown", "vimwiki", "norg", "text" },
+    -- Load at startup: display.show_on_open has to be in place before
+    -- `nvim picture.png` reads the file.
+    lazy = false,
     dependencies = { "WKDSteve/lib.nvim" },
     opts = {
-      -- Every option of setup(). Set here: display.cell_aspect, ocr.lang.
+      -- Every option of setup(). Set here: display.cell_aspect,
+      -- display.show_on_open, ocr.lang.
       -- Tables merge key by key over the defaults (and over the stored
       -- `:Image calibrate` result); lists replace the default list.
 
@@ -565,6 +569,10 @@ return {
         -- overrides what `:Image calibrate` stored.
         -- Default: 0.
         cell_aspect = 0.46,
+        -- Opening a png, jpg, jpeg, gif, webp or bmp shows the picture instead
+        -- of the bytes (svg stays text; `:edit ++bin` shows the bytes).
+        -- Default: false.
+        show_on_open = true,
         -- Margin in cells kept free all round, so a fractional-cell window
         -- padding does not make the image spill past its frame. 0 = flush.
         -- draw_inset = 1,
