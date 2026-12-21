@@ -36,6 +36,12 @@ Individuell umlegbar/deaktivierbar über `config.keymaps` (siehe casedesk.nvim
 docs/configuration.md#keymaps), oder alle vier auf einmal mit
 `keymaps = false`.
 
+## SLA-Dashboard (`<leader>cD`, `:Cases sla dashboard`)
+
+Tasten nur in diesem Puffer: `?` zeigt alle, `L` die Legende (beides auch per Enter auf der
+Menüzeile oben, seit 2026-12-21). Die ganze Liste und die Hervorhebung von Zeile und Wort:
+casedesk.nvim docs/sla-dashboard.md.
+
 ## Kollisionen um `<leader>cf` / `cg` / `cF` / `cG` — gelöst (2026-10-01)
 
 casedesk.nvim behält `<leader>cf`, `cg`, `cF`, `cG`. Die beiden anderen Besitzer sind
