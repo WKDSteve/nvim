@@ -942,14 +942,15 @@ return {
       },
 
       -- Monthly goal (docs/goal.md in casedesk.nvim): the cases of this month against the
-      -- target, as the first line of the pin (right aligned, `12/35 ↑+2`), and `:Cases goal`.
-      -- What counts is open (task `Tricentis/monatsziel-35-cases-mit-alex-klaeren-was-zaehlt`
-      -- in the tricentis-vault): "assigned" = created this month, "closed", "worked".
+      -- target, as the first line of the pin (right aligned, `12/30 ↑+2`), and `:Cases goal`.
+      -- 30 closed cases a month from January 2027 on, settled on 2026-12-22 (task
+      -- `Tricentis/monatsziel-35-cases-mit-alex-klaeren-was-zaehlt` in the tricentis-vault).
+      -- "closed" counts every case that left the open state this month, handovers included.
       goal = {
         enabled = true,
-        target = 35,
+        target = 30,
         -- "assigned" | "closed" | "worked".
-        metric = "assigned",
+        metric = "closed",
         -- holidays = "AT", -- region whose public holidays are no working days of the pace
         -- areas = { "SAP" }, -- count only these areas; nil counts all
         -- symbols = { ahead = "↑", on = "→", behind = "↓" },
