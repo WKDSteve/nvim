@@ -4,20 +4,36 @@
 -- (984 after an 11-h session). The patch must close the handle once the job is finished,
 -- still hand the caller's callback the same arguments, return the job unchanged, and
 -- install only once.
+--
+-- The spec counts and closes only the handles of its own jobs, never every process handle of the loop: under
+-- testing.nvim it runs in the runner's editor, where the child that runs another spec file is a process handle too
+-- (closed here, the runner never learned the child's exit code and waited for its file limit).
 
 return function(H)
   local eq, ok = H.eq, H.ok
   local uv = vim.uv or vim.loop
   local patch = require("config.neotree.job_handle_close")
 
-  -- Live process handles that are not closing: what accumulated in the real session.
+  -- The process handles of the jobs this spec started.
+  local own = {}
+
+  ---@param job table|nil
+  ---@return table|nil job
+  local function track(job)
+    if job and job.handle then
+      own[#own + 1] = job.handle
+    end
+    return job
+  end
+
+  -- Own process handles that are not closing: what accumulated in the real session.
   local function open_processes()
     local n = 0
-    uv.walk(function(h)
-      if h:get_type() == "process" and not h:is_closing() then
+    for _, h in ipairs(own) do
+      if not h:is_closing() then
         n = n + 1
       end
-    end)
+    end
     return n
   end
 
@@ -63,9 +79,9 @@ return function(H)
   local function run(job_fn, n)
     local results = {}
     for i = 1, n do
-      local job = job_fn(CMD, nil, function(code, stdout)
+      local job = track(job_fn(CMD, nil, function(code, stdout)
         results[i] = { code = code, out = table.concat(stdout) }
-      end)
+      end))
       ok(job and job.handle, "the job comes back with its handle")
     end
     ok(
@@ -78,18 +94,26 @@ return function(H)
     return results
   end
 
-  local base = open_processes()
+  -- A process handle somebody else has open while the spec runs, as the runner's child editor is.
+  local foreign_stdin = assert(uv.new_pipe(false))
+  local foreign = assert(
+    uv.spawn(
+      nvim,
+      { args = { "--clean", "--headless", "-es" }, stdio = { foreign_stdin, nil, nil } },
+      function() end
+    )
+  )
 
   -- The bug, shown on the unpatched shape: every finished job leaves its handle open.
   run(fake_job, 3)
-  eq(open_processes() - base, 3, "unpatched: three finished jobs leave three open handles")
-  uv.walk(function(h)
-    if h:get_type() == "process" and not h:is_closing() then
+  eq(open_processes(), 3, "unpatched: three finished jobs leave three open handles")
+  for _, h in ipairs(own) do
+    if not h:is_closing() then
       h:close()
     end
-  end)
+  end
   settle()
-  base = open_processes()
+  eq(open_processes(), 0, "the handles of the unpatched jobs are closed")
 
   local fake = { job = fake_job }
   ok(patch.install(fake), "install on a utils table succeeds")
@@ -98,17 +122,18 @@ return function(H)
   ok(fake.job == wrapped, "a second install does not wrap twice")
 
   local results = run(fake.job, 3)
-  eq(open_processes() - base, 0, "patched: no handle stays open after the jobs finished")
+  eq(open_processes(), 0, "patched: no handle stays open after the jobs finished")
   for i = 1, 3 do
     eq(results[i], { code = 0, out = "hi" }, "patched: callback " .. i .. " gets code and stdout")
   end
 
   -- No callback is allowed (upstream's on_exit is optional); the handle still closes.
-  fake.job(CMD, nil, nil)
+  local silent = track(fake.job(CMD, nil, nil))
+  ok(silent and silent.handle, "a job without callback comes back with its handle")
   ok(
     vim.wait(20000, function()
       settle()
-      return open_processes() - base == 0
+      return open_processes() == 0
     end),
     "patched: a job without callback closes its handle too"
   )
@@ -122,10 +147,14 @@ return function(H)
     local loaded, utils = pcall(require, "neo-tree.utils")
     if loaded and type(utils.job) == "function" then
       ok(patch.install(utils), "install on the real neo-tree.utils")
-      base = open_processes()
       local real = run(utils.job, 3)
-      eq(open_processes() - base, 0, "real neo-tree: no handle stays open after the jobs finished")
+      eq(open_processes(), 0, "real neo-tree: no handle stays open after the jobs finished")
       eq(real[1], { code = 0, out = "hi" }, "real neo-tree: callback gets code and stdout")
     end
   end
+
+  ok(not foreign:is_closing(), "a process handle of somebody else is left alone")
+  foreign_stdin:close() -- the end of its input ends the child
+  foreign:kill("sigterm")
+  foreign:close()
 end
