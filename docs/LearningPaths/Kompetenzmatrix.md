@@ -88,6 +88,7 @@ geprüft**, `?` = keine Grundlage für eine Schätzung, zuerst einen Einstufungs
 | SAP im Support (Tosca im SAP-Umfeld) | ? | ? | T 3 / P 1 | offen | `Learning/sap-bei-tricentis` (Tricentis-Vault) | Ziel 12 Monate laut Stefan, 2026-11-24: Trade-offs und typische Fehler kennen, Fälle sicher einordnen (T 3); Praxis nur Tutorials und Beispiele, weil kein eigenes SAP-System da ist (P 1). Ziel 24 Monate noch nicht gesetzt. Noch nicht eingestuft; erster Nachweis: eine Fallanalyse an einem erfundenen Fall und die Entscheidungsliste „SolEx-Fall“ |
 | VDI und Application Delivery (Horizon, Citrix, DaaS) | ? | ? | T 3 / P 2 | offen | `Learning/vdi-daas-und-app-delivery` (Tricentis-Vault) | Ziel 12 Monate laut Stefan, 2026-11-24: Trade-offs und typische Fehler kennen (T 3), ein Lab selbst aufbauen (P 2); 24-Wochen-Plan mit 5 Stunden pro Woche. Ziel 24 Monate noch nicht gesetzt. Noch nicht eingestuft; erster Nachweis: ein selbst gebautes Golden Image (Woche 6) |
 | Zertifikate, PKI und TLS (Windows) | ? | ? | T 3 / P 3 | offen | `Learning/zertifikatsverwaltung` (Tricentis-Vault) | Ziel laut Stefan, 2026-12-21: Zertifikatsfehler im Support selbst einordnen, belegen und lösen. Noch nicht eingestuft; erster Nachweis: der nachgebaute Fall „Zertifikat fehlt“ im Test-Lab mit Kundenantwort |
+| Key Vaults und Secrets (Tosca) | ? | ? | T 3 / P 2 | offen | `Learning/key-vaults-und-secrets-in-tosca` (Tricentis-Vault) | Ziel laut Stefan, 2026-12-22: typische Fehler und Trade-offs kennen (T 3), ein kleines Lab selbst bedienen (P 2). Noch nicht eingestuft; erster Nachweis: die Triage-Seite „Key-Vault-Fehler“ und das Protokoll des HashiCorp-Labs |
 | Wissenschaftliches Arbeiten | 1 | 2 | 2 | 3 | T2 | Strukturierte Notizen und Quellenarbeit mit litindex sind eine gute Basis. Nachweis 3: ein Paper gründlich lesen und schriftlich zusammenfassen |
 
 ## Weitere Ideen zu diesem Punkt
@@ -112,3 +113,4 @@ geprüft**, `?` = keine Grundlage für eine Schätzung, zuerst einen Einstufungs
 | 2026-11-24 | Neue Zeile „SAP im Support“: Ziel 12 Monate T 3 / P 1 (Stefan), heute nicht eingestuft |
 | 2026-11-24 | Neue Zeile „VDI und Application Delivery“: Ziel 12 Monate T 3 / P 2 (Stefan), heute nicht eingestuft |
 | 2026-12-21 | Neue Zeile „Zertifikate, PKI und TLS“: Ziel T 3 / P 3 (Stefan), heute nicht eingestuft |
+| 2026-12-22 | Neue Zeile „Key Vaults und Secrets (Tosca)“: Ziel T 3 / P 2 (Stefan), heute nicht eingestuft |
