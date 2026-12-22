@@ -3,7 +3,15 @@
 -- brief and the full form, a rule without a brief form, every error that must copy nothing, reading a git clone
 -- through `origin/main` (not its working tree), and the completion of the names.
 
-return function(H)
+-- How long the spec lets one git call take, in ms. `testing ci commit` runs the suite at a low priority, and next to
+-- busy programs of normal priority Windows lets such a process wait for seconds: measured 2026-12-22 on STEVESPC (CPU
+-- 100 %), a read took 0.1 s in the median at both priorities, at most 0.3 s at normal and up to 11 s at low priority.
+-- The 10 s an editor waits (`rules.git_timeout_ms`) then ended the spec although nothing hung.
+local PATIENT_MS = 60000
+
+---@param H table  the assertion helper
+---@param undo fun(fn: fun())  registers what puts one replaced thing back
+local function checks(H, undo)
   local ok, eq, has, lacks = H.ok, H.eq, H.has, H.lacks
 
   -- ── a config folder with a RULES folder ──────────────────────────────────
@@ -37,6 +45,9 @@ return function(H)
   vim.fn.mkdir(bundles .. "/sub.md", "p")
 
   local stdpath = vim.fn.stdpath
+  undo(function()
+    vim.fn.stdpath = stdpath
+  end)
   ---@diagnostic disable-next-line: duplicate-set-field -- the spec stubs stdpath on purpose (restored below)
   vim.fn.stdpath = function(what)
     if what == "config" then
@@ -89,6 +100,11 @@ return function(H)
   -- capture the clipboard and the messages; the module binds both at load, so load it again
   local copied
   local copy_was = package.loaded["lib.nvim.cross.copy_to_clipboard"]
+  undo(function()
+    package.loaded["lib.nvim.cross.copy_to_clipboard"] = copy_was
+    package.loaded["bindings.usrcmds.cdx"] = nil
+    package.loaded["bindings.usrcmds.cdx.rules"] = nil
+  end)
   ---@diagnostic disable-next-line: duplicate-set-field -- replaces the loaded module on purpose (restored below)
   package.loaded["lib.nvim.cross.copy_to_clipboard"] = function(text)
     copied = text
@@ -98,14 +114,21 @@ return function(H)
   package.loaded["bindings.usrcmds.cdx.rules"] = nil
   local notes = {}
   local notify_was = vim.notify
+  undo(function()
+    vim.notify = notify_was
+  end)
   vim.notify = function(msg, level)
     notes[#notes + 1] = { msg = msg, level = level }
   end
   local env_was = vim.env.RULES_VAULT
+  undo(function()
+    vim.env.RULES_VAULT = env_was
+  end)
   vim.env.RULES_VAULT = vault
 
   local cdx = require("bindings.usrcmds.cdx")
   local rules = require("bindings.usrcmds.cdx.rules")
+  rules.git_timeout_ms = PATIENT_MS
   cdx.enable()
 
   -- ── names ────────────────────────────────────────────────────────────────
@@ -326,6 +349,11 @@ return function(H)
     }
     -- the module's own git calls inherit the process environment
     local saved = {}
+    undo(function()
+      for k in pairs(git_env) do
+        vim.env[k] = saved[k]
+      end
+    end)
     for k, v in pairs(git_env) do
       saved[k] = vim.env[k]
       vim.env[k] = v
@@ -366,22 +394,29 @@ return function(H)
       stale == nil and (serr or ""):find("no rule GIT-04", 1, true),
       "without a fetch the ref is the old one"
     )
-    local fresh = assert(rules.assemble(four, { root = clone }))
+    local fresh = assert(rules.assemble(four, { root = clone, fetch_timeout = PATIENT_MS }))
     has(fresh.text, "- `GIT-04` **Never push**:", "the fetch brings the new rule")
     eq(fresh.warnings, {}, "a fetch that works warns about nothing")
 
     -- a fetch that fails only warns
     git(clone, "remote", "set-url", "origin", base .. "/nowhere.git")
-    local offline = assert(rules.assemble(four, { root = clone }))
+    local offline = assert(rules.assemble(four, { root = clone, fetch_timeout = PATIENT_MS }))
     has(offline.warnings[1] or "", "git fetch", "a failed fetch is a warning")
     has(offline.text, "GIT-04", "and the ref is read as it is")
     vim.uv.fs_unlink(bundles .. "/gitFour.md")
 
     -- a slow fetch is waited for, never killed, and never asks for credentials:
-    -- a stand-in for git records the environment of its fetch, sleeps past the
-    -- wait and then leaves a mark; every other call goes to the real git
+    -- a stand-in for git records the environment of its fetch, waits until the
+    -- spec lets it go (`release`; not for a fixed time, which a busy machine
+    -- outlasts) and then leaves a mark; every other call goes to the real git
     local marks = base .. "/marks"
     vim.fn.mkdir(marks, "p")
+    local function release()
+      if vim.uv.fs_stat(marks) then
+        H.write(marks .. "/go", "")
+      end
+    end
+    undo(release) -- no fetch outlives a spec that stops half-way
     local fake = base .. "/fake-git.lua"
     H.write(
       fake,
@@ -391,7 +426,11 @@ return function(H)
         "  local f = assert(io.open(marks .. '/env', 'w'))",
         "  f:write((os.getenv('GCM_INTERACTIVE') or '') .. ' ' .. (os.getenv('GIT_TERMINAL_PROMPT') or ''))",
         "  f:close()",
-        "  vim.uv.sleep(5000)",
+        ("  local last = vim.uv.now() + %d"):format(2 * PATIENT_MS),
+        "  while not vim.uv.fs_stat(marks .. '/go') and vim.uv.now() < last do",
+        "    vim.uv.sleep(20)",
+        "    vim.uv.update_time()",
+        "  end",
         "  assert(io.open(marks .. '/done', 'w')):close()",
         "  os.exit(0)",
         "end",
@@ -403,8 +442,19 @@ return function(H)
       }, "\n")
     )
     local git_was = rules.git
+    -- start a fetch that lasts until `release`; the one before has left its mark, but its process may still be ending
+    local function slow_fetch(timeout)
+      vim.uv.fs_unlink(marks .. "/go")
+      vim.uv.fs_unlink(marks .. "/done")
+      local v, err
+      vim.wait(PATIENT_MS, function()
+        v, err = rules.open_vault({ root = clone, fetch_timeout = timeout })
+        return not (v and v.warnings[1] or ""):find("still running", 1, true)
+      end, 50)
+      return v, err
+    end
     rules.git = { vim.v.progpath, "-u", "NONE", "-i", "NONE", "-n", "--headless", "-l", fake }
-    local slow, slow_err = rules.open_vault({ root = clone, fetch_timeout = 300 })
+    local slow, slow_err = slow_fetch(300)
     ok(slow ~= nil, "a slow fetch does not stop the read: " .. tostring(slow_err))
     slow = slow or { warnings = {}, family_rules = {} }
     has(slow.warnings[1] or "", "did not finish within", "the wait ends with a warning")
@@ -416,8 +466,10 @@ return function(H)
       "still running",
       "no second fetch starts while the first one runs"
     )
+    ok(vim.uv.fs_stat(marks .. "/done") == nil, "the fetch outlasts both waits")
+    release()
     ok(
-      vim.wait(15000, function()
+      vim.wait(PATIENT_MS, function()
         return vim.uv.fs_stat(marks .. "/done") ~= nil
       end, 50),
       "the fetch that outlasted the wait ran to its end, it was not killed"
@@ -427,28 +479,24 @@ return function(H)
     -- leaving Neovim waits for a fetch that still runs: Neovim takes its child processes down with it when it ends,
     -- which would kill the fetch in the middle of a ref update (the lock the wait above exists to avoid)
     local wait_was = rules.exit_wait_ms
-    vim.uv.fs_unlink(marks .. "/done")
-    rules.open_vault({ root = clone, fetch_timeout = 100 })
+    slow_fetch(100)
     ok(vim.uv.fs_stat(marks .. "/done") == nil, "a second slow fetch is running")
-    rules.exit_wait_ms = 15000
+    rules.exit_wait_ms = PATIENT_MS
+    vim.defer_fn(release, 200)
     vim.api.nvim_exec_autocmds("VimLeavePre", { group = "CdxRulesFetch" })
     ok(
       vim.uv.fs_stat(marks .. "/done") ~= nil,
       "VimLeavePre waited for the running fetch until it was done"
     )
     -- a fetch that does not come back does not hold the editor longer than the wait
-    vim.uv.fs_unlink(marks .. "/done")
-    rules.open_vault({ root = clone, fetch_timeout = 100 })
+    -- (a bound in ms would measure the machine: that the fetch, which only `release` ends, still runs says it)
+    slow_fetch(100)
     rules.exit_wait_ms = 300
-    local t0 = vim.uv.hrtime()
     vim.api.nvim_exec_autocmds("VimLeavePre", { group = "CdxRulesFetch" })
-    local waited_ms = (vim.uv.hrtime() - t0) / 1e6
+    ok(vim.uv.fs_stat(marks .. "/done") == nil, "a stuck fetch holds the exit only for the wait")
+    release()
     ok(
-      waited_ms < 2500,
-      ("a stuck fetch holds the exit only for the wait, not for %d ms"):format(waited_ms)
-    )
-    ok(
-      vim.wait(15000, function()
+      vim.wait(PATIENT_MS, function()
         return vim.uv.fs_stat(marks .. "/done") ~= nil
       end, 50),
       "the stuck fetch is let to its end here, nothing is left running"
@@ -457,24 +505,62 @@ return function(H)
     rules.git = git_was
     -- the finished fetch frees the root: the next one runs (and fails, origin is gone)
     local next_warning = ""
-    vim.wait(2000, function()
-      local v = rules.open_vault({ root = clone })
+    vim.wait(PATIENT_MS, function()
+      local v = rules.open_vault({ root = clone, fetch_timeout = PATIENT_MS })
       next_warning = v and v.warnings[1] or ""
       return not next_warning:find("still running", 1, true)
     end, 50)
     has(next_warning, "git fetch failed", "a finished fetch lets the next one start")
-
-    for k in pairs(git_env) do
-      vim.env[k] = saved[k]
-    end
   else
     print("n/a  git missing: the git source of the vault is not covered")
   end
+end
 
-  vim.env.RULES_VAULT = env_was
-  vim.notify = notify_was
-  vim.fn.stdpath = stdpath
-  package.loaded["lib.nvim.cross.copy_to_clipboard"] = copy_was
-  package.loaded["bindings.usrcmds.cdx"] = nil
-  package.loaded["bindings.usrcmds.cdx.rules"] = nil
+---Run the checks and put back what it replaced, also when it stops half-way: the specs after this one run in the same
+---editor, and with `$RULES_VAULT` left on the fake vault they fail too.
+---@param H table
+local function spec(H)
+  local undos = {}
+  local passed, err = pcall(checks, H, function(fn)
+    undos[#undos + 1] = fn
+  end)
+  for i = #undos, 1, -1 do
+    undos[i]()
+  end
+  if not passed then
+    error(err, 0)
+  end
+end
+
+return function(H)
+  spec(H)
+
+  -- a run that stops half-way (at its first git call, everything is replaced by then) leaves nothing behind
+  if vim.fn.executable("git") == 1 then
+    local function state()
+      return {
+        vault = vim.env.RULES_VAULT or false,
+        gitcfg = vim.env.GIT_CONFIG_GLOBAL or false,
+        author = vim.env.GIT_AUTHOR_NAME or false,
+        notify = vim.notify,
+        stdpath = vim.fn.stdpath,
+        copy = package.loaded["lib.nvim.cross.copy_to_clipboard"] or false,
+      }
+    end
+    local before = state()
+    local stopping = setmetatable({
+      eq = function(actual, expected, msg)
+        if msg and msg:find("^git init") then
+          error("stopped here on purpose", 0)
+        end
+        H.eq(actual, expected, msg)
+      end,
+    }, { __index = H })
+    local passed, err = pcall(spec, stopping)
+    H.eq(passed, false, "the stopped run fails")
+    H.eq(err, "stopped here on purpose", "with its own error")
+    for what, value in pairs(state()) do
+      H.ok(value == before[what], "a stopped run puts back: " .. what)
+    end
+  end
 end

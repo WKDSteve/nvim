@@ -21,6 +21,7 @@ return function(H)
 
   package.loaded["bindings.usrcmds.cdx.rules"] = nil
   local rules = require("bindings.usrcmds.cdx.rules")
+  rules.git_timeout_ms = 60000 -- what is read counts here, not how fast (rule_bundles_spec.lua, PATIENT_MS)
 
   local files = {}
   for name, kind in vim.fs.dir(dir) do

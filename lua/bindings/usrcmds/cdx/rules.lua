@@ -65,8 +65,9 @@ local VAULT_REF = "origin/main"
 local FETCH_TIMEOUT_MS = 15000
 
 --- How long one other git call may take, in ms. These only read, so a killed
---- one leaves nothing behind.
-local GIT_TIMEOUT_MS = 10000
+--- one leaves nothing behind. A field, so that a spec about what is read (not
+--- how fast) can wait longer on a busy machine.
+M.git_timeout_ms = 10000
 
 --- The environment of every git call: a git that would ask for credentials
 --- fails instead of waiting on a terminal prompt or opening a window of Git
@@ -419,7 +420,7 @@ local function git_read(root, ref, rels)
   end
   local code, out, err = run(
     { "git", "-C", root, "cat-file", "--batch" },
-    { stdin = table.concat(input, "\n") .. "\n", timeout = GIT_TIMEOUT_MS }
+    { stdin = table.concat(input, "\n") .. "\n", timeout = M.git_timeout_ms }
   )
   if code ~= 0 then
     return nil, ("git cat-file in %s failed (%d): %s"):format(root, code, vim.trim(err))
@@ -480,7 +481,7 @@ function M.open_vault(opts)
     and (vim.uv.fs_stat(root .. "/.git") ~= nil)
     and run(
         { "git", "-C", root, "rev-parse", "--verify", "-q", VAULT_REF .. "^{commit}" },
-        { timeout = GIT_TIMEOUT_MS }
+        { timeout = M.git_timeout_ms }
       )
       == 0
   if is_git then
@@ -489,7 +490,7 @@ function M.open_vault(opts)
       if problem then
         local _, age = run(
           { "git", "-C", root, "log", "-1", "--format=%cr", VAULT_REF },
-          { timeout = GIT_TIMEOUT_MS }
+          { timeout = M.git_timeout_ms }
         )
         age = vim.trim(age)
         vault.warnings[#vault.warnings + 1] = ("%s in %s, reading %s as it is%s"):format(
@@ -502,7 +503,7 @@ function M.open_vault(opts)
     end
     local code, sha, err = run(
       { "git", "-C", root, "rev-parse", "--short", VAULT_REF .. "^{commit}" },
-      { timeout = GIT_TIMEOUT_MS }
+      { timeout = M.git_timeout_ms }
     )
     if code ~= 0 then
       return nil, ("cannot read %s in %s: %s"):format(VAULT_REF, root, vim.trim(err))
@@ -510,7 +511,7 @@ function M.open_vault(opts)
     vault.ref, vault.sha = VAULT_REF, vim.trim(sha)
     local lcode, listing, lerr = run(
       { "git", "-C", root, "ls-tree", "-r", "-z", "--name-only", VAULT_REF, "--", "rulesets" },
-      { timeout = GIT_TIMEOUT_MS }
+      { timeout = M.git_timeout_ms }
     )
     if lcode ~= 0 then
       return nil, ("cannot list %s in %s: %s"):format(VAULT_REF, root, vim.trim(lerr))
