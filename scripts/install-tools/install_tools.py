@@ -208,10 +208,36 @@ def has_webview2():
 DETECTORS = {"msvc": has_msvc, "webview2": has_webview2}
 
 
+_PROBED = {}  # path -> does it answer
+
+
+def answers(path, args):
+    """Whether the program at `path` runs with `args` and exits 0. A Node version manager puts a placeholder for
+    pnpm on the PATH that only says "not installed for this Node.js version". Asked in the home directory: pnpm
+    reads the package.json of the current one and may fetch another version of itself."""
+    if path not in _PROBED:
+        try:
+            _PROBED[path] = subprocess.run(
+                [path] + args, cwd=os.path.expanduser("~"), stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            _PROBED[path] = False
+    return _PROBED[path]
+
+
+def placeholder(t):
+    """The program on the PATH that is found and does not answer the tool's `probe`, or None."""
+    probe = as_list(t.get("probe"))
+    hit = shutil.which(t["bin"]) if probe else None
+    return hit if hit and not answers(hit, probe) else None
+
+
 def find_tool(t):
     """Where the tool is, or None. PATH under every name first, then the literal paths."""
     if t.get("detect") in DETECTORS:
         return DETECTORS[t["detect"]]()
+    if placeholder(t):
+        return None
     reject = [r.lower() for r in t.get("reject") or []]
     for name in [t["bin"]] + as_list(t.get("bin_alternatives")):
         hit = shutil.which(name)
@@ -287,6 +313,10 @@ def system_managers():
 def route_for(t, managers):
     """(kind, package) - kind is a manager id, npm/pip/cargo, url, or none."""
     pkg = t.get("pkg") or {}
+    # a version manager's placeholder stays before a package from elsewhere on the PATH: only npm, which installs
+    # into the Node version in use, fills it
+    if (t.get("alt") or {}).get("npm") and placeholder(t):
+        return "npm", t["alt"]["npm"]
     for pm in managers:
         key = pm.rstrip("?")
         if pkg.get(key):
@@ -597,6 +627,7 @@ def install(rows, managers, dry, yes, tools=None):
                     failed += [t["bin"] for t, _ in items]
                     continue
             failed += install_kind(kind, items, yes, lambda argv: run(argv, dry))
+            _PROBED.clear()
         refresh_path()
 
     print("\n== Ergebnis ==")

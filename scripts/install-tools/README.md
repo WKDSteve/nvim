@@ -52,6 +52,11 @@ pip-Quellpakete. Ausgelassen werden nur:
 `-List` und `-Status` zeigen solche Tools als „workstation: ai family“. Die
 eigenen Desktop-Apps installiert dieses Skript nirgends.
 
+**pnpm-Platzhalter:** Ein Node-Versionsverwalter (nvm) legt ein `pnpm` in den PATH,
+das nur meldet, es sei für diese Node-Version nicht installiert. Das Skript ruft
+`pnpm --version` auf (Feld `probe` in `tools.json`); antwortet es nicht, gilt pnpm
+als fehlend und kommt über `npm install -g` in die aktive Node-Version.
+
 Danach: neues Terminal öffnen (PATH), dann in nvim `:Lib deps status` und
 `:checkhealth`; für die Runner `scripts/runner_tools_check.ps1`.
 LSP-Server, Formatter und Linter aus Mason installiert lsp.nvim selbst

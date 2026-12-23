@@ -230,6 +230,7 @@
     },
     {
       "bin": "pnpm",
+      "probe": ["--version"],
       "profiles": ["web"],
       "group": "dev",
       "why": "Package manager of tasks-desktop, rules-desktop and the appkit UI.",

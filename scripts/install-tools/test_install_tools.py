@@ -63,6 +63,48 @@ class MergeTest(unittest.TestCase):
         self.assertTrue(any("REPOS_DIR" in p for p in problems))
 
 
+class PlaceholderTest(unittest.TestCase):
+    """A version manager's pnpm that is on the PATH and only says that it is not installed."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="install-tools-probe-")
+        self.path = os.environ["PATH"]
+        os.environ["PATH"] = self.dir
+        it._PROBED.clear()
+
+    def tearDown(self):
+        os.environ["PATH"] = self.path
+        it._PROBED.clear()
+        shutil.rmtree(self.dir)
+
+    def fake(self, code):
+        name = os.path.join(self.dir, "fakepm" + (".cmd" if os.name == "nt" else ""))
+        with open(name, "w", encoding="utf-8") as f:
+            f.write("@exit /b %d\n" % code if os.name == "nt" else "#!/bin/sh\nexit %d\n" % code)
+        os.chmod(name, 0o755)
+
+    TOOL = {"bin": "fakepm", "probe": ["--version"], "pkg": {"winget": "x.y"}, "alt": {"npm": "fakepm"}}
+
+    def test_a_program_that_does_not_answer_is_missing_and_npm_installs_it(self):
+        self.fake(1)
+        self.assertIsNone(it.find_tool(self.TOOL))
+        self.assertEqual(it.route_for(self.TOOL, ["winget"]), ("npm", "fakepm"))
+
+    def test_one_that_answers_is_there(self):
+        self.fake(0)
+        self.assertIsNotNone(it.find_tool(self.TOOL))
+        self.assertEqual(it.route_for(self.TOOL, ["winget"]), ("winget", "x.y"))
+
+    def test_nothing_on_the_path_takes_the_package_manager(self):
+        self.assertIsNone(it.find_tool(self.TOOL))
+        self.assertEqual(it.route_for(self.TOOL, ["winget"]), ("winget", "x.y"))
+
+    def test_the_manifest_probes_pnpm(self):
+        with open(os.path.join(os.path.dirname(it.__file__), "tools.json"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn('"probe": ["--version"]', text)
+
+
 class RouteTest(unittest.TestCase):
     def test_package_manager_before_alt_before_url(self):
         t = {"pkg": {"scoop": "s"}, "alt": {"pip": "p", "url": "u"}}
