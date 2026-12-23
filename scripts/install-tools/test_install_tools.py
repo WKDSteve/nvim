@@ -100,9 +100,13 @@ class PlaceholderTest(unittest.TestCase):
         self.assertEqual(it.route_for(self.TOOL, ["winget"]), ("winget", "x.y"))
 
     def test_the_manifest_probes_pnpm(self):
-        with open(os.path.join(os.path.dirname(it.__file__), "tools.json"), encoding="utf-8") as f:
-            text = f.read()
-        self.assertIn('"probe": ["--version"]', text)
+        # through collect(): the merge takes only the fields it knows, and lost this one
+        root = make_repos({"x.nvim": [{"bin": "rg", "why": "w"}]})
+        try:
+            tools, _, _ = it.collect(root)
+        finally:
+            shutil.rmtree(root)
+        self.assertEqual(tools["pnpm"]["probe"], ["--version"])
 
 
 class RouteTest(unittest.TestCase):

@@ -129,7 +129,7 @@ def merge_tool(dst, src, owner):
         dst["why"] = src["why"]
     dst["used_by"] = union(dst.get("used_by"), src.get("used_by") or ([owner] if owner else []))
     dst["profiles"] = union(dst.get("profiles"), src.get("profiles"))
-    for key in ("group", "os", "reject", "skip_wsl", "detect", "fallback_for", "winget_override"):
+    for key in ("group", "os", "reject", "skip_wsl", "detect", "fallback_for", "winget_override", "probe"):
         if src.get(key) and not dst.get(key):
             dst[key] = src[key]
     alt = dst.setdefault("alt", {})
