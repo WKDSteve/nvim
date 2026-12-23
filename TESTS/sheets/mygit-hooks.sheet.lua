@@ -10,6 +10,12 @@ return {
   title = "nvim-config: :MyGit hooks repo installs the hooks into a fixture repo, :MyGit hooks status shows them",
   task = "nvim-config/abnahme-prozess-features-der-config-von-hand-zwischenablage",
   config = "user",
+  requires = {
+    {
+      lua = [[vim.fn.filereadable(((vim.env.GITSUITE_NVIM_DIR or "") ~= "" and vim.env.GITSUITE_NVIM_DIR or ((vim.env.REPOS_DIR or "") .. "/gitsuite.nvim")) .. "/scripts/hooks/pre-commit-large-files.sh") == 1]],
+      reason = "no gitsuite.nvim checkout (GITSUITE_NVIM_DIR or $REPOS_DIR/gitsuite.nvim): install.sh has no pre-commit script to install",
+    },
+  },
   sizes = { { rows = 30, cols = 120 } },
   steps = {
     { wait = "package.loaded['lazy'] ~= nil", timeout = 10000, note = "the config is up" },
@@ -21,6 +27,11 @@ return {
         _G.BASE = H.tmpdir() .. "/repos"
         local alpha = H.repo(BASE .. "/alpha")
         H.git(alpha, { "worktree", "add", "-q", "-b", "beta", BASE .. "/beta" })
+        -- install.sh finds the pre-commit script of gitsuite.nvim beside $REPOS_DIR; the fixture folder has none,
+        -- so the real checkout is named before $REPOS_DIR moves (nothing in it is touched, the script is only read)
+        if (vim.env.GITSUITE_NVIM_DIR or "") == "" then
+          vim.env.GITSUITE_NVIM_DIR = (vim.env.REPOS_DIR or "") .. "/gitsuite.nvim"
+        end
         vim.env.REPOS_DIR = BASE
         _G.HOOK = function(name)
           return vim.fn.filereadable(BASE .. "/alpha/.git/hooks/" .. name) == 1
