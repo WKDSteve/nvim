@@ -1,8 +1,8 @@
 # Workflow: neuer Claude-Code-Chat
 
 Kurzanleitung, was beim Start eines neuen Chats passiert und was du selbst
-tun musst. Hintergrund und Dateien: [README.md](README.md),
-[KONZEPT-multi-stack.md](KONZEPT-multi-stack.md).
+tun musst. Hintergrund und Dateien: [README.md](README.md);
+Konzept (Zeitdokument): tasks-vault `nvim-config/ROADMAP/reports/2026-11-10_konzept-multi-stack.md`.
 
 ## 1. Was Claude Code automatisch laedt (du musst nichts einfuegen)
 
