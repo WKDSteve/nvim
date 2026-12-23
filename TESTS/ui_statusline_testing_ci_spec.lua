@@ -1,5 +1,5 @@
 -- TESTS/ui_statusline_testing_ci_spec.lua -- the statusline modules of testing.nvim (config/ui_statusline/variant.lua),
--- `testing_ci` (testing.ci.editor, the last pipeline) and `testing_run` (testing.statusline, the last test run):
+-- `testing_ci` (testing.ci.editor, the last pipeline) and `testing_run` (ui.nvim's testing_verdict, the last test run):
 -- empty while testing.nvim is not loaded (a require would make lazy.nvim load the plugin at the first redraw),
 -- afterwards the text of the component in the module's highlight, a `%` escaped for the statusline, and an
 -- error of the component never reaches the statusline.
@@ -13,6 +13,7 @@ return function(H)
     testing = package.loaded["testing"],
     editor = package.loaded["testing.ci.editor"],
     statusline = package.loaded["testing.statusline"],
+    verdict = package.loaded["ui.statusline.modules.testing_verdict"],
   }
 
   -- the variant loads ui.nvim's modules when it is required: stand-ins for exactly those it names, so the spec needs
@@ -40,7 +41,6 @@ return function(H)
 
   local cases = {
     { module = "testing_ci", source = "testing.ci.editor", text = "ci: ✓ full @abc1234" },
-    { module = "testing_run", source = "testing.statusline", text = "test: ✓ 42 watch" },
   }
   local good, failure = pcall(function()
     local statusline = require("config.ui_statusline.variant").ui.statusline
@@ -74,11 +74,48 @@ return function(H)
       end
       eq(mod(), "", c.module .. ": an error of the component: empty")
     end
+
+    -- `testing_run` takes its text from ui.nvim's testing_verdict (it draws again on User TestingRunDone)
+    local run = statusline.modules.testing_run
+    local verdict = "ui.statusline.modules.testing_verdict"
+    eq(type(run), "function", "testing_run is a module")
+    eq(vim.tbl_contains(statusline.order, "testing_run"), true, "testing_run is in the order")
+    package.loaded[verdict] = function()
+      return "test: ✓ 42 watch"
+    end
+    eq(
+      run(),
+      " %#St_Lsp#test: ✓ 42 watch",
+      "testing_run: the text of testing_verdict in the module's highlight"
+    )
+    package.loaded[verdict] = function()
+      return "x: ✗ 100%%"
+    end
+    eq(
+      run(),
+      " %#St_Lsp#x: ✗ 100%%",
+      "testing_run: the % is escaped by testing_verdict, not twice"
+    )
+    package.loaded[verdict] = function()
+      return ""
+    end
+    eq(run(), "", "testing_run: nothing to say: empty, no highlight")
+    package.loaded[verdict] = function()
+      error("boom")
+    end
+    eq(run(), "", "testing_run: an error of the module: empty")
+    package.loaded[verdict] = nil
+    package.preload[verdict] = function()
+      error("module '" .. verdict .. "' not found")
+    end
+    eq(run(), "", "testing_run: a ui.nvim without testing_verdict: empty, nothing throws")
   end)
 
   package.loaded["testing"] = saved.testing
   package.loaded["testing.ci.editor"] = saved.editor
   package.loaded["testing.statusline"] = saved.statusline
+  package.preload["ui.statusline.modules.testing_verdict"] = nil
+  package.loaded["ui.statusline.modules.testing_verdict"] = saved.verdict
   for _, name in ipairs(stubbed) do
     package.loaded[name] = nil
   end
