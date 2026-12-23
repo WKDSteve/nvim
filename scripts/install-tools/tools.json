@@ -1,5 +1,5 @@
 {
-  "$comment": "Extra manifest for install_tools.py. Plugin tools come from $REPOS_DIR/*/docs/install.json; this file adds a group (and missing install routes) to those, plus the tools no plugin spec declares and the dev toolchain. Keys of pkg: winget, scoop, apt, dnf, pacman, zypper, apk, brew. Keys of alt: npm, pip, cargo, url. os limits a tool to win/linux/mac; skip_wsl leaves a GUI program out inside WSL (it runs on the Windows side). reject: path fragments that do not count as found (the Microsoft Store python stub). detect: msvc / webview2 for tools that are no command. fallback_for: only wanted while that tool is missing. winget_override: passed to winget --override. used_by also decides the workstation: a tool only the ai family (ai.nvim, ai-desktop) uses is never installed there. A pkg value may be a list of packages.",
+  "$comment": "Extra manifest for install_tools.py. Plugin tools come from $REPOS_DIR/*/docs/install.json; this file adds a group (and missing install routes) to those, plus the tools no plugin spec declares and the dev toolchain. Keys of pkg: winget, scoop, apt, dnf, pacman, zypper, apk, brew. Keys of alt: npm, pip, cargo, url. os limits a tool to win/linux/mac; skip_wsl leaves a GUI program out inside WSL (it runs on the Windows side); only_wsl offers a tool inside WSL only. reject: path fragments that do not count as found (the Microsoft Store python stub). detect: msvc / webview2 for tools that are no command. fallback_for: only wanted while that tool is missing. winget_override: passed to winget --override. used_by also decides the workstation: a tool only the ai family (ai.nvim, ai-desktop) uses is never installed there. A pkg value may be a list of packages.",
   "groups": {
     "core": "Basis: Editor, Suche, Git, Laufzeiten - ohne die geht wenig",
     "plugins": "leichte Werkzeuge einzelner Plugins (PDF, Bilder, Rechtschreibung, ...)",
@@ -29,7 +29,7 @@
     "whisper": { "group": "heavy", "alt": { "pip": "openai-whisper" } },
     "whisper-cli": { "group": "heavy", "alt": { "url": "https://github.com/ggml-org/whisper.cpp/releases" } },
     "trash-put": { "os": ["linux"] },
-    "wslview": { "os": ["linux"] }
+    "wslview": { "os": ["linux"], "only_wsl": true }
   },
   "tools": [
     {

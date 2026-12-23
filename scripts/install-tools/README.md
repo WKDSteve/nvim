@@ -20,7 +20,8 @@ Linux / macOS / WSL:
 ```
 
 Ohne Argumente: Gruppen `core`, `plugins` und `dev`, mit einer Rückfrage vor
-dem Start (winget/apt fragen danach selbst noch einmal).
+dem Start. Danach fragen apt/dnf/pacman/zypper nicht mehr einzeln nach; winget
+fragt ohne `-Yes` weiter nach seinen Lizenzen.
 
 | Windows | Linux / macOS / WSL | Wirkung |
 |---|---|---|
@@ -29,7 +30,7 @@ dem Start (winget/apt fragen danach selbst noch einmal).
 | `-All` | `--all` | auch die Gruppe `heavy` (LibreOffice, Chrome, ffmpeg, OCR, Whisper, …) |
 | `-Only core,dev` | `--only core,dev` | nur diese Gruppen |
 | `-Skip dev` | `--skip dev` | Gruppen auslassen |
-| `-Yes` | `--yes` | keine Rückfragen; winget-Lizenzen annehmen, apt/dnf `-y` |
+| `-Yes` | `--yes` | keine Rückfragen; auch die eine vor dem Start nicht; winget-Lizenzen annehmen |
 | `-ReposDir E:\repos` | `--repos-dir …` | Wurzel der Repos (Default `$REPOS_DIR`) |
 | `-WriteReadme` | `--write-readme` | die Liste unten neu erzeugen |
 | `-Profile nvim,rust` | `--profile nvim,rust` | statt Gruppen die Stack-Profile (s. u.); `all`, `saved` = die gemerkten |

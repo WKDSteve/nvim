@@ -129,7 +129,7 @@ def merge_tool(dst, src, owner):
         dst["why"] = src["why"]
     dst["used_by"] = union(dst.get("used_by"), src.get("used_by") or ([owner] if owner else []))
     dst["profiles"] = union(dst.get("profiles"), src.get("profiles"))
-    for key in ("group", "os", "reject", "skip_wsl", "detect", "fallback_for", "winget_override", "probe"):
+    for key in ("group", "os", "reject", "skip_wsl", "only_wsl", "detect", "fallback_for", "winget_override", "probe"):
         if src.get(key) and not dst.get(key):
             dst[key] = src[key]
     alt = dst.setdefault("alt", {})
@@ -271,6 +271,8 @@ def skip_reason(t):
     """Why this tool is not for this machine, or None."""
     if WSL and t.get("skip_wsl"):
         return "not for wsl"
+    if not WSL and t.get("only_wsl"):
+        return "only for wsl"
     oses = t.get("os")
     if oses and OS not in oses:
         return "not for %s" % OS
@@ -530,7 +532,7 @@ def bootstrap_pipx(dry, yes, managers):
     for pm in managers:
         if pm in ("apt", "dnf", "pacman", "zypper", "brew"):
             name = "python-pipx" if pm == "pacman" else ("python3-pipx" if pm == "zypper" else "pipx")
-            for argv in commands_for(pm, [name], yes):
+            for argv in commands_for(pm, [name], unattended(pm, yes)):
                 run(argv, dry)
             break
     if shutil.which("pipx") and not dry:
@@ -539,6 +541,13 @@ def bootstrap_pipx(dry, yes, managers):
 
 
 SYSTEM_PMS = LINUX_PMS + ["brew", "scoop"]
+
+
+def unattended(kind, yes):
+    """Whether this route runs without questions of its own. The list was confirmed once before the start, so
+    the Linux package managers do not ask again per package; winget licences are accepted only with --yes."""
+    return yes or kind in LINUX_PMS
+
 
 # winget exit codes for "installed already": 0x8A15002B (no newer version, UPDATE_NOT_APPLICABLE) and 0x8A150061
 # (package already installed). `winget install` of a package that is there returns one of them instead of 0.
@@ -626,7 +635,7 @@ def install(rows, managers, dry, yes, tools=None):
                     print("  %s fehlt (erst core/dev installieren, dann neues Terminal) - ausgelassen" % need)
                     failed += [t["bin"] for t, _ in items]
                     continue
-            failed += install_kind(kind, items, yes, lambda argv: run(argv, dry))
+            failed += install_kind(kind, items, unattended(kind, yes), lambda argv: run(argv, dry))
             _PROBED.clear()
         refresh_path()
 

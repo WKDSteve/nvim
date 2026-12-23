@@ -165,6 +165,46 @@ class InstallKindTest(unittest.TestCase):
         self.assertEqual(failed, ["fd"])
 
 
+class UnattendedTest(unittest.TestCase):
+    """One confirmation before the start is enough for the Linux package managers."""
+
+    def setUp(self):
+        self._saved = (it.needs_sudo, it.ask, it.run, it.find_tool, it.OS, it.WSL)
+        it.needs_sudo = lambda: False
+        it.find_tool = lambda t: None
+        it.OS, it.WSL = "linux", False
+        self.calls = []
+        it.run = lambda argv, dry: self.calls.append(argv) or 0
+
+    def tearDown(self):
+        it.needs_sudo, it.ask, it.run, it.find_tool, it.OS, it.WSL = self._saved
+
+    def test_apt_does_not_ask_again_after_the_confirmation(self):
+        it.ask = lambda question, yes: True
+        rows = [{"bin": "jq", "pkg": {"apt": "jq"}}, {"bin": "zip", "pkg": {"apt": "zip"}}]
+        it.install(rows, ["apt"], False, False)
+        self.assertIn(["apt-get", "install", "-y", "jq", "zip"], self.calls)
+
+    def test_nothing_runs_without_the_confirmation(self):
+        it.ask = lambda question, yes: False
+        self.assertEqual(it.install([{"bin": "jq", "pkg": {"apt": "jq"}}], ["apt"], False, False), 2)
+        self.assertEqual(self.calls, [])
+
+    def test_winget_licences_still_need_yes(self):
+        self.assertFalse(it.unattended("winget", False))
+        self.assertTrue(it.unattended("winget", True))
+
+    def test_only_wsl_tools_stay_out_elsewhere(self):
+        tool = {"bin": "wslview", "os": ["linux"], "only_wsl": True}
+        self.assertEqual(it.skip_reason(tool), "only for wsl")
+        it.WSL = True
+        self.assertIsNone(it.skip_reason(tool))
+
+    def test_the_manifest_offers_wslview_only_in_wsl(self):
+        manifest = it.load_json(os.path.join(it.HERE, "tools.json"))
+        self.assertTrue(manifest["overrides"]["wslview"]["only_wsl"])
+
+
 class ProfileTest(unittest.TestCase):
     """The stack profiles that replaced setup-devtools.js."""
 
