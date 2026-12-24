@@ -128,6 +128,7 @@ local specs = {
   "blink/path_guard_spec.lua",
   "context_open/providers_spec.lua",
   "ui_open/debug_export_spec.lua",
+  "ui_open/paths_spec.lua",
   "sync/sync_classify_spec.lua",
   "sync/sync_state_scope_spec.lua",
   "sync/sync_integration_spec.lua",
