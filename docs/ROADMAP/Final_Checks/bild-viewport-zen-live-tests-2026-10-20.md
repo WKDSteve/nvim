@@ -147,7 +147,7 @@ es ist aber nichts aufgegangen, kein float oder ähnlches
 - [x] `gy` gezoomt, dann in Paint `Strg+V`: der sichtbare Ausschnitt erscheint.
 - [ ] `gy` ungezoomt auf einer PNG: das ganze Bild erscheint in Paint.
 
-nach `gy` ist!die untere  hälfte des bildes im float verscwhunden (`$NVIM_CONFIG_DIR/docs/ROADMAP/Final_Checks/assets/bild-viewport-zen-live-tests-2026-10-20-1792582929.png`) aber nur wenn man vorher gezoomt hat
+nach `gy` ist![die untere  hälfte des bildes im float verscwhunden](assets/bild-viewport-zen-live-tests-2026-10-20-1792582929.png) aber nur wenn man vorher gezoomt hat
 
 > **Claude, 2026-10-21:** Die Meldung „copied …“ legte (über noice) einen Float über einen
 > Teil des Bildes; WezTerm verwirft dort die Bildzellen, und beim Schließen zeichnete niemand
