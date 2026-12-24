@@ -9,6 +9,9 @@ if not loader_ok then
   vim.notify("Using standard Neovim loader (vim.loader failed)", vim.log.levels.INFO)
 end
 
+-- Before the first program: none is taken from the open project (Windows)
+require("config.exe_from_cwd").setup()
+
 -- Bootstrap lazy.nvim
 vim.g.mapleader = " "
 
