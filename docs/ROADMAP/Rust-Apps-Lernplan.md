@@ -2,8 +2,8 @@
 
 Stand: 2026-10-31. Ziel: den gesamten Stack der eigenen `*-desktop`-/`*-web`-Apps **selbst** beherrschen,
 nicht nur bedienen: Rust (Idiome, Syntax, Besonderheiten), lokaler HTTP-Server, Tauri, Svelte-5-UI,
-Tests und DevOps (CI, Release, Lieferkette). Er ergänzt den [Lernplan](Lernplan.md) (Phase 5 nennt Rust)
-und die [Kompetenzmatrix](Kompetenzmatrix.md) (Rust steht dort bei 1/2/2/3); er ersetzt sie nicht.
+Tests und DevOps (CI, Release, Lieferkette). Er ergänzt den [Lernplan](../LearningPaths/Lernplan.md) (Phase 5 nennt Rust)
+und die [Kompetenzmatrix](../LearningPaths/Kompetenzmatrix.md) (Rust steht dort bei 1/2/2/3); er ersetzt sie nicht.
 
 Annahme: 8–10 Stunden pro Woche, davon ca. 5 h Rust-Spur. Dauer: etwa 26 Wochen. Es gelten dieselben
 Grundregeln wie im Lernplan: ein Buch pro Thema, jedes Kapitel endet mit selbst geschriebenem Code
