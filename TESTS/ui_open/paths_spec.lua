@@ -80,11 +80,22 @@ return function(H)
 
       vim.ui.open(file, { cmd = { "my-viewer" } })
       eq(seen[3][1], "my-viewer", role .. ": a launcher named by the caller is kept")
+
+      vim.env.UI_OPEN_SPEC = dir
+      vim.ui.open("$UI_OPEN_SPEC/a&b,c.txt")
+      eq(seen[4] and seen[4][#seen[4]], want, role .. ": a variable in the path is expanded")
+      vim.fn.mkdir(dir .. "/$UI_OPEN_SPEC", "p")
+      vim.ui.open(dir .. "/$UI_OPEN_SPEC")
+      ok(
+        seen[5] ~= nil and seen[5][#seen[5]]:find("$UI_OPEN_SPEC", 1, true) ~= nil,
+        role .. ": a folder really called $NAME is opened as itself"
+      )
     end
   end)
 
   vim.ui.open, vim.system, vim.uv.spawn = core_open, core_system, core_spawn
   package.loaded["config.ui_open"], package.loaded["machine"] = loaded[1], loaded[2]
+  vim.env.UI_OPEN_SPEC = nil
   vim.fn.delete(dir, "rf")
   if not done then
     error(err, 0)

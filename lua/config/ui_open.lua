@@ -88,14 +88,18 @@ local function open_in_explorer(full)
   }
 end
 
----Open the existing file or folder `path` by its own name.
+---Open the existing file or folder `path` by its own name; `$NAME` is a variable where no such name exists.
 ---@param path string
 ---@return vim.SystemObj?
 ---@return string? err
 local function open_path(path)
   local full = vim.fn.fnamemodify(path, ":p")
   if not vim.uv.fs_stat(full) then
-    return nil, "no such file or folder: " .. path
+    -- a name that is there wins; only then `$NAME` in it is a variable, as in core
+    full = vim.fn.fnamemodify(vim.fs.normalize(path), ":p")
+    if not vim.uv.fs_stat(full) then
+      return nil, "no such file or folder: " .. path
+    end
   end
   full = full:gsub("/", "\\")
   if machine.is("workstation") then
