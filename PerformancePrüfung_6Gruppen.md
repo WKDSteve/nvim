@@ -1,6 +1,6 @@
 Verstanden: Für den Rest gebe ich dir Prompts für eigene Orchestrator-Chats aus, je einer für fünf Repos. Damit die Prompts kurz bleiben, kommt der gemeinsame Ablauf in eine Datei im Vault, und jeder Prompt verweist darauf. sandbox und insights wandern in die erste Gruppe. Ich starte sie also nicht mehr selbst; hier laufen nur noch die vier Childs aus Welle C (casedesk, pdfport, docmap, mdview).
 
-Der gemeinsame Ablauf liegt jetzt im Vault: [Performance-Pruefung-Orchestrator-Brief.md](E:/repos/tasks-vault/ALL/Performance-Pruefung-Orchestrator-Brief.md) (`bc85d0f`). Darin stehen Lesestoff, Ablauf, Abschluss-Check je Child und Archivieren, die Regel „Werkzeug nicht ändern, Fehler nur als Task“, die Last-Hinweise und die Gruppentabelle.
+Der gemeinsame Ablauf liegt jetzt im Vault: `$REPOS_DIR/tasks-vault/ALL/Performance-Pruefung-Orchestrator-Brief.md` (`bc85d0f`). Darin stehen Lesestoff, Ablauf, Abschluss-Check je Child und Archivieren, die Regel „Werkzeug nicht ändern, Fehler nur als Task“, die Last-Hinweise und die Gruppentabelle.
 
 Hier die sechs Prompts. Starte am besten eine Gruppe nach der anderen, weil Runner und Childs auf demselben PC laufen. Repos, die noch nie eine Sitzung hatten, brauchen in jedem Orchestrator-Chat deinen Klick auf „Trust repository“, immer eins nach dem anderen.
 

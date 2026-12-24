@@ -73,7 +73,7 @@ PROBE=stall,where,lazy,marks nvim --headless -l scripts/startup-probe/tui.lua
 **Nie headless** für Aussagen nach `VimEnter`: lazy.nvim feuert `VeryLazy` erst
 nach `UIEnter`, ohne UI also nie. Headless sah von derselben Config 562 ms
 Stöße statt 2538 ms. Werkzeug und Lesehilfe:
-[`scripts/startup-probe/README.md`](../../../scripts/startup-probe/README.md).
+[`scripts/startup-probe/README.md`](../../../../scripts/startup-probe/README.md).
 
 Die Zahlen gelten pro Maschine. `OHANA` (Neovim 0.11.4 zum Zeitpunkt der
 ersten Analyse) ist mit UI noch nicht gemessen.
@@ -84,7 +84,7 @@ ersten Analyse) ist mit UI noch nicht gemessen.
 
 - Startup-Policy mit den Regeln „`VeryLazy` ist ein Stapel", „Headless ist kein
   Start" und der Keymap-Reihenfolge (`UIReady` läuft **vor** `VeryLazy`):
-  [`docs/NOTES/ARCHITECTURE/startup.md`](../../NOTES/ARCHITECTURE/startup.md).
+  [`docs/NOTES/ARCHITECTURE/startup.md`](../../../NOTES/ARCHITECTURE/startup.md).
 - Allgemeine Regeln `PERF-94` bis `PERF-97`:
   `rules-vault/rulesets/lua/regeln/PERFORMANCE.md`.
 - lazys Checker läuft nur in der Session, in der der wöchentliche Check fällig
