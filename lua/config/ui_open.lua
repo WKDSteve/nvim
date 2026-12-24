@@ -57,6 +57,37 @@ local function launcher(name)
   return { root .. "\\System32\\rundll32.exe", "url.dll,FileProtocolHandler" }
 end
 
+---Explorer splits its command line at commas, and libuv only quotes an argument
+---with a blank in it: `a,b` opened the Documents folder. So the quotes are ours.
+---@param full string  absolute, with backslashes
+---@return vim.SystemObj?
+---@return string? err
+local function open_in_explorer(full)
+  local name = full:gsub("\\+$", "")
+  -- a drive keeps its backslash, and it must not stand before the closing quote
+  local arg = name:match("^%a:$") and (name .. "\\") or ('"' .. name .. '"')
+  local handle, err
+  handle, err = vim.uv.spawn(launcher("explorer")[1], {
+    args = { arg },
+    verbatim = true,
+    detached = true,
+  }, function()
+    if handle and not handle:is_closing() then
+      handle:close()
+    end
+  end)
+  if not handle then
+    return nil, tostring(err)
+  end
+  -- explorer.exe exits 1 on success too, and `gx` would report that as a failure
+  ---@diagnostic disable-next-line: return-type-mismatch -- stands in for the job: `gx` only waits for it
+  return {
+    wait = function()
+      return { code = 0, signal = 0, stdout = "", stderr = "" }
+    end,
+  }
+end
+
 ---Open the existing file or folder `path` by its own name.
 ---@param path string
 ---@return vim.SystemObj?
@@ -66,22 +97,15 @@ local function open_path(path)
   if not vim.uv.fs_stat(full) then
     return nil, "no such file or folder: " .. path
   end
-  local explorer = machine.is("workstation")
-  local cmd = launcher(explorer and "explorer" or "rundll32")
-  cmd[#cmd + 1] = (full:gsub("/", "\\"))
+  full = full:gsub("/", "\\")
+  if machine.is("workstation") then
+    return open_in_explorer(full)
+  end
+  local cmd = launcher("rundll32")
+  cmd[#cmd + 1] = full
   local ok, job = pcall(vim.system, cmd, { text = true, detach = true })
   if not ok then
     return nil, tostring(job)
-  end
-  if explorer then
-    -- explorer.exe exits 1 on success too, and `gx` would report that as a failure
-    local code = { code = 0, signal = 0, stdout = "", stderr = "" }
-    ---@diagnostic disable-next-line: return-type-mismatch -- stands in for the job: `gx` only waits for it
-    return setmetatable({
-      wait = function()
-        return code
-      end,
-    }, { __index = job })
   end
   return job
 end

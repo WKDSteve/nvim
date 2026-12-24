@@ -1,5 +1,6 @@
 -- TESTS/ui_open/paths_spec.lua -- on Windows a file or folder is handed to one program as one argument, never to
--- cmd.exe, which reads what follows an `&` in a name as a command. Nothing is started: `vim.system` is replaced.
+-- cmd.exe, which reads what follows an `&` in a name as a command. Nothing is started:
+-- `vim.system` and `vim.uv.spawn` are replaced.
 
 return function(H)
   local eq, ok = H.eq, H.ok
@@ -9,10 +10,10 @@ return function(H)
     return
   end
 
-  local core_open, core_system = vim.ui.open, vim.system
+  local core_open, core_system, core_spawn = vim.ui.open, vim.system, vim.uv.spawn
   local dir = vim.fs.normalize(vim.fn.tempname())
   vim.fn.mkdir(dir, "p")
-  local file = dir .. "/a&b.txt"
+  local file = dir .. "/a&b,c.txt"
   vim.fn.writefile({ "x" }, file)
   local loaded = { package.loaded["config.ui_open"], package.loaded["machine"] }
 
@@ -37,6 +38,13 @@ return function(H)
         }
       end
 
+      ---@diagnostic disable-next-line: duplicate-set-field -- a stand-in, put back below
+      vim.uv.spawn = function(program, opts)
+        seen[#seen + 1] = { program, opts.args[1] }
+        eq(opts.verbatim, true, "explorer.exe gets the quotes as written")
+        return {}
+      end
+
       local job, why = vim.ui.open(file)
       eq(why, nil, role .. ": no error")
       eq(#seen, 1, role .. ": one program")
@@ -46,7 +54,10 @@ return function(H)
         role == "workstation" and "explorer.exe" or "rundll32.exe",
         role .. ": the program"
       )
-      eq(seen[1][#seen[1]], (file:gsub("/", "\\")), role .. ": the whole name is one argument")
+      local name = file:gsub("/", "\\")
+      -- explorer.exe splits at a comma outside quotes
+      local want = role == "workstation" and ('"' .. name .. '"') or name
+      eq(seen[1][#seen[1]], want, role .. ": the whole name is one argument")
       if role == "workstation" then
         eq(job and job:wait(10).code, 0, "explorer.exe exits 1 on success; gx must not report it")
       end
@@ -72,7 +83,7 @@ return function(H)
     end
   end)
 
-  vim.ui.open, vim.system = core_open, core_system
+  vim.ui.open, vim.system, vim.uv.spawn = core_open, core_system, core_spawn
   package.loaded["config.ui_open"], package.loaded["machine"] = loaded[1], loaded[2]
   vim.fn.delete(dir, "rf")
   if not done then
