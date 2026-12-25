@@ -389,7 +389,7 @@ return {
       -- :ReplaceSavePreset {name} {old} {new} [scope] [--flags] / :ReplacePreset {name}
       -- :ReplaceBatch[!] {source}   -- many {old -> new} pairs from file/clipboard/quickfix
       -- :ReplaceFNames[!] {old} {new} [scope] [--dry]  -- rename files and directories
-      -- :ReplaceDebug on|off|status|inspect|analyze  -- developer utility
+      -- :ReplaceDebug inspect|analyze  -- developer utility
     },
   },
 
