@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: JohnnyMorganz/stylua-action@v4
+      - uses: JohnnyMorganz/stylua-action@479972f01e665acfcba96ada452c36608bdbbb5e # v4.1.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           # Pinned, not "latest": stylua's formatting rules shift between
@@ -38,10 +38,10 @@ jobs:
       # on; which dialect it lints for is set by `std = "luajit"` in
       # .luacheckrc, independent of the host. Pinning a LuaJIT build here buys
       # nothing and breaks when that exact tarball disappears upstream.
-      - uses: leafo/gh-actions-lua@v10
+      - uses: leafo/gh-actions-lua@35bcb06abec04ec87df82e08caa84d545348536e # v10.0.0
         with:
           luaVersion: "5.4"
-      - uses: leafo/gh-actions-luarocks@v4
+      - uses: leafo/gh-actions-luarocks@e65774a6386cb4f24e293dca7fc4ff89165b64c5 # v4.3.0
       - run: luarocks install luacheck 1.2.0
       - run: luacheck lua init.lua after TESTS scripts/tasks.lua scripts/tasks-ci.lua
 
@@ -66,7 +66,7 @@ jobs:
         with:
           repository: WKDSteve/ai.nvim
           path: .deps/ai.nvim
-      - uses: rhysd/action-setup-vim@v1
+      - uses: rhysd/action-setup-vim@6bdd3f21930f4d3603cae241f2addd0df566dad8 # v1.6.2
         with:
           neovim: true
           version: stable
