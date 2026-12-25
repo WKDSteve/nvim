@@ -30,7 +30,7 @@ Kurzform; Wortlaut mit Begründung und Beleg: `$RULES_VAULT/rulesets/arbeit/rege
 ### Allgemein
 
 - `ALLG-01` **Antworten auf Deutsch, Quellcode auf Englisch**: Antworten, Berichte und Chip-/Background-Tasks (`spawn_task`, Sessions) auf Deutsch. Im Quellcode (Code, Kommentare, Commit-Messages samt Body) immer Englisch. Das gilt auch nach einer Zusammenfassung des Kontexts, und ein Brief an ein Child nennt es ausdrücklich („Berichte auf Deutsch“).
-- `ALLG-02` **Höchstens ein Agent gleichzeitig**: Nie mehr als einen Agenten (Subagent) gleichzeitig starten; braucht es mehrere, nacheinander in Runden mit je höchstens einem.
+- `ALLG-02` **Höchstens ein Agent gleichzeitig**: Nie mehr als einen Agenten (Subagent) gleichzeitig starten; braucht es mehrere, nacheinander in Runden mit je höchstens einem. Ausnahme: Hat Stefan für eine Orchestrierung oder einen Rechner mehr erlaubt, gilt seine Zahl, sonst gelten beim Führen eines Pools die Plätze aus `POOL-06`.
 - `ALLG-03` **Laufend sagen, was gerade passiert**: Immer ausgeben, was gerade gemacht wird und ob es etwas Interessantes gab, damit Stefan Bescheid weiß; auch bei langen Läufen zwischendurch. Wer auf etwas wartet, das länger als etwa 10 min dauern kann (ein Prüflauf, die gehostete CI, ein Child), schreibt vorher eine Statuszeile: was läuft (mit Lauf-ID oder Sitzung), worauf gewartet wird, wie lange etwa, und was danach kommt; jede neue Meldung eines Laufs oder Childs bekommt wieder eine solche Zeile. Ein Orchestrator nennt dazu den Gesamtstand (erledigt, laufend, offen) oben in seiner Antwort.
 - `ALLG-04` **Aussagen über den Stand erst belegen, dann sagen**: Wer sagt, dass CI grün ist, ein Commit gelandet, ein Repo öffentlich, ein Ordner leer, eine Datei oder Funktion vorhanden oder etwas die Ursache ist, nennt den Beleg (Befehl, Lauf-ID, Commit) oder schreibt „ungeprüft“ dazu. Wo ein Werkzeug die Frage beantwortet, wird es benutzt: CI-Stand `testing ci remote` bzw. `gh run list` (volle SHA), gelandet `git merge-base --is-ancestor` (`FALLEN-07`), öffentlich/privat `gh repo view --json visibility`, Ordnergröße `du -sh`, vorhanden `git grep`/`git cat-file -e` auf `origin/main`. Ein Brief an ein Child nennt nur, was so belegt ist, und wird vor dem Start mit `$REPOS_DIR/tasks-vault/TOOLS/scripts/brief-check` geprüft. Was ein Brief, eine Task oder eine Übersicht zum Nachmachen nennt (Befehlsaufruf, Pfad, Konfig-Beispiel, Zahl, SHA, Tag, Rechner), kommt aus der Quelle (`--help`, README, Schema, Build, `git log origin/main`, `COMPUTERNAME`), nie aus dem Gedächtnis. Ein Befehl, dessen Ausgabe etwas belegen soll, läuft allein in seinem Aufruf: zwei Ausgaben in einem Aufruf werden leicht dem falschen Befehl oder Ordner zugeordnet.
 
@@ -55,7 +55,8 @@ Kurzform; Wortlaut mit Begründung und Beleg: `$RULES_VAULT/rulesets/arbeit/rege
     öffentlichen Repos und nur auf Branches `esp/<zweck>`; auf `main` landet eine lokale Sitzung, die den Branch gelesen
     und unter Windows geprüft hat. Private Repos, Tokens und Signierschlüssel liegen dort nicht, ein self-hosted Runner
     läuft dort nicht, und installiert wird nur, was Stefan je Programm freigibt.
-  - Auf einer anderen Pool-Maschine arbeitet keine Sitzung und installiert nichts von Hand; was ein Worker braucht,
+  - Auf einer anderen Pool-Maschine entwickelt keine Sitzung (eine, die nur auf Zuruf Läufe startet, erlaubt Stefan je
+    Rechner; Rolle „Testmaschine“, `POOL-01`) und installiert nichts von Hand; was ein Worker braucht,
     bringt die Pool-Einrichtung von testing.nvim mit, und welche Maschinen dazugehören, steht nur in Stefans Liste der
     Hosts, nie in einem Brief oder einer Annahme.
   - Ein Urteil, eine Laufzeit oder ein Bild von einer Pool-Maschine nennt die Maschine, auf der es entstand (aus dem
@@ -127,6 +128,10 @@ Kurzform; Wortlaut mit Begründung und Beleg: `$RULES_VAULT/rulesets/arbeit/rege
 ### Child-Chats und Kataloge
 
 - `ORCH-01`..`ORCH-05` **Orchestrierung und Kataloge**: Sagt ein Auftrag „orchestrieren“, oder bevor Child-Chats gestartet, abgeschlossen oder archiviert werden oder ein Katalog des Chats verlangt ist, `$RULES_VAULT/rulesets/arbeit/regeln/ORCHESTRIERUNG.md` lesen (Orchestrieren = Aufgaben verteilen, Fragen der Childs selbst beantworten oder gebündelt Stefan vorlegen, selbst an einer Task weiterarbeiten oder die Childs unterstützen (Commits reviewen, CI lesen) statt zu warten, nach jedem eigenen Schritt und spätestens alle 5 Minuten bzw. 10 Tool-Aufrufe `list_sessions {"linked": true}` prüfen; Brief mit Task, Worktree, Branch und Claim; Abschluss-Fragenkatalog vor dem Archivieren, erst im Transkript prüfen, ob Stefan ihn schon schickte; Zusatz-Worktrees baut das Child nach dem Landen ab, nur der Worktree der Sitzung bleibt bis zum Archivieren; Brief als Datei, ein Befund je Child, `start_session` mit `cwd` in Backslash-Form, Archiv-Hook einzeln wiederholen; Katalog als laufender Report `<area>/ROADMAP/reports/`, jedes Feedback mit Folge; zeitlose Übersichten als Nachschlagewerk, `DOKU-07`).
+
+### Maschinen-Pool
+
+- `POOL-01`..`POOL-06` **Maschinen-Pool**: Bevor Arbeit an Sitzungen auf anderen Rechnern verteilt, von dort übernommen, gegengelesen oder gelandet wird, `$RULES_VAULT/rulesets/arbeit/regeln/POOL.md` lesen (auf Probe bis 2027-01-08; Rollen der Rechner; Vorrat von fünf bis acht Tasks; Übergabe-Zettel mit festen Feldern, sonst nur „blockiert“ oder „Frage“; Gegenlesen nach Risiko, der Orchestrator nur die hohe Stufe; Landen über die Warteschlange, Freigabe unmittelbar vor dem Push lesen; feste Plätze je Rechner).
 
 ### Tricentis-Support: Fallarbeit
 
