@@ -26,6 +26,14 @@ Security und Performance und behebt Befunde sofort.
   Lecks wie offene fds/Handles/Timer), Security (Pfad-/Command-Injection,
   unquotierte Shell-Argumente, Secrets), Performance (Schleifen in Hot Paths,
   unnötige Autocmds/Redraws, wiederholte IO).
+- Listen (`REVIEW-06`): Kommt ein Keymap, Befehl, Autocmd, Modul, Text oder eine
+  Option dazu oder fällt weg, muss im selben Commit jede Liste mitgezogen sein,
+  die es führt (Bindings-Doku, Tests mit festen Zahlen oder Namen, Sprachdateien,
+  Karten). Mit `git grep` auf einen Nachbareintrag suchen; eine fehlende Stelle
+  ist ein Befund.
+- Dieselbe Änderung in mehreren Repos oder an einem Fundament (`CI-18`): erst
+  muss ein Repo überall grün sein, dann folgen die übrigen. Ist das nicht
+  belegt, ist es ein Befund.
 - Lua-/Neovim-Code zusätzlich gegen
   `$RULES_VAULT/rulesets/lua/regeln/PERFORMANCE.md`
   und `.../LUA_NVIM.md` prüfen. `$REPOS_DIR/lib.nvim` nutzen, wo sinnvoll.
