@@ -24,12 +24,12 @@ Früher riefen zwei Stellen `conform.setup()` auf (letzter Aufruf gewinnt); die
 erste — der `config`-Block des `stevearc/conform.nvim`-Specs in dieser Config
 selbst — ist mit der lsp.nvim-Extraktion entfallen (`lua/plugins/lsp.lua`
 existiert nicht mehr; siehe
-[lsp.nvim's pack/core.lua]($REPOS_DIR/lsp.nvim/lua/lsp/pack/core.lua), das den
+lsp.nvim's pack/core.lua (`$REPOS_DIR/lsp.nvim/lua/lsp/pack/core.lua`), das den
 Spec bewusst ohne eigenen `config` lässt, "damit nichts konkurriert").
 
-[lua/lsp/formatter/conform.lua]($REPOS_DIR/lsp.nvim/lua/lsp/formatter/conform.lua)
+`$REPOS_DIR/lsp.nvim/lua/lsp/formatter/conform.lua`
 (`M.setup`), aufgerufen aus
-[lua/lsp/init.lua]($REPOS_DIR/lsp.nvim/lua/lsp/init.lua), ist damit die einzige
+`$REPOS_DIR/lsp.nvim/lua/lsp/init.lua`, ist damit die einzige
 verbliebene, autoritative `conform.setup()`-Stelle — setzt
 `notify_on_error = true`, eine eigene `formatters_by_ft`-Tabelle sowie
 explizite `command`-Pfade (Mason/pipx/pyenv-Auflösung via `resolve()`),
@@ -40,7 +40,7 @@ conform.setup selbst aktiv, sondern ausschließlich durch die eigene
 ## Format-on-Save ist eine eigene Abstraktion, kein Conform-Feature
 
 Diese Config benutzt **nicht** Conforms eingebautes `format_on_save`. Stattdessen
-baut [lua/lsp/formatter/init.lua]($REPOS_DIR/lsp.nvim/lua/lsp/formatter/init.lua)
+baut `$REPOS_DIR/lsp.nvim/lua/lsp/formatter/init.lua`
 (`M.build`) eine eigene Formatter-API (`vim.g._formatter_api`) mit:
 
 - Conform-first, LSP-`vim.lsp.buf.format`-Fallback,
@@ -50,7 +50,7 @@ baut [lua/lsp/formatter/init.lua]($REPOS_DIR/lsp.nvim/lua/lsp/formatter/init.lua
   Default **deaktiviert** (`opts.format_on_save = false`).
 
 Die folgenden Commands sind dünne Wrapper um genau diese API. Registriert in
-[lua/lsp/usercmds/formatter.lua]($REPOS_DIR/lsp.nvim/lua/lsp/usercmds/formatter.lua)
+`$REPOS_DIR/lsp.nvim/lua/lsp/usercmds/formatter.lua`
 (`M.attach`), aufgerufen aus `lsp/init.lua`.
 
 | Command | Wirkung |
@@ -68,7 +68,7 @@ Alle Registrierungen sind per `pcall` gegen doppelte Definition abgesichert
 ## Markdown-spezifische Commands
 
 Zusätzlich, buffer-unabhängig registriert in
-[lua/lsp/languages/documentation/markdown.lua]($REPOS_DIR/lsp.nvim/lua/lsp/languages/documentation/markdown.lua)
+`$REPOS_DIR/lsp.nvim/lua/lsp/languages/documentation/markdown.lua`
 (FileType-Autocmd-Setup für `markdown`/`mdx`):
 
 | Command | Wirkung |

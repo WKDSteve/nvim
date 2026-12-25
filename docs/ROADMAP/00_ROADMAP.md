@@ -53,7 +53,7 @@ Schon erledigt/angelegt als task?:
 
 - WKDBook-Tricentis - workflow docs neu anordnen
 
-- All neuen features/bindings die ich live testen kann/soll + alle Blocker von tasks bitte [hierhin]($NVIM_CONFIG_DIR/docs/ROADMAP/Final_Checks/Checks-Blocker_0610.md) scheriben, also als aneuen abschnitt dazu:  $NVIM_CONFIG_DIR/docs/ROADMAP/Final_Checks/Checks-Blocker_0610.md​
+- All neuen features/bindings die ich live testen kann/soll + alle Blocker von tasks bitte hierhin (`$NVIM_CONFIG_DIR/docs/ROADMAP/Final_Checks/Checks-Blocker_0610.md`) scheriben, also als aneuen abschnitt dazu:  $NVIM_CONFIG_DIR/docs/ROADMAP/Final_Checks/Checks-Blocker_0610.md
 
 - ui.nvim tabline feraatures wie mit maus verschiebbare tabs in den docs prominent nennen.
 
@@ -131,7 +131,7 @@ $REPOS_DIR/tasks-vault/ALL/Zentral-App-Report-Inventur-2026-10-08.md
 - [ ] AI: Mit Claude Code das für den Rechner beste lokale LLM installieren, dabei ein paar Modelle ausprobieren. Nicht offen ins Netz hängen (VPN), opencode bzw. Ollama-Alternativen verwenden: https://www.youtube.com/watch?v=M1j_uRqKMKI
     Wichtig: genau lernen, wie das funktioniert — LLMs, auch Quantisierung usw. Wie arbeitet dabei genau die Grafikkarte, RAM-Upgrade, Treiber erstellen usw.
 
-- [ ] [TAKT]($REPOS_DIR/takt) -> KI-Implementierung von Anfang an mitbauen; ins Konzept mit aufnehmen
+- [ ] TAKT (`$REPOS_DIR/takt`) -> KI-Implementierung von Anfang an mitbauen; ins Konzept mit aufnehmen
 
 - [ ] Gaming-Anticheat-Systeme aus Red-/Blue-Team-Cybersec-Sicht lernen
 

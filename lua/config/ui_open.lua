@@ -17,11 +17,14 @@
 --- `https://x/a&b=1` and `https://x/a%3Fq=1` opened nothing and each left an
 --- explorer.exe host process with a hidden "Documents" window behind).
 ---
---- Scoped to URLs only: core's `vim.ui.open(path, { cmd = ... })` option lets
---- us swap the launcher per call instead of globally, so plain paths keep
---- the default.
+--- Paths have the same problem: core starts `cmd.exe /c start "" <path>`, and
+--- an `&` in a name without a blank ends the path there; what follows is read
+--- as a command. They go to `rundll32` too, on the workstation to
+--- `explorer.exe`, which opens files and folders as named (only addresses are
+--- beyond it). A call that names its own launcher (`opt.cmd`) is left alone.
 
 local env = require("lib.nvim.system.env")
+local machine = require("machine")
 
 ---@class config.ui_open.Debug
 ---@field orig_open fun(path: string, opt?: table): vim.SystemObj?, string? # core vim.ui.open before setup()
@@ -44,6 +47,73 @@ local function is_url(target)
   return target:match("^%a[%w+.-]+:") ~= nil
 end
 
+---@param name string
+---@return string[]
+local function launcher(name)
+  local root = (vim.env.SystemRoot or "C:\\Windows"):gsub("/", "\\")
+  if name == "explorer" then
+    return { root .. "\\explorer.exe" }
+  end
+  return { root .. "\\System32\\rundll32.exe", "url.dll,FileProtocolHandler" }
+end
+
+---Explorer splits its command line at commas, and libuv only quotes an argument
+---with a blank in it: `a,b` opened the Documents folder. So the quotes are ours.
+---@param full string  absolute, with backslashes
+---@return vim.SystemObj?
+---@return string? err
+local function open_in_explorer(full)
+  local name = full:gsub("\\+$", "")
+  -- a drive keeps its backslash, and it must not stand before the closing quote
+  local arg = name:match("^%a:$") and (name .. "\\") or ('"' .. name .. '"')
+  local handle, err
+  handle, err = vim.uv.spawn(launcher("explorer")[1], {
+    args = { arg },
+    verbatim = true,
+    detached = true,
+  }, function()
+    if handle and not handle:is_closing() then
+      handle:close()
+    end
+  end)
+  if not handle then
+    return nil, tostring(err)
+  end
+  -- explorer.exe exits 1 on success too, and `gx` would report that as a failure
+  ---@diagnostic disable-next-line: return-type-mismatch -- stands in for the job: `gx` only waits for it
+  return {
+    wait = function()
+      return { code = 0, signal = 0, stdout = "", stderr = "" }
+    end,
+  }
+end
+
+---Open the existing file or folder `path` by its own name; `$NAME` is a variable where no such name exists.
+---@param path string
+---@return vim.SystemObj?
+---@return string? err
+local function open_path(path)
+  local full = vim.fn.fnamemodify(path, ":p")
+  if not vim.uv.fs_stat(full) then
+    -- a name that is there wins; only then `$NAME` in it is a variable, as in core
+    full = vim.fn.fnamemodify(vim.fs.normalize(path), ":p")
+    if not vim.uv.fs_stat(full) then
+      return nil, "no such file or folder: " .. path
+    end
+  end
+  full = full:gsub("/", "\\")
+  if machine.is("workstation") then
+    return open_in_explorer(full)
+  end
+  local cmd = launcher("rundll32")
+  cmd[#cmd + 1] = full
+  local ok, job = pcall(vim.system, cmd, { text = true, detach = true })
+  if not ok then
+    return nil, tostring(job)
+  end
+  return job
+end
+
 ---@return nil
 function M.setup()
   if not env.get().is_windows then
@@ -60,16 +130,15 @@ function M.setup()
 
   local orig_open = vim.ui.open
   -- Deliberate override, and the point of this module: core's `vim.ui.open`
-  -- stays reachable as `orig_open` and every call still ends up there. LuaLS
+  -- stays reachable as `orig_open`, and all but paths still end up there. LuaLS
   -- reports any write to a `vim.*` field it already types.
   ---@diagnostic disable-next-line: duplicate-set-field
   vim.ui.open = function(target, opt)
-    if type(target) == "string" and not (opt and opt.cmd) and is_url(target) then
-      opt = vim.tbl_extend(
-        "force",
-        opt or {},
-        { cmd = { "rundll32.exe", "url.dll,FileProtocolHandler" } }
-      )
+    if type(target) == "string" and target ~= "" and not (opt and opt.cmd) then
+      if not is_url(target) then
+        return open_path(target)
+      end
+      opt = vim.tbl_extend("force", opt or {}, { cmd = launcher("rundll32") })
     end
     return orig_open(target, opt)
   end

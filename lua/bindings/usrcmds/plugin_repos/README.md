@@ -629,8 +629,8 @@ uncommitted work permanently. Sticking to the named list is what makes
 
 - `tasks.nvim` (`docs/ENGINE.md` in its repo) — the engine behind `tasks`/`task`/`open`;
   `tasks-vault/ALL/Task-System-Konzept.md` — the concept and the rules R1-R12
-- [`TESTS/tasks/tasks_routes_spec.lua`](../../../../TESTS/tasks/tasks_routes_spec.lua) — drives these routes through the real composer
-- [`TESTS/tasks/tasks_dash_spec.lua`](../../../../TESTS/tasks/tasks_dash_spec.lua) / [`tasks_dash_picker_spec.lua`](../../../../TESTS/tasks/tasks_dash_picker_spec.lua) — the dashboard's pure part, and the real picker driven with `nvim_feedkeys`; [`tasks_dash_watch_spec.lua`](../../../../TESTS/tasks/tasks_dash_watch_spec.lua) / [`tasks_dash_refresh_spec.lua`](../../../../TESTS/tasks/tasks_dash_refresh_spec.lua) / [`tasks_frecency_spec.lua`](../../../../TESTS/tasks/tasks_frecency_spec.lua) — the watcher, the live refresh with real watchers, and frecency
+- `tasks.nvim/TESTS/tasks_routes_spec.lua` — drives these routes through the real composer
+- `tasks.nvim/TESTS/tasks_dash_spec.lua` / `tasks.nvim/TESTS/tasks_dash_picker_spec.lua` — the dashboard's pure part, and the real picker driven with `nvim_feedkeys`; `tasks.nvim/TESTS/tasks_dash_watch_spec.lua` / `tasks.nvim/TESTS/tasks_dash_refresh_spec.lua` / `tasks.nvim/TESTS/tasks_frecency_spec.lua` — the watcher, the live refresh with real watchers, and frecency
 
 - [`TESTS/sync/`](../../../../TESTS/sync/) — `sync`: the pure core, the grammar through the real composer, the whole flow against real throwaway git repositories (every state, re-check after a fix, skip, assist incl. its failure paths, the timeout kill), the real Snacks picker, the statusline hint and the picker action; the process-tree kill spec was also run on Linux (WSL Arch, `LIB_NVIM_DIR` pointing at lib.nvim)
 - [`docs/BINDINGS.md`](../../../../docs/BINDINGS.md#myplugins--config-internal-plugin-repo-management) — the user-facing cheatsheet

@@ -317,6 +317,66 @@ return function(H)
     "a run that died is not reported as a timeout: " .. died.note
   )
 
+  -- A run the timeout ends keeps what it had written, and is not green however green that looks. A run that has
+  -- ended is judged even when a process it left behind holds the pipes. (The fake grandchildren end by themselves.)
+  do
+    local function suite(lines)
+      H.write(
+        fake .. "/scripts/test.sh",
+        "#!/usr/bin/env bash\n" .. table.concat(lines, "\n") .. "\n"
+      )
+    end
+    local green_ir = [[printf '%s' '{"summary":{"pass":3}}' > "$2"]]
+    local function printed(row)
+      return table.concat(lib.timeout_output(row), "\n")
+    end
+
+    suite({ green_ir, "echo ALL GREEN", "echo last-on-stderr >&2", "sleep 8" })
+    local late = lib.run_testing({ name = "late.nvim", dir = fake }, bash, 3000, nil)
+    eq(late.kind, "infra", "a run past its timeout is not green, whatever it had written")
+    H.has(late.note, "timed out after 3 s", "it says it timed out")
+    H.has(printed(late), "ALL GREEN", "what it had written to stdout is printed")
+    H.has(printed(late), "last-on-stderr", "and to stderr")
+
+    suite({ "seq 1 100", "sleep 8" })
+    local long = lib.run_testing({ name = "long.nvim", dir = fake }, bash, 3000, nil)
+    H.has(printed(long), "the last 40 of 100 lines", "a long output is cut to its end")
+    H.has(printed(long), "\n  100", "which holds the last line")
+    ok(not printed(long):find("\n  60\n", 1, true), "and not what came before")
+
+    local marker = slash(vim.fs.joinpath(H.tmpdir(), "grandchild-done"))
+    suite({ green_ir, "echo done", "( sleep 7; echo x > '" .. marker .. "' ) &", "exit 0" })
+    local held = lib.run_testing({ name = "held.nvim", dir = fake }, bash, 6000, nil)
+    eq(held.kind, "ok", "the run's own result, not a timeout: " .. held.note)
+    H.has(held.note, "may be incomplete", "with a note that the output may not be all of it")
+    ok(
+      held.secs < 6,
+      ("after the grace period, not after the grandchild (%.1f s)"):format(held.secs)
+    )
+    eq(printed(held), "", "nothing is printed for a run that ended in time")
+    ok(
+      vim.wait(20000, function()
+        return vim.uv.fs_stat(marker) ~= nil
+      end, 50),
+      "the process it left behind was not killed"
+    )
+
+    suite({ "echo early >&2", "( sleep 0.5; echo LATE-LINE >&2 ) &", "exit 2" })
+    local tail = lib.run_testing({ name = "tail.nvim", dir = fake }, bash, 30000, nil)
+    H.has(tail.note, "LATE-LINE", "output that follows the exit within the grace period is read")
+    ok(not tail.note:find("incomplete", 1, true), "and is then complete: " .. tail.note)
+
+    local own = H.tmpdir()
+    H.write(
+      own .. "/TESTS/run.lua",
+      "io.stdout:write('LIB_TESTS_OK\\n') io.stdout:flush() vim.uv.sleep(8000)\n"
+    )
+    local row = lib.run_own({ name = "own.nvim", dir = own }, "LIB_TESTS_OK", 3000, bash)
+    eq(row.kind, "infra", "the sentinel of a run that timed out does not count")
+    H.has(row.note, "timed out", "it says it timed out")
+    H.has(printed(row), "LIB_TESTS_OK", "and what it had written is printed")
+  end
+
   -- A red repo keeps its IR (the messages of its red cases) in keep_dir; a green one keeps nothing.
   local keep = vim.fs.joinpath(H.tmpdir(), "kept")
   local red_ir = '{"summary":{"pass":1,"error":1},"cases":[{"id":"TESTS/a_spec.lua::x","status":"error",'

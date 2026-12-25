@@ -32,3 +32,8 @@ Kurzform; Wortlaut: `$RULES_VAULT/rulesets/arbeit/regeln/TASKS.md`. CLI: `tasks 
   - Messungen mit demselben Aufbau (Gerät, Vault, ruhige Maschine): eine Task;
   - Teile einer Arbeit, die einzeln niemandem nützen: Punkte einer Task (`TASKS-11`).
   Einzeln bleibt, was Etappe eines Plans oder dessen letzte offene Task ist, und was eine andere Sitzung beansprucht. Was ein Testblatt per ID nennt (`task = "<area>/<slug>"`), wird nur zusammengelegt, wenn das Blatt im selben Zug auf die neue ID zeigt. Wer zusammenlegt, übernimmt die Akzeptanz wörtlich mit der alten ID darüber, dazu `blocked_by`, `after` und den Plan sowie, was in den Notizen entschieden oder gemessen wurde (mit Datum), zieht Verweise anderer Tasks nach, sucht die alte ID in allen Repos (`git grep`) und schließt die alte Task mit `done <alt> --done-in="zusammengelegt in <neu>" --outcome=not-applicable --reason="…" --no-plan-close`.
+- `TASKS-14` **Live-Check-Task: Testblatt oder eine Zeile, warum nicht**: Eine Live-Check-Task (offen, nicht `parked`, Tag `needs-live-test` oder `needs-user`) hat entweder ein Testblatt, das ihre ID nennt (`task = "<area>/<slug>"`), oder im Text eine Zeile, warum es keins gibt. Wer die Task anlegt, setzt eins davon mit:
+  - `Testblatt: nein (<Klasse>): <ein Satz>` mit einer der Klassen `urteil`, `hardware`, `langzeit`, `macos`, `konto`,
+    `workstation` oder `keine-pruefung` (eine Handlung oder Entscheidung, nichts zu prüfen);
+  - `Testblatt: offen: <was fehlt>`, wenn ein Blatt möglich, aber noch nicht gebaut ist.
+  Vorhandene Zeilen „Blatt-Bewertung“ und „Testblatt-Prüfung“ gelten weiter. Der Check dazu meldet zuerst nur; ein Gate wird er erst, wenn keine Live-Check-Task mehr ohne Blatt und ohne Zeile dasteht. Bis es ihn gibt, gilt die Regel von Hand.

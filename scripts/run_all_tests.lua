@@ -330,6 +330,8 @@ end
 ---@field failed_total? integer How many red cases there are (`failed` holds at most `MAX_FAILED_SHOWN`).
 ---@field behind? integer Commits the checkout is behind its upstream (nil: unknown).
 ---@field ir? string Where the IR of a repo that is not green was kept (its red cases' messages).
+---@field cut? boolean The run ended, but a process it left behind held its output open.
+---@field output? {stdout: string, stderr: string} What a run had written when the timeout ended it.
 
 --- The red cases listed per repo under the table.
 local MAX_FAILED_SHOWN = 10
@@ -415,41 +417,150 @@ local function take_queue(testing_dir, say)
   return queue, handle
 end
 
+--- How long the pipes of a child that has ended are still read: a process it left behind can hold them open for
+--- as long as it lives.
+local EOF_GRACE_MS = 2000
+--- How many lines of a run that was cut short by the timeout are printed, per stream.
+local MAX_OUTPUT_LINES = 40
+
+---@class RatSpawn
+---@field code integer|nil    # nil: the child did not end, not even after the kill
+---@field signal integer|nil
+---@field stdout string       # what was read, complete or not
+---@field stderr string
+---@field timed_out boolean   # the child itself still ran at the deadline
+---@field cut boolean         # the child ended, but a pipe was still open after the grace period
+
 --- Run `argv` and wait at most `timeout_ms`. On a timeout the whole process tree is stopped (the editor that
---- `test.sh` started is a grandchild and would otherwise run on into the next repo) and nil comes back.
+--- `test.sh` started is a grandchild and would otherwise run on into the next repo). What was read until then comes
+--- back in every case. `vim.system` cannot do this: it reports nothing, not even the exit code, before both pipes are
+--- closed, so a process the child left behind made a finished run look like a timeout.
 ---@param argv string[]
----@param opts table
+---@param opts {cwd?: string, env?: table<string, string>}
 ---@param timeout_ms integer
----@return table|nil result  # nil: timed out
+---@return RatSpawn
 local function spawn(argv, opts, timeout_ms)
-  local done, res = false, nil
-  -- POSIX: the child leads a process group of its own (`detach` = setsid), so a timeout can end the whole group.
+  local env = vim.fn.environ()
+  env.NVIM, env.NVIM_LISTEN_ADDRESS = nil, nil
+  for name, value in pairs(opts.env or {}) do
+    env[name] = value
+  end
+  local env_list = {}
+  for name, value in pairs(env) do
+    env_list[#env_list + 1] = name .. "=" .. value
+  end
+
+  local pipes = { assert(uv.new_pipe(false)), assert(uv.new_pipe(false)) }
+  local chunks = { {}, {} }
+  local eof = { false, false }
+  local code, signal, exited_at
+  local function now()
+    return uv.hrtime() / 1e6
+  end
+  local handle, pid
+  -- POSIX: the child leads a process group of its own (`detached` = setsid), so a timeout can end the whole group.
   -- Killing only the child left the editor that `test.sh` started running (found by the spec in WSL2, 2026-11-29).
-  local obj = vim.system(
-    argv,
-    vim.tbl_extend("force", opts, { text = true, detach = not is_windows }),
-    function(r)
-      res, done = r, true
-    end
-  )
+  handle, pid = uv.spawn(argv[1], {
+    args = vim.list_slice(argv, 2),
+    stdio = { nil, pipes[1], pipes[2] },
+    cwd = opts.cwd,
+    env = env_list,
+    detached = not is_windows,
+    hide = true,
+  }, function(c, sig)
+    code, signal, exited_at = c, sig, now()
+    handle:close()
+  end)
+  if not handle then
+    pipes[1]:close()
+    pipes[2]:close()
+    error(("cannot start %s: %s"):format(argv[1], tostring(pid)))
+  end
+  for i, pipe in ipairs(pipes) do
+    pipe:read_start(function(err, data)
+      if data then
+        chunks[i][#chunks[i] + 1] = data
+      else
+        eof[i] = err == nil
+      end
+    end)
+  end
+
+  local function complete()
+    return exited_at ~= nil and eof[1] and eof[2]
+  end
   vim.wait(timeout_ms, function()
-    return done
+    return complete() or (exited_at ~= nil and now() - exited_at >= EOF_GRACE_MS)
   end, 50)
-  if done then
-    return res
+  local timed_out = exited_at == nil
+  if timed_out then
+    if is_windows then
+      -- by the PID of our own child, with its children: never by image name
+      vim.system({ "taskkill", "/PID", tostring(pid), "/T", "/F" }):wait(10000)
+    else
+      -- the group of our own child (its pid is the group id): never by name
+      pcall(uv.kill, -pid, 9)
+    end
+    if exited_at == nil then
+      pcall(handle.kill, handle, 9)
+    end
+    vim.wait(5000, complete, 50)
+  elseif not complete() then
+    -- ended close to the deadline: it still gets its whole grace period
+    vim.wait(math.max(0, math.ceil(EOF_GRACE_MS - (now() - exited_at))), complete, 50)
   end
-  if is_windows then
-    -- by the PID of our own child, with its children: never by image name
-    vim.system({ "taskkill", "/PID", tostring(obj.pid), "/T", "/F" }):wait(10000)
-  else
-    -- the group of our own child (its pid is the group id): never by name
-    pcall(uv.kill, -obj.pid, 9)
+  local cut = not timed_out and not complete()
+  -- only our end of the pipes: whoever still holds the other one is left alone
+  for _, pipe in ipairs(pipes) do
+    if not pipe:is_closing() then
+      pipe:read_stop()
+      pipe:close()
+    end
   end
-  pcall(obj.kill, obj, 9)
-  vim.wait(5000, function()
-    return done
-  end, 50)
-  return nil
+  local function text(i)
+    return (table.concat(chunks[i]):gsub("\r\n", "\n"))
+  end
+  return {
+    code = code,
+    signal = signal,
+    stdout = text(1),
+    stderr = text(2),
+    timed_out = timed_out,
+    cut = cut,
+  }
+end
+
+--- Says on the row that the run's output may not be all of it.
+---@param row RunRow
+---@return RunRow
+local function mark_cut(row)
+  if row.cut then
+    local text = "output may be incomplete (a process the run started still holds it open)"
+    row.note = row.note == "" and text or (row.note .. "; " .. text)
+  end
+  return row
+end
+
+--- The lines to print for a run the timeout ended: the end of what it had written. Empty for every other row.
+---@param row RunRow
+---@return string[]
+local function timeout_output(row)
+  local lines = {}
+  for _, stream in ipairs({ "stdout", "stderr" }) do
+    local all = vim.split(row.output and row.output[stream] or "", "\n", { plain = true })
+    if all[#all] == "" then
+      all[#all] = nil
+    end
+    if #all > 0 then
+      local first = math.max(1, #all - MAX_OUTPUT_LINES + 1)
+      local head = first > 1 and (" (the last %d of %d lines)"):format(MAX_OUTPUT_LINES, #all) or ""
+      lines[#lines + 1] = ("%s: timed out, its %s until then%s:"):format(row.repo, stream, head)
+      for i = first, #all do
+        lines[#lines + 1] = "  " .. all[i]
+      end
+    end
+  end
+  return lines
 end
 
 --- One repo through `scripts/test.sh --json`: its row and the IR as it was written (nil without one).
@@ -480,8 +591,10 @@ local function judge_testing(p, bash, timeout_ms, env)
     f:close()
   end
   os.remove(ir_file) -- on every path, a timed out run included
-  if not res or res.code == 124 then
+  row.cut = res.cut
+  if res.timed_out or res.code == 124 then
     row.note = ("timed out after %d s"):format(timeout_ms / 1000)
+    row.output = { stdout = res.stdout, stderr = res.stderr }
     return row, raw
   end
   if res.signal ~= 0 then
@@ -492,9 +605,8 @@ local function judge_testing(p, bash, timeout_ms, env)
   -- JSON null stays out of the tables (`luanil`): a null count must not pass for a number
   local ok, ir = pcall(vim.json.decode, raw or "", { luanil = { object = true, array = true } })
   if not raw or raw == "" or not ok or type(ir) ~= "table" or type(ir.summary) ~= "table" then
-    local tail = vim.trim(
-      ((res.stderr or "") ~= "" and res.stderr or res.stdout or ""):match("([^\n]*)%s*$") or ""
-    )
+    local tail =
+      vim.trim((res.stderr ~= "" and res.stderr or res.stdout):match("([^\n]*)%s*$") or "")
     row.note = ("no result IR (exit %s): %s"):format(tostring(res.code), tail:sub(1, 60))
     return row, raw
   end
@@ -555,6 +667,7 @@ end
 ---@return RunRow
 local function run_testing(p, bash, timeout_ms, env, keep_dir)
   local row, raw = judge_testing(p, bash, timeout_ms, env)
+  mark_cut(row)
   if row.kind ~= "ok" and keep_dir and raw and raw ~= "" then
     row.ir = keep_ir(raw, keep_dir, p.name)
   end
@@ -567,7 +680,7 @@ end
 ---@param timeout_ms integer
 ---@param bash string
 ---@return RunRow
-local function run_own(p, sentinel, timeout_ms, bash)
+local function judge_own(p, sentinel, timeout_ms, bash)
   local started = uv.hrtime()
   local lib = p.dir
   -- the same RPC-socket hygiene as `run_testing`; nvim's own path is handed over as an argument
@@ -586,15 +699,17 @@ local function run_own(p, sentinel, timeout_ms, bash)
     secs = (uv.hrtime() - started) / 1e9,
     note = "own runner",
   }
-  if not res or res.code == 124 then
+  row.cut = res.cut
+  if res.timed_out or res.code == 124 then
     row.note = "own runner: timed out"
+    row.output = { stdout = res.stdout, stderr = res.stderr }
     return row
   end
   if res.signal ~= 0 then
     row.note = ("own runner: killed by signal %d"):format(res.signal)
     return row
   end
-  local out = (res.stdout or "") .. (res.stderr or "")
+  local out = res.stdout .. res.stderr
   if res.code == 0 and out:find(sentinel, 1, true) then
     row.kind = "ok"
   elseif out:find("spec(s) failed", 1, true) then
@@ -607,6 +722,15 @@ local function run_own(p, sentinel, timeout_ms, bash)
     row.note = "own runner: no verdict (exit " .. tostring(res.code) .. ")"
   end
   return row
+end
+
+---@param p table
+---@param sentinel string
+---@param timeout_ms integer
+---@param bash string
+---@return RunRow
+local function run_own(p, sentinel, timeout_ms, bash)
+  return mark_cut(judge_own(p, sentinel, timeout_ms, bash))
 end
 
 --- Set by `main` under `--at=origin`: removes the worktrees still standing. Also called when the script fails.
@@ -884,6 +1008,9 @@ local function main()
         io.stdout:write(("  ... and %d more\n"):format(row.failed_total - #row.failed))
       end
     end
+    for n, line in ipairs(timeout_output(row)) do
+      io.stdout:write((n == 1 and "\n" or "") .. line .. "\n")
+    end
     if row.ir then
       io.stdout:write(("  IR with the messages: %s\n"):format(row.ir))
     end
@@ -917,6 +1044,8 @@ if rawget(_G, "RUN_ALL_TESTS_AS_LIBRARY") then
     worktree_pool = worktree_pool,
     find_bash = find_bash,
     run_testing = run_testing,
+    run_own = run_own,
+    timeout_output = timeout_output,
     QUEUE_LABEL = QUEUE_LABEL,
   }
 end
