@@ -19,6 +19,11 @@
     3.7 times slower, browser tests of other repositories red at their 30 s limit). Four per job keep a
     lone build reasonably fast and a crowd of them near the core count.
 
+  GODEBUG=asyncpreemptoff=1
+    Programs written in Go start far faster on a full machine: gh took 12 s (median) without it and 3.7 s with it,
+    podman 35 s and 7.7 s (2026-12-25, all cores busy, only `--version`). gh is also the credential helper of git,
+    so every fetch of a job starts it. setup-claude-code.ps1 sets the same for the account; a runner reads its .env.
+
   ACTIONS_RUNNER_HOOK_JOB_COMPLETED=<this folder>\runner_job_completed.ps1 (retired 2026-11-27, taken out again)
     It listed the windows each job opened, but the runner starts it as a pwsh with a console of its own, so the hook
     itself opened a window in every job (the black pwsh.EXE window of 2026-11-27; 11 of 75 terminal windows that
@@ -53,7 +58,8 @@ $ErrorActionPreference = 'Stop'
 # Name, value and what the runner gains, in the order they join a .env.
 $settings = @(
   @{ Name = 'GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT'; Value = '300'; Says = 'waits 300 s for its worker' },
-  @{ Name = 'CARGO_BUILD_JOBS'; Value = '4'; Says = 'builds with 4 cargo jobs' }
+  @{ Name = 'CARGO_BUILD_JOBS'; Value = '4'; Says = 'builds with 4 cargo jobs' },
+  @{ Name = 'GODEBUG'; Value = 'asyncpreemptoff=1'; Says = 'starts gh faster' }
 )
 # Lines this script wrote once and takes out again, only when their value is ours (Ours matches it); a line of the
 # same name set by hand stays.
@@ -151,6 +157,6 @@ foreach ($n in $names) {
     Write-Output "$n now $((@($added + $dropped) | ForEach-Object { $_.Says }) -join ' and ') (a running runner reads .env after stop and start)"
   }
   catch {
-    Write-Output "warning: $n keeps its .env as it is (no longer worker wait, no cargo job limit): $($_.Exception.Message)"
+    Write-Output "warning: $n keeps its .env as it is (no longer worker wait, no cargo job limit, no faster gh): $($_.Exception.Message)"
   }
 }

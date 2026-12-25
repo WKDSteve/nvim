@@ -183,6 +183,24 @@ if ($snapCurrent -and -not $snapCurrent.StartsWith($localApp, [StringComparison]
     }
 }
 
+# GODEBUG=asyncpreemptoff=1: Programme in Go (gh, podman) starten auf einer vollen Maschine viel schneller; gh ist auch
+# der Anmeldehelfer von git, jedes fetch und push startet es. Gemessen auf STEVESPC unter Volllast, Median: gh 12 s
+# gegen 3,7 s, podman 35 s gegen 7,7 s. Gilt fuer jedes Go-Programm des Kontos; eines mit langer Rechenschleife ohne
+# Aufrufe kann traeger werden (dann die Variable loeschen). Nicht auf der Workstation (die Task ist not-on-workstation:
+# dort laeuft kein Runner, und andere Programme der Arbeit bleiben unberuehrt). Andere Eintraege der Liste bleiben, ein von Hand gesetztes
+# asyncpreemptoff auch (tasks-vault ALL/godebug-asyncpreemptoff-1-fuer-alle-sitzungen-und-runner, Stefan 2026-12-25).
+function Merge-GoDebug([string] $current, [string] $role) {
+    if ($role -eq 'workstation') { return $current }
+    $entries = @($current -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    if (@($entries | Where-Object { $_ -like 'asyncpreemptoff=*' }).Count -gt 0) { return $current }
+    return (@($entries) + 'asyncpreemptoff=1') -join ','
+}
+# A variable set a moment ago is not in the environment of this process yet: the scopes are asked as well.
+$goRole = @($env:NVIM_MACHINE_ROLE) + @('User', 'Machine' | ForEach-Object { [Environment]::GetEnvironmentVariable('NVIM_MACHINE_ROLE', $_) }) |
+    Where-Object { $_ } | Select-Object -First 1
+$goDebug = Merge-GoDebug ([Environment]::GetEnvironmentVariable('GODEBUG', 'User')) $goRole
+if ($goDebug) { Set-UserEnvVar -name 'GODEBUG' -value $goDebug }
+
 # PATH: die Befehle der Lua-Plugins aus ihren Checkouts, die Meldungen und Doku nennen: `testing`
 # (z.B. "after a review: testing ci trust ..."), `tasks` und `rules` (je <repo>/bin/<befehl>.cmd). Ohne sie gibt es
 # die Befehle nicht. Die Befehle der nativen Apps (tasks-desktop, hub-desktop, ...) legt deren install an
