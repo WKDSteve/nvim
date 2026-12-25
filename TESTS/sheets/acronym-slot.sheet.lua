@@ -5,7 +5,7 @@
 -- read, the rest of that setup does not run) and hands it to ui.nvim. The files are made up and lie in the child's
 -- sandbox, which `$REPOS_DIR` names from then on: nothing of the real WKDBook-Tricentis is read or shown.
 -- ui.nvim and lib.nvim come from the checkouts below `$REPOS_DIR`; without them the sheet is a reported skip.
--- The task says slot 6; this config defines the acronyms as slot 9 (`ui.slots`' `add` fills from 1).
+-- Slot 9 ever since the slot exists (lua/config/ui_statusline/init.lua, `[9]`): `ui.slots`' `add` fills from 1.
 -- DRAFT (2026-12-25): never run yet.
 return {
   id = "nvim-config.acronym-slot",
