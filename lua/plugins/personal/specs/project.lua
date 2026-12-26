@@ -2320,9 +2320,23 @@ return {
       --   "keep"             = immer stehen lassen (Ausgabe bleibt, `open` startet neu)
       -- on_exit = "close",
 
-      -- Name des Terminals, das toggle()/open() ohne Name und ohne Count nehmen. `3<A-h>` oeffnet
-      -- das Terminal "3". Default: "main".
+      -- Name of the first terminal of a project (number 1): what open() without a name and a count
+      -- means. A toggle without them is about the terminal in use (the one under the cursor, else the
+      -- one used last, else the running one with the lowest number) and starts this one only when none
+      -- runs. Default: "main".
       -- default_name = "main",
+
+      -- The bar with the name and the numbers of the project's terminals:
+      -- `main ──── 1  [2]  3*  4x  + ?` (`[ ]` the one shown, `*` new output, `x` ended, `^` a pane,
+      -- `+` a new one, `?` the overview).
+      -- tabs = {
+      --   enable = true,
+      --   float = true,      -- in the frame of a float (without a top frame line: in its winbar)
+      --   winbar = true,     -- in the winbar of a split, vsplit and tab; an own winbar stays
+      --   show_name = true,
+      --   show_hints = true, -- the `+ ?`
+      --   symbols = { active_left = "[", active_right = "]", output = "*", exited = "x" },
+      -- },
 
       -- Fensteroptionen, die bei TermOpen lokal auf jedes Terminal-Fenster gesetzt werden.
       -- window_options = {
@@ -2364,9 +2378,11 @@ return {
       -- gar nichts. Ein falscher Aktionsname wird gemeldet.
       keymaps = {
         -- preset = true,
-        -- Terminal umschalten (n + t). Mit Count: `3<A-h>` = Terminal "3". Default: "<A-h>".
+        -- Toggle the terminal in use (n + t). With a count: `3<A-h>` = the terminal with number 3,
+        -- whatever its name (`main` is 1; created when there is none). Default: "<A-h>".
         -- toggle = "<A-h>",
-        -- Terminal-Modus verlassen (Terminal-Normal). Default: { "<Esc>", "<C-c>" }.
+        -- Leave terminal mode. Default: { "<Esc>" }; <C-c> is not bound, it reaches the shell as
+        -- its interrupt.
         -- normal_mode = { "<Esc>" },
         -- Copy the whole terminal buffer (scrollback and screen) to the clipboard
         -- (terminal mode). Default: "<C-S-c>".
@@ -2374,6 +2390,15 @@ return {
         -- Plugin tippt `cls` / `clear` ins Terminal (nur Terminal-Modus). Default: false, denn
         -- <C-l> erreicht die Shell und leert dort den Bildschirm wie in jedem Terminal.
         -- clear = false,
+
+        -- Between the terminals of a project: only in the terminals of this plugin (n + t); `new`
+        -- also in normal mode everywhere else, as long as nothing else is mapped on its key.
+        -- A key that a global action has stays with that one. Defaults:
+        -- new = "<A-+>",       -- a new terminal with the next free number
+        -- next = "<A-n>",      -- the next number, in the same window
+        -- prev = "<A-p>",
+        -- ["goto"] = "<A-%d>", -- number 1 to 9; %d is the digit
+        -- overview = "<A-?>",  -- number, name and state of each; a digit goes there, x closes
 
         -- Fensterwechsel aus dem TERMINAL-Modus heraus: hier AUS (false), gewuenscht ist der
         -- Wechsel nur im Normal-Modus. Defaults waeren <C-h> <C-j> <C-k>; window_right ist
@@ -2392,9 +2417,10 @@ return {
         nav_right = "<C-l>",
 
         -- Cheatsheet der Shell, die das Terminal laeuft (`:Terminal cheat`), im Normal- und im
-        -- Terminal-Modus. Default: false (nur der Befehl). Nochmal gedrueckt schliesst es. Vorschlag,
-        -- falls gewuenscht: "<A-?>".
-        -- cheatsheet = "<A-?>",
+        -- Terminal-Modus. Default: false (nur der Befehl). Nochmal gedrueckt schliesst es.
+        -- Not "<A-?>" (the overview would lose its key) and not "<A-c>" (filetree.nvim's
+        -- tree_toggle has it here).
+        -- cheatsheet = false,
       },
 
       -- Fensterwechsel ueber den Neovim-Rand hinaus: ist in der Richtung kein Fenster mehr, fokussiert
@@ -2463,8 +2489,8 @@ return {
       --   shells = {},
       -- },
 
-      -- Den Befehl `:Terminal` registrieren (toggle open hide close pin adopt list cheat send run).
-      -- Default: true.
+      -- Register the command `:Terminal` (toggle open new next prev overview hide close pin adopt
+      -- output list repos cheat send run). Default: true.
       -- commands = true,
 
       -- "Terminal here" on a node of a tree view (filetree.nvim's own tree reads it from
@@ -2474,12 +2500,14 @@ return {
       -- tree = true,
 
       -- COMMANDS AND KEYMAPS (reference, from terminal.nvim's docs/BINDINGS.md).
-      -- Keymaps (keymaps.<action>): <A-h> toggle (count picks terminal N),
-      -- <Esc> leave terminal mode, <C-S-c> copy buffer, <C-h> / <C-j> / <C-k>
-      -- window left / down / up (here off); clear, window_right, nav_*,
-      -- cheatsheet off by default.
-      -- :Terminal [sub] (unless commands = false; bare = toggle the default
-      --   terminal): toggle, open, hide, close, pin, adopt, list, cheat, send, run.
+      -- Keymaps (keymaps.<action>): <A-h> toggle (count picks terminal number N),
+      -- <A-+> new, <A-n> / <A-p> next / previous, <A-1>..<A-9> goto, <A-?> overview (these in the
+      -- plugin's terminals; new also in normal mode), <Esc> leave terminal mode, <C-S-c> copy
+      -- buffer, <C-h> / <C-j> / <C-k> window left / down / up (here off); clear, window_right,
+      -- nav_*, cheatsheet off by default.
+      -- :Terminal [sub] (unless commands = false; bare = toggle the terminal in use): toggle,
+      --   open, new, next, prev, overview, hide, close, pin, adopt, output, list, repos, cheat,
+      --   send, run.
     },
   },
 
