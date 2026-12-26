@@ -72,6 +72,8 @@ jobs:
           version: stable
       # `sync/` works on real git repositories and kills real process trees (about 3 of the 3.5
       # minutes of a full run): it stays a local suite, see TESTS/README.md.
+      # The tool of the daily install-spec audit (spec-options.yml) has its own unit tests.
+      - run: python3 -m unittest discover scripts/spec-options
       - run: nvim -n -i NONE --headless -u NONE -l TESTS/run.lua --skip=sync/
         env:
           LIB_NVIM_DIR: ${{ github.workspace }}/.deps/lib.nvim
