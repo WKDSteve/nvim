@@ -150,7 +150,7 @@ end
 ---The table `build()` returns (mirrors `RA.Telemetry.LazyOpts`).
 ---@class Config.Telemetry.Built
 ---@field plugins table<string, Config.Telemetry.PluginOpts>
----@field lib_nvim table|false   # { profile_args?, timing? }, or false when lib.nvim is excluded
+---@field lib_nvim table|false   # { profile_args?, timing?, deep? }, or false when lib.nvim is excluded
 ---@field extra Config.Telemetry.ExtraTarget[]
 ---@field export { dir: fun(): string|nil, exclude: string[] }   # where `:RATelemetry export-all` writes without an argument, and what it leaves out
 ---@field retention_days integer   # days of per-day timing every instance keeps
@@ -242,6 +242,8 @@ function M.build(opts)
     lib_nvim = {
       profile_args = opts.lib_profile_args or nil,
       timing = opts.lib_timing or nil,
+      -- also lib.nvim's own modules (namespace "lib.nvim.modules"), not only the require("lib") facade
+      deep = true,
     }
   end
 
