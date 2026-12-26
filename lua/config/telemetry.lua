@@ -177,17 +177,22 @@ function M.machine_folder()
   return host ~= "" and host or "PC"
 end
 
----Where `:RATelemetry export-all` writes without an argument: the vault archive
----`$REPOS_DIR/tasks-vault/_Telemetry/<machine>/<YYYY-MM-DD>` (`M.machine_folder`). nil (the command then wants an
----argument, as it always did) without `REPOS_DIR` or without the vault: a target that would create the vault by
----itself is no target.
+---Where `:RATelemetry export-all` writes without an argument: `<vault>/<machine>/<YYYY-MM-DD>`
+---(`M.machine_folder`). The vault is `$TELEMETRY_VAULT`, without it `$REPOS_DIR/tasks-vault/_Telemetry`. nil (the
+---command then wants an argument, as it always did) without either variable or when the folder is not there: a target
+---that would create the vault by itself is no target, and a set `TELEMETRY_VAULT` never falls back to another place.
 ---@return string|nil
 function M.export_dir()
-  local repos = vim.env.REPOS_DIR
-  if not repos or repos == "" then
-    return nil
+  local archive = vim.env.TELEMETRY_VAULT
+  if archive and archive ~= "" then
+    archive = vim.fs.normalize(archive)
+  else
+    local repos = vim.env.REPOS_DIR
+    if not repos or repos == "" then
+      return nil
+    end
+    archive = vim.fs.normalize(repos) .. "/tasks-vault/_Telemetry"
   end
-  local archive = vim.fs.normalize(repos) .. "/tasks-vault/_Telemetry"
   if vim.fn.isdirectory(archive) == 0 then
     return nil
   end
