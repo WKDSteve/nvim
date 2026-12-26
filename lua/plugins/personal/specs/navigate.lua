@@ -417,6 +417,11 @@ return {
         --   timeout_ms = 60000,
         --   cache_days = 7,
         -- },
+        -- Resting on a commit id shows what the commit did, only for text that can hardly be
+        -- anything else and only where that commit exists. Off: only `:Hover show` asks git.
+        -- git = {
+        --   auto = true,
+        -- },
 
         -- Video: the still, the paging-key scrub, and what `<CR>` does.
         video = {
@@ -514,6 +519,9 @@ return {
         -- in a scratch split, borrowed for every hover; a hover with no picture answers
         -- with one line.
         -- ocr_keys = { ocr = { "gO" } },
+        -- Fetch the commit a hover says is missing from the remote `origin`; borrowed only while
+        -- such a hover is up, the only way a commit hover touches the network.
+        -- git_keys = { fetch = { "gF" } },
 
         -- scroll_keys = { down = { "<M-PageDown>", "<C-Down>" }, up = { "<M-PageUp>", "<C-Up>" } },
         -- resize_keys = {
@@ -659,11 +667,48 @@ return {
       require("pickers").setup({
         -- Which picker engine runs. "snacks" instead of the default "auto" so every
         -- collection opens in the same UI regardless of what else is installed.
-        -- Values: "auto" | "telescope" | "fzf" | "snacks".
+        -- Values: "auto" | "telescope" | "fzf" | "snacks" | "native" (this plugin's own list).
         -- Default: "auto" (first available of telescope, fzf-lua, snacks).
         engine = "snacks",
         -- One-time "which CLI tools does this plugin want" popup on first setup().
         -- deps_popup = true,
+        -- The plugin's own list, used with `engine = "native"`; files, grep, smart, directories
+        -- and builtins go to `fallback`.
+        -- native = {
+        --   width = 0.8, -- share of the editor (0..1), or columns
+        --   height = 0.6, -- share of the editor (0..1), or lines
+        --   prompt = "top", -- "top" (best row right below it) | "bottom"
+        --   limit = 300, -- rows kept in order; further down is ordered as it is scrolled to
+        --   budget_ms = 6, -- a slice of filtering may take this long before keys get their turn
+        --   sync_ms = 300, -- <CR> waits this long for a list still being filtered
+        --   scheme = "default", -- scoring, as fzf's --scheme: "default" | "path"
+        --   fallback = "auto", -- "auto" | "telescope" | "fzf" | "snacks"
+        --   keys = {
+        --     down = { "<C-n>", "<Down>" },
+        --     up = { "<C-p>", "<Up>" },
+        --     page_down = { "<C-f>" },
+        --     page_up = { "<C-b>" },
+        --     mark = { "<Tab>" },
+        --     mark_up = { "<S-Tab>" },
+        --     confirm = { "<CR>" },
+        --     close = { "<Esc>" },
+        --     history_back = { "<C-Up>" }, -- only with history.enabled
+        --     history_forward = { "<C-Down>" },
+        --     layout = { "<M-p>" }, -- the next of `layouts`
+        --     menu = {}, -- the menu of the row, as a right click opens it
+        --   },
+        --   counter = true, -- "12/340" in the frame of the prompt
+        --   layout = "default", -- "default" (preview beside) | "vertical" (preview above) | "select"
+        --   layouts = { "default", "vertical", "select" },
+        --   select = { width = 0.5, height = 0.4 },
+        --   preview = {
+        --     width = 0.5, -- share of the list's width
+        --     height = 0.5, -- share of the list's height, in the "vertical" layout
+        --     max_bytes = 1048576, -- of a file, this much is read
+        --     max_line_len = 2000, -- of a line, this many bytes are shown
+        --     debounce_ms = 40, -- the first preview at once, a following one after this long
+        --   },
+        -- },
         -- snacks engine: double click in the preview jumps to the line (after a
         -- confirmation), right click in the preview or the list opens a context
         -- menu (split/tab, copy, gopath, copy/export the list); false: neither.
@@ -2109,6 +2154,9 @@ return {
         -- sources. `:mksession` cannot carry the tree window. No-op without
         -- filetree.nvim or when the tree is closed at save time.
         -- restore_tree = true,
+        -- Reopen casedesk.nvim's reading copies (`:Log view`) shown in a window: log, time
+        -- column, range and filter. A no-op without casedesk.nvim.
+        -- restore_logviews = true,
 
         -- A sign in a tree view on every pinned file (decorator `pin` at
         -- lib.nvim.tree.registry, read by filetree.nvim's own tree). true: registered;

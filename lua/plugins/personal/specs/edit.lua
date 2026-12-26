@@ -563,6 +563,11 @@ return {
           --     enable = true,
           --     servers = { "harper_ls", "ltex" },
           --   },
+          --   -- The persistent sidecar ("cspell_server" in `buffer`): how long one check may take.
+          --   cspell_server = { timeout_ms = 6000 },
+          --   -- true: the codespell/cspell configuration of the checked project counts. It is
+          --   -- somebody else's file, and cspell can run code from it.
+          --   trust_project_config = false,
           --   -- Escape hatch for a spellchecker CLI without a bundled adapter: add
           --   -- "custom" to `providers.cwd` and set cmd/parse. Mirrors translate.custom.
           --   custom = nil, -- { cmd = function(scope, cfg) ... end, parse = function(out, base) ... end }
@@ -697,6 +702,16 @@ return {
             -- { EN = "<leader>te", DE = "<leader>td" }. A count cannot carry
             -- the language on an operator, hence a key per language.
             -- to = {},
+            -- The keys inside the interactive window (`:Translate!`): per action a key, a list of
+            -- keys or false; `window = false` binds none.
+            -- window = {
+            --   close = { "q", "<Esc>" }, -- normal mode
+            --   close_insert = "<C-c>", -- insert mode
+            --   retarget = "<C-l>",
+            --   reverse = "<C-r>",
+            --   history = "<C-h>",
+            --   copy = "<C-y>",
+            -- },
           },
           -- Target language for anything that does not name one explicitly.
           -- "DE" instead of the default nil (= prompt). **This also changes
@@ -786,6 +801,9 @@ return {
         -- tree's menu and action list; { key = { check = "<lhs>", translate = "<lhs>" } }:
         -- on those keys in the tree buffer as well; false: not offered.
         -- tree = true,
+        -- A transcript media.nvim has just written: one message names the `:Translate` command
+        -- for it. Never translates by itself. false: not offered.
+        -- media = true,
 
         -- COMMANDS AND KEYMAPS (reference, from language's docs/BINDINGS.md).
         -- :Spellcheck [lang] [buffer|visible|cwd|path=<p>|clear|refresh]
@@ -947,6 +965,7 @@ return {
         --   strike = true, -- ~~strike~~
         --   comments = true, -- <!-- a comment on one line --> is dimmed
         --   math = true, -- $x$ and $$x$$ on one line: the dollars go, the formula is coloured
+        --   math_blocks = true, -- a `$$` ... `$$` block over several lines (needs `math`)
         --   footnotes = true, -- [^id] references and [^id]: definitions lose the brackets and the caret
         -- },
       },

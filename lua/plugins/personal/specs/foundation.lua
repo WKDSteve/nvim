@@ -153,6 +153,13 @@ return {
       -- :Lib helptags | cwd-here | ps-profile
       -- :Lib deps show|status|install|project|reset-first-run [{plugin}]  (deps)
       -- :Lib notify last|history|dismiss|clear [{source}]
+      -- Also, once the module's `create_usercmd()` (or `setup`) ran:
+      -- :LibLogger show|on|off|level|dump|clear|tags
+      -- :LibBindingsAudit (…Keys, …Gaps, …Prefixes, …Naming, …Checklist)
+      -- :LibKeymapConflicts[!], :LibKeymapRuntime [defaults|duplicates]
+      -- :LibAutocmdDocs, :LibAutocmdDocsCheck, :LibUsercmdDocs, :LibUsercmdDocsCheck
+      -- :LibDuplicateScan, :LibHandrolledScan, :LibNotifyScan
+      -- :SystemInfo
     end,
   },
 

@@ -261,6 +261,7 @@ return {
     --   tabline-style, tabline-styles, kit-preset, kit-presets,
     --   kit-playground, modules, progress, status, help (bare :UI opens the
     --   option float).
+    -- :Theme [{name}] -- shortcut for `:UI theme [{name}]`.
   },
 
   {
@@ -638,6 +639,7 @@ return {
         --     wheel_in = "<M-ScrollWheelUp>",
         --     wheel_out = "<M-ScrollWheelDown>",
         --     drag = "<MiddleMouse>", -- the press; its drag and release events are derived from it
+        --     load = "<CR>", -- in the zen window: ask for a picture from the net that stands as its address
         --     -- Selecting a part: drag with `select_drag`, or `select` and then hjkl/HJKL,
         --     -- <CR> opens, <Esc> drops. The part opens in a zen window stacked on this
         --     -- one; `back` returns to it, q closes the whole stack.
@@ -965,6 +967,10 @@ return {
           -- buffer_bar = false,
           -- A bar of the Neovim tabs, each with its buffers (`:MDView groupbar`); false leaves it out.
           -- group_bar = true,
+          -- Same color strip in the bars for files that belong together: false (only providers) |
+          -- "project" (per repository) | a list of folders (each direct subfolder is a group) |
+          -- function(path) -> { key, label } | "off" (no colors at all, providers included).
+          -- buffer_colors = false,
           -- Reload the buffer in front when its file changes on disk behind Neovim's back (Claude, a
           -- formatter, git); a buffer with unsaved changes is never touched.
           -- auto_reload = true,
