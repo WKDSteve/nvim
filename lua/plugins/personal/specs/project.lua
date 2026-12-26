@@ -1266,8 +1266,8 @@ return {
       -- :Cases sla dashboard on the first one of a session) or "each" (one per clock).
       -- sla_notify_style = "summary",
       -- The first check of a session opens `:Cases sla dashboard` when a clock is under the
-      -- warning threshold. "auto" (only on the workstation) | true | false.
-      -- sla_start_dashboard = "auto",
+      -- warning threshold. "auto" (only on the workstation) | true | false. Default: false.
+      -- sla_start_dashboard = false,
       -- `:Cases stale` idle threshold per priority, in days.
       -- sla_stale_days = { ["1"] = 1, ["2"] = 2, ["3"] = 5, ["4"] = 10 },
       -- Idle threshold for a case without a parseable priority.
