@@ -103,7 +103,7 @@ case "$MACHINE_ROLE" in
   workstation) echo "  Maschine: workstation (NVIM_MACHINE_ROLE)" ;;
   "") echo "  Maschine: privater Rechner (NVIM_MACHINE_ROLE nicht gesetzt)" ;;
   default) echo "  Maschine: privater Rechner (NVIM_MACHINE_ROLE=default)" ;;
-  *) echo "  Maschine: unbekannte NVIM_MACHINE_ROLE '$NVIM_MACHINE_ROLE' - nvim nimmt 'default'; Tippfehler?" ;;
+  *) echo "  Maschine: unbekannte NVIM_MACHINE_ROLE '$NVIM_MACHINE_ROLE' - nvim und die Skripte sperren wie auf der Workstation; Tippfehler?" ;;
 esac
 
 SOURCE_LINE="[ -f \"$ENV_FILE\" ] && . \"$ENV_FILE\""

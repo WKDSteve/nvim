@@ -309,7 +309,7 @@ if ($isWorkstation) {
         Write-Host "    setx NVIM_MACHINE_ROLE workstation   (dann Terminal/App neu starten und dieses Skript erneut ausfuehren)" -ForegroundColor Yellow
     }
 } else {
-    Write-Host "  Maschine: unbekannte NVIM_MACHINE_ROLE '$roleRaw'$roleNote - nvim nimmt 'default'; Tippfehler?" -ForegroundColor Yellow
+    Write-Host "  Maschine: unbekannte NVIM_MACHINE_ROLE '$roleRaw'$roleNote - nvim und die Skripte sperren wie auf der Workstation; Tippfehler?" -ForegroundColor Yellow
 }
 # END machine-role
 

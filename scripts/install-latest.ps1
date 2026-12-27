@@ -67,10 +67,14 @@ if ($env:CLAUDECODE) {
     Write-Host 'Refused: this shell runs inside a Claude session (MSIX container). Run it in your own PowerShell.' -ForegroundColor Red
     exit 2
 }
-if (([string] $env:NVIM_MACHINE_ROLE).ToLowerInvariant() -eq 'workstation') {
+# Private only when the role is empty or 'default'; any other value counts as the workstation (lua/machine.lua).
+$role = "$env:NVIM_MACHINE_ROLE".Trim().ToLowerInvariant()
+if ($role -and $role -ne 'default') {
+    if ($role -ne 'workstation') { Write-Host "unknown NVIM_MACHINE_ROLE '$env:NVIM_MACHINE_ROLE': treated as the workstation (valid: empty, 'default', 'workstation')" -ForegroundColor Red }
     Write-Host 'Refused: the workstation gets no native apps and no ai family (MASCHINE-03, MASCHINE-04).' -ForegroundColor Red
     exit 2
 }
+# role guard ends here (TESTS/scripts/role_guard_spec.lua runs the script up to this line)
 $identity = [Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()
 if ($identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'Refused: elevated session. The apps install for one user; start a normal PowerShell.' -ForegroundColor Red

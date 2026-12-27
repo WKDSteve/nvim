@@ -101,6 +101,7 @@ local specs = {
   "profile/source_workstation_spec.lua",
   "startup/heartbeat_spec.lua",
   "startup/bootstrap_spec.lua",
+  "scripts/role_guard_spec.lua",
   "repo_backup/repo_backup_spec.lua",
   "machine_once/machine_once_spec.lua",
   "powershell_profile/powershell_profile_spec.lua",

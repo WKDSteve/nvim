@@ -13,7 +13,7 @@ Two ways to pick tools: groups (core/plugins/heavy/dev, the default) or the stac
 the Claude setup (--profile nvim,cpp,rust,web,tauri; setup-claude-code calls --status and
 --profile). This replaced docs/NOTES/CDX/setup-devtools.js and its tools.json.
 
-On the Tricentis workstation (NVIM_MACHINE_ROLE=workstation) everything is installed as anywhere else,
+On the Tricentis workstation (NVIM_MACHINE_ROLE=workstation, or any unknown value) everything is installed as anywhere else,
 build toolchains included; only the tools that serve the ai family alone (ai.nvim, ai-desktop) are left out,
 and no installer is fetched and run through iex.
 
@@ -255,6 +255,18 @@ def find_tool(t):
 # and run through iex (irm get.scoop.sh | iex is "code from the net started directly", a CrowdStrike
 # Falcon trigger of its own), and the ai family is never installed there (AI_FAMILY).
 ON_WORKSTATION = False
+
+
+def locked_role(value):
+    """Whether the workstation locks apply. Private only when NVIM_MACHINE_ROLE is empty or 'default'; any other
+    value counts as the workstation (as lua/machine.lua does), and an unknown one says so."""
+    role = (value or "").strip().lower()
+    if role in ("", "default"):
+        return False
+    if role != "workstation":
+        print("Unbekannte NVIM_MACHINE_ROLE '%s': gilt als Workstation (gueltig: leer, 'default', 'workstation')."
+              % value, file=sys.stderr)
+    return True
 
 # The ai family: never installed, built or started on the workstation, not even as another plugin's
 # dependency. A tool whose every declarer is one of these is left out there; a tool another repo needs too
@@ -730,7 +742,7 @@ def main(argv=None):
     groups = [g for g in groups if g not in parse_groups(a.skip)]
 
     global ON_WORKSTATION
-    ON_WORKSTATION = (os.environ.get("NVIM_MACHINE_ROLE") or "").strip().lower() == "workstation"
+    ON_WORKSTATION = locked_role(os.environ.get("NVIM_MACHINE_ROLE"))
 
     repos = repos_dir(a.repos_dir)
     tools, manifest, problems = collect(repos)
