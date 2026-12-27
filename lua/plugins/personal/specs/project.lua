@@ -939,6 +939,9 @@ return {
     -- below lists every option with its default. Lists replace the default,
     -- name-keyed tables (`sla`, `state_verbs`, `keymaps`, ...) merge key by key.
     "WKDSteve/casedesk.nvim",
+    -- Case work happens on the workstation only; anywhere else neither the commands nor the SLA watcher (and its
+    -- deadline notifications) are wanted.
+    enabled = require("machine").is("workstation"),
     lazy = false,
     -- ui.nvim: casedesk.ui requires ui.kit at module load -- setup() fails
     -- without it, no fallback. ui.nvim is already loaded eagerly; the entry

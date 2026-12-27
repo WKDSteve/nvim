@@ -638,13 +638,12 @@ return {
           -- User-supplied session wordlists, applied like programming_dict but
           -- independent of it and of `spelllang`:
           -- { ["my-list"] = { "word1", ... } }. Here: Tricentis/TOSCA support
-          -- vocabulary from casedesk.spell_wordlists (casedesk.nvim). Loaded
-          -- unconditionally: language.nvim compiles all lists in one go (a few
-          -- ms for ~300 words), so gating them behind machine.is("workstation")
-          -- buys nothing. That only holds since language.nvim ad355be -- one
-          -- `:spellgood!` per word, as before, was 1.2 s of frozen UI per start.
+          -- vocabulary from casedesk.spell_wordlists (casedesk.nvim), which is
+          -- only there on the workstation (its spec is `enabled` there alone).
           -- Default: {}.
-          extra_wordlists = require("casedesk.spell_wordlists"),
+          extra_wordlists = require("machine").is("workstation") and require(
+            "casedesk.spell_wordlists"
+          ) or {},
           -- dictionary = {
           --   -- Persistent ignore list.
           --   ignore_file = vim.fn.stdpath("state") .. "/language/spell_ignore.txt",
