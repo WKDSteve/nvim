@@ -155,6 +155,8 @@ return {
 
       -- Truncated ("...") path resolution via a cache of known files.
       -- truncated = {
+      --   extra_roots = nil, -- string[]: folders indexed on top of the roots
+      --   excluded_paths = nil, -- string[]: full paths never indexed, as a root or below one
       --   enable = true,
       --   use_cache = true,
       --   cache_refresh_interval = 600, -- seconds between automatic refreshes
@@ -598,7 +600,19 @@ return {
       -- custom_handlers = {},
       -- Keymaps for fixed invocations (none by default): open_default and
       -- open_<handler key> (open_browser, open_split, ...), value is the lhs.
-      -- keymaps = {},
+      -- No keys are mapped by default; each name takes a lhs.
+      -- keymaps = {
+      --   open_default = nil, -- :Open (context-aware default)
+      --   open_browser = nil,
+      --   open_filemanager = nil,
+      --   open_manager = nil, -- older name of open_filemanager
+      --   open_split = nil,
+      --   open_vsplit = nil,
+      --   open_tab = nil,
+      --   open_terminal = nil,
+      --   open_image = nil,
+      --   open_notepad = nil,
+      -- },
 
       -- `filemanager` handler.
       -- filemanager = {
@@ -852,6 +866,7 @@ return {
         -- Fixed keymap fields. Each is an lhs or nil/false (off); `enable = false`
         -- turns the whole table off.
         keymaps = {
+          -- focus_list = nil, -- back into the prompt of an open list of the native engine
           -- enable = true,
           -- cwd_files = nil, -- find files in the cwd
           -- cwd_grep = "<leader>li", -- live grep in the cwd
@@ -1158,6 +1173,11 @@ return {
         -- Default: "auto" (first available, in that order).
         adapter = "native",
         -- adapter = "neotree",
+        -- The own tree (adapter = "native"): position, width, group_empty_dirs, icons and more
+        -- (docs/FEATURES/BACKENDS.md). nil = its defaults.
+        -- native = nil,
+        -- Decorators registered with this setup() (Filetree.Decorator[]).
+        -- decorators = nil,
         -- Show notifier.debug(...) messages (troubleshooting).
         -- debug = false,
         -- Hide common clutter (.git, node_modules, ...) from the tree.
@@ -1313,6 +1333,13 @@ return {
         -- Every feature is on by default except the few marked "opt-in" below; a
         -- feature table only needs `enabled = false` to switch one off.
         features = {
+          -- quickpick = { enabled = false, keymap = "<leader>;", keymap_cwd = "<leader>:" }, -- number the entries, open by number
+          -- term_run = { enabled = true, keymap = "<leader>." }, -- run the script under the cursor or type its path in a terminal
+          -- context_menu = { enabled = true, keymap = "<RightMouse>" }, -- right-click menu (ui.nvim)
+          -- file_clipboard = { keymap = "gy", preview_limit = 5 }, -- copy the files themselves to the OS clipboard
+          -- mdview_open = { enabled = false, keymap_open = "gM" }, -- markdown under the cursor in mdview.nvim
+          -- spotlight_node = { enabled = false, keymap = "<leader>sp" }, -- spotlight the node's name (spotlight.nvim)
+          -- sort_cycle = { enabled = false, keymap_cycle = "<leader>so", keymap_reverse = "<leader>sO" }, -- cycle the sort order
           -- layout_guard = { enabled = true, delay_ms = 50 },
           -- no_name_guard = { enabled = true }, -- redirect stray [No Name] editor windows to a real buffer
           -- The tree shares a sidebar slot with lib.nvim.ui.kit sidebars: opening one where
@@ -1789,6 +1816,7 @@ return {
           --   },
           -- },
           -- marks = {
+          --   keymap_invert = "<leader>mi", -- invert the marks of all visible nodes
           --   enabled = true,
           --   indicator = "✓", -- shown before marked nodes
           --   hl_group = "DiagnosticOk",
