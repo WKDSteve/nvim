@@ -9,8 +9,11 @@
 ---   POSIX (add to shell rc, e.g. .bashrc/.zshrc):
 ---     export NVIM_MACHINE_ROLE=workstation
 ---
---- Unset/unknown → "default" (today's PC behavior: local dev checkouts,
---- full github_stats fetching, ...). Add a new role by adding it to ROLES
+--- Unset or blank → "default" (today's PC behavior: local dev checkouts,
+--- full github_stats fetching, ...). Any other value that is not in ROLES is
+--- most likely a typo of "workstation", so it takes the strict side: the role
+--- is "workstation" (all its locks apply), `machine.unknown()` is true and one
+--- error at startup names the value. Add a new role by adding it to ROLES
 --- below; callers then gate behavior with `machine.is("that_role")`.
 ---
 --- Config-wide utility (not tied to plugins/personal): used from plugin specs,
@@ -31,18 +34,25 @@ local ROLES = {
 
 ---@type MachineRole
 local role = "default"
+local unknown = false
 
 do
   local env_value = vim.env.NVIM_MACHINE_ROLE
-  -- Trimmed: cmd's `set NVIM_MACHINE_ROLE=workstation ` keeps the blank, and an unknown value
-  -- falls back to "default", which would switch the workstation block (machine_guard) off.
+  -- Trimmed: cmd's `set NVIM_MACHINE_ROLE=workstation ` keeps the blank.
   local value = type(env_value) == "string" and vim.trim(env_value) or ""
   if value ~= "" then
     local normalized = value:lower()
     if ROLES[normalized] then
       role = normalized
     else
-      notify.warn(("Unknown NVIM_MACHINE_ROLE '%s', falling back to 'default'"):format(env_value))
+      -- once per start: the module is loaded once
+      role, unknown = "workstation", true
+      notify.error(
+        (
+          "Unknown NVIM_MACHINE_ROLE '%s': the workstation locks apply. "
+          .. "Valid: empty, 'default', 'workstation'."
+        ):format(env_value)
+      )
     end
   end
 end
@@ -50,6 +60,13 @@ end
 ---@return MachineRole
 function M.role()
   return role
+end
+
+---Is the variable set to something that is no role? `role()` then says "workstation" for the sake
+---of its locks; what would change the machine because it *is* the workstation asks this first.
+---@return boolean
+function M.unknown()
+  return unknown
 end
 
 ---@param r MachineRole

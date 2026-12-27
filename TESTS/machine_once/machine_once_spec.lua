@@ -98,6 +98,36 @@ return function(H)
       "the workstation role runs it too"
     )
 
+    -- the role as machine.lua reads it (no `is_role` injected): an unknown NVIM_MACHINE_ROLE locks
+    -- like the workstation, but sets nothing up
+    local saved_module, saved_role = package.loaded.machine, vim.env.NVIM_MACHINE_ROLE
+    local real_notify = vim.notify
+    vim.notify = function() end
+    local roles_ok, roles_err = pcall(function()
+      local function started_with(value)
+        vim.env.NVIM_MACHINE_ROLE, package.loaded.machine = value, nil
+        registered, answer, calls = false, 1, {}
+        return once.run({
+          host = "OTHER",
+          has_ui = true,
+          claude = false,
+          spawn = function(argv, done)
+            calls[#calls + 1] = argv
+            done(1, "fake output")
+          end,
+          notify = function() end,
+        })
+      end
+      eq(started_with("workstation"), { "git-signing" }, "the role read by machine.lua counts")
+      eq(started_with("workstaion"), {}, "an unknown value runs no setup step")
+      eq(#calls, 0, "... and starts nothing")
+    end)
+    package.loaded.machine, vim.env.NVIM_MACHINE_ROLE = saved_module, saved_role
+    vim.notify = real_notify
+    if not roles_ok then
+      error(roles_err, 0)
+    end
+
     -- the default notifier (no `notify` injected) is a table, not a function: it must not raise
     registered = false
     local seen = {}

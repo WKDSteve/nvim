@@ -246,8 +246,8 @@ return function(H)
     eq(runner_runs, 1, "a runner starts elsewhere")
 
     -- machine.lua reads NVIM_MACHINE_ROLE once, when it is loaded: a fresh copy per value. Blanks
-    -- around the value do not count (cmd's `set X=workstation ` keeps one): read as an unknown
-    -- role it would fall back to "default" and switch the whole block off.
+    -- around the value do not count (cmd's `set X=workstation ` keeps one). Any other value takes
+    -- the strict side: the workstation locks, plus one error that names it and the valid values.
     local function role_for(value)
       vim.env.NVIM_MACHINE_ROLE = value
       package.loaded.machine = nil
@@ -261,11 +261,24 @@ return function(H)
     )
     eq(role_for("   "), { "default", 0 }, "a blank value is no role, like an unset one")
     eq(role_for(nil), { "default", 0 }, "no value is the private machine")
+    eq(role_for(" DEFAULT "), { "default", 0 }, "'default' is a known value")
     eq(
       role_for("workstaion"),
-      { "default", 1 },
-      "an unknown value falls back to default, with a warning"
+      { "workstation", 1 },
+      "an unknown value counts as workstation, with a message"
     )
+    local said = messages[1]
+    eq(said.level, vim.log.levels.ERROR, "...an error, not a side note")
+    for _, part in ipairs({ "'workstaion'", "empty", "'default'", "'workstation'" }) do
+      ok(said.msg:find(part, 1, true), "...that names " .. part)
+    end
+    eq(require("machine").unknown(), true, "...and the module says it was unknown")
+    messages = {}
+    eq(require("machine").is("workstation"), true, "the locks are on")
+    eq(guard.active(), true, "...for machine_guard too")
+    eq(#messages, 0, "...and the message came once")
+    role_for(nil)
+    eq(require("machine").unknown(), false, "no value is a known one")
   end)
   restore()
   H.cleanup()
