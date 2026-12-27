@@ -26,8 +26,6 @@ https://github.com/StefanBartl
 
 ## MS Office
 
-[ms office](./Bewerbung_Stefan_Bartl_3S.docx)
-
 [Pädagog_Kurzkonzept_Vorlage.docx](./Pädagog_Kurzkonzept_Vorlage.docx)
 
 ---
