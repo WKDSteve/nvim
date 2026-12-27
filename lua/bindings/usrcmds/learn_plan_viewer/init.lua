@@ -129,11 +129,16 @@ local function open_week(n)
     { desc = "Lernplan: Woche im Browser öffnen (mdview.nvim)" }
   ))
 
+  -- A hidden week buffer comes back here again: replace its handlers, do not stack them.
+  local group = vim.api.nvim_create_augroup("LearnPlanViewer", { clear = false })
+  vim.api.nvim_clear_autocmds({ group = group, buffer = bufnr })
   vim.api.nvim_create_autocmd("BufWritePost", {
+    group = group,
     buffer = bufnr,
     callback = statusline.invalidate,
   })
   vim.api.nvim_create_autocmd("BufWipeout", {
+    group = group,
     buffer = bufnr,
     once = true,
     callback = function()
