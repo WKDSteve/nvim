@@ -747,6 +747,16 @@ local function is_reason(line)
   return line:sub(1, #"Begründung:") == "Begründung:" or line:sub(1, #"Beleg:") == "Beleg:"
 end
 
+---A paragraph that starts with this holds rule text the brief form leaves out: it ends the brief form like a reason
+---does, but the item says that there is more.
+---@param line string
+---@return boolean
+local function is_details(line)
+  return line:sub(1, #"Einzelheiten:") == "Einzelheiten:"
+end
+
+local MORE = " (→ Einzelheiten)"
+
 ---@param para string[]
 ---@param first boolean
 ---@return string[]
@@ -766,7 +776,8 @@ local function brief_paragraph(para, first)
   return { first and text or ("  " .. text) }
 end
 
----The brief form of a rule: one list item with its id, its title and its rule paragraphs up to `Begründung:`/`Beleg:`.
+---The brief form of a rule: one list item with its id, its title and its rule paragraphs up to `Einzelheiten:`,
+---`Begründung:` or `Beleg:`; with an `Einzelheiten:` paragraph the item ends with `(→ Einzelheiten)`.
 ---@param rule_file Cdx.RuleFile
 ---@return string[]|nil lines
 ---@return string|nil err
@@ -798,7 +809,7 @@ function M.brief_lines(rule_file)
       text = false
     end
     if text then
-      if #para == 0 and is_reason(line) then
+      if #para == 0 and (is_reason(line) or is_details(line)) then
         in_reason = true
       end
       if line == "---" or line:match("^#+%s") and #line:match("^(#+)") <= 6 then
@@ -817,8 +828,12 @@ function M.brief_lines(rule_file)
     paras[#paras + 1] = para
   end
   local out = {}
+  local more = false
   for _, p in ipairs(paras) do
-    if is_reason(p[1]) then
+    more = more or is_details(p[1])
+  end
+  for _, p in ipairs(paras) do
+    if is_reason(p[1]) or is_details(p[1]) then
       break
     end
     for _, l in ipairs(brief_paragraph(p, #out == 0)) do
@@ -836,6 +851,9 @@ function M.brief_lines(rule_file)
     table.insert(out, 1, item)
   else
     out[1] = item .. " " .. out[1]
+  end
+  if more then
+    out[#out] = out[#out] .. MORE
   end
   return out, nil
 end

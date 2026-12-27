@@ -25,6 +25,14 @@ local ALLOWED = {
     "Stefan's orchestrator prompt spells out the fresh-state step on purpose; it is copied word for word into"
       .. " child briefs (chat nvim-config-orchestrator, 2026-12-07)",
   },
+  {
+    "docs/NOTES/CDX/CLAUDE.global.md",
+    "MASCHINE-01",
+    "unklar, nachfragen, bevor etwas gebaut oder gestartet wird",
+    "the core of the global CLAUDE.md holds without the vault; the short form of the rule took over its wording"
+      .. " (rules-vault 1979e35). Drop this entry when the shortened CLAUDE.global.md cites the id instead"
+      .. " (with Stefan, 2026-12-27)",
+  },
 }
 
 ---@param rel string path below the config root

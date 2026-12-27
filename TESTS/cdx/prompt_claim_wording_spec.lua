@@ -14,13 +14,18 @@ return function(H)
     if kind == "file" and name:sub(-3) == ".md" then
       local lines = vim.fn.readfile(dir .. "/" .. name)
       for _, line in ipairs(lines) do
-        if line:find("`claim <area>/<slug>", 1, true) then
+        -- the long form names `claim <area>/<slug>`, the short form of TASKS-06 `claim <id>`
+        if line:find("`claim <area>/<slug>", 1, true) or line:find("`claim <id>", 1, true) then
           checked = checked + 1
           ok(
             not line:find("setzt `status=doing`", 1, true),
             name .. ": claim does not set status=doing"
           )
-          ok(line:find(".claims/", 1, true) ~= nil, name .. ": claim names where it writes")
+          ok(
+            line:find(".claims/", 1, true) ~= nil
+              or line:find("weder Datei noch Status", 1, true) ~= nil,
+            name .. ": claim says what it writes"
+          )
         end
       end
     end
