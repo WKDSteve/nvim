@@ -283,6 +283,7 @@ return {
       --   -- (live, paginated) when ui.nvim is installed, a static
       --   -- lib.nvim.output.viewer dump otherwise.
       --   recent = {
+      --     wrap_width = nil, -- text width of an unfolded message; nil = min(100, columns - 12), at least 30
       --     window_s = 10, -- seconds of history shown on open; <C-j> extends by the same amount
       --     -- ...but never fewer than this many entries on open, however old (0 = strictly window_s).
       --     min_entries = 5,

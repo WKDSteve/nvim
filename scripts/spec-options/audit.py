@@ -87,6 +87,12 @@ NOT_IN_SPEC = {
     # The module has its options under a field the path list names DEFAULTS; the spec sets them as `opts.key = ...`.
     "runtime-analysis": ("DEFAULTS",),
     "docmap": ("progress_style",),
+    # Set by `:File! open` for that one call; as a setting it would drop unsaved changes at every step.
+    "fileops": ("cycle.discard",),
+    # Set by the plugin for its own searches; the types call them internal, not user options.
+    "filetree": ("refs.scan.rg_timeout_ms", "refs.scan.sweep"),
+    # Set per run by `translate_markdown` and the chunk wrapper, never configured.
+    "language": ("translate.run_id",),
 }
 
 

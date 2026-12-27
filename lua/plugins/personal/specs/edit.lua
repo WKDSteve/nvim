@@ -316,7 +316,14 @@ return {
       -- ALL-mode: snapshot every file before applying so :ReplaceUndo can restore it.
       -- checkpoint = false,
       -- Callbacks around the apply pipeline; each key takes a function or a list.
-      -- hooks = {}, -- { before_apply?, after_apply?, before_write?, after_write? }
+      -- Lua callbacks around the apply pipeline; each takes a function or a list of functions.
+      -- Only `before_apply` can veto: returning false skips the file.
+      -- hooks = {
+      --   before_apply = nil, -- fun(ctx: table)
+      --   after_apply = nil,
+      --   before_write = nil,
+      --   after_write = nil,
+      -- },
       -- Overrides for the message templates (string.format), merged key by key
       -- over the built-in ones; the defaults are shown below.
       -- messages = {
@@ -680,6 +687,8 @@ return {
         -- <leader>l* (LSP/language) bindings; <leader>t* itself is already all
         -- tab-navigation here.
         translate = {
+          -- Pause between the requests of one call, in ms; nil = the engine's own (google/shell 300, others 0).
+          -- block_pause_ms = nil,
           -- "google"|"deepl"|"shell"|<custom key>.
           -- engine = "google",
           -- Engine fallback chain (graceful degradation).
@@ -741,6 +750,7 @@ return {
           -- },
           -- translate_markdown(): the Markdown-safe document translation (docs/FEATURES/TRANSLATE.md).
           -- markdown = {
+          --   cache_dir = nil, -- folder of the cache file instead of stdpath("cache")/language.nvim
           --   concurrency = 3, -- requests in flight at once
           --   max_chars = 3000, -- masked bytes per request (units are batched up to this)
           --   disk_cache = true, -- keep translated units in stdpath("cache")/language.nvim across sessions
@@ -1116,6 +1126,10 @@ return {
       -- Blockquote colors; a fixed VS Code-style green, independent of the
       -- colorscheme. `false` for marker_fg/text_fg derives them from it instead.
       -- blockquote_hl = {
+      --   link = nil, -- highlight group both marker and text link to; overrides every other field
+      --   fg = nil, -- marker color; used only with marker_fg = false
+      --   marker_bold = nil, -- boolean; unset = not bold
+      --   marker_italic = nil, -- boolean; unset = not italic
       --   marker_fg = "#6A9955", -- the `>` token
       --   text_fg = "#7EE787", -- text after `>`
       --   text_bg = "dimm", -- quoted text gets a dimmed bg derived from marker_fg
@@ -1153,6 +1167,8 @@ return {
 
       -- Highlights for inline code in fenced blocks.
       -- fenced_fix = {
+      --   enable_ts = true, -- repair the treesitter highlight groups
+      --   enable_legacy = true, -- repair the legacy `markdownCode*` groups
       --   -- Candidate groups for inline `code`; the first that exists wins.
       --   inline_base_hl = { "DiagnosticWarn", "Special", "Constant", "String" },
       --   inline_style = { italic = false, bold = false },

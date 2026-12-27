@@ -127,6 +127,11 @@ return {
         -- Repositories to track ("owner/name"). Empty by default; in remote mode (below)
         -- the list is the data repository's config.json, not this option.
         -- repos = {},
+        -- Repositories found through `watch_users` that are not tracked: "owner/name" or a name alone,
+        -- `*` for any run of characters. Never applies to `repos`.
+        -- watch_exclude = nil,
+        -- Track forks found through `watch_users` (unset: true). Never applies to `repos`.
+        -- watch_forks = nil,
         -- Where the history lives: the private data repository whose GitHub
         -- Actions workflow collects once a day (github_stats.nvim's remote mode).
         -- Every machine only clones it (stdpath("data")/github_stats.nvim-vault)
