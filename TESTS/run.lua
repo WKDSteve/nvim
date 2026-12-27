@@ -72,6 +72,7 @@ local specs = {
   "learn_plan_viewer/statusline_spec.lua",
   "learn_plan_viewer/autocmds_spec.lua",
   "learn_plan_viewer/args_spec.lua",
+  "autocmd_docs/all_args_spec.lua",
   "wkdbook_picker/wkdbook_picker_spec.lua",
   "native_repos/native_repos_spec.lua",
   "native_repos/workstation_spec.lua",

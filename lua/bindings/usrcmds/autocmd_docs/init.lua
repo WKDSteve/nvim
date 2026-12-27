@@ -103,14 +103,21 @@ function M.enable()
   require("lib.nvim.bindings.usercmd").docs.create_usercmd()
 
   usercmd.create("LibAutocmdDocsAll", function(opts)
-    local args = vim.split(opts.args or "", "%s+", { trimempty = true })
+    -- `fargs` keeps a space escaped as `\ ` inside its argument.
     local dry_run, dir = false, nil
-    for _, a in ipairs(args) do
+    for _, a in ipairs(opts.fargs) do
       if a == "--dry-run" then
         dry_run = true
+      elseif dir then
+        notify.error("Only one directory: escape a space in a path as `\\ `")
+        return
       else
         dir = a
       end
+    end
+    -- The completion offers `$REPOS_DIR`, and `:p` does not expand variables.
+    if dir and dir:sub(1, 1) == "$" then
+      dir = vim.fs.normalize(dir)
     end
 
     local base = resolve_base_dir(dir)
@@ -134,7 +141,9 @@ function M.enable()
       then
         out[#out + 1] = "$REPOS_DIR"
       end
-      vim.list_extend(out, vim.fn.getcompletion(arg_lead, "dir"))
+      for _, found in ipairs(vim.fn.getcompletion((arg_lead:gsub("\\ ", " ")), "dir")) do
+        out[#out + 1] = (found:gsub(" ", "\\ "))
+      end
       return out
     end,
     desc = "Write bindings/autocmd for every repo under dir/$REPOS_DIR that this session registered something for",
