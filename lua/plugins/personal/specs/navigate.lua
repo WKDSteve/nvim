@@ -1653,6 +1653,8 @@ return {
           --   show_dirs = true,
           --   hl_group = "Comment",
           --   dir_async = true, -- use du / PowerShell for directory sizes
+          --   file_ttl_ms = 5000, -- how long a file's size is kept
+          --   dir_ttl_ms = 60000, -- how long a folder's size is kept
           -- },
           -- link_marker = {
           --   enabled = true,
