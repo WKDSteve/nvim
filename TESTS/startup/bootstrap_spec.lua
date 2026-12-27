@@ -5,7 +5,10 @@
 -- (and nothing else) ever runs.
 
 local spec_dir = vim.fs.dirname(debug.getinfo(1, "S").source:sub(2))
-local config_root = vim.fs.normalize(vim.fs.dirname(vim.fs.dirname(spec_dir)))
+-- absolute: the runner may be started with a relative path, and the child runs in its own folder
+local config_root = vim.fs
+  .normalize(vim.fn.fnamemodify(vim.fs.dirname(vim.fs.dirname(spec_dir)), ":p"))
+  :gsub("/$", "")
 
 -- argv: <mode: "offline"|"nogit"> [plugins to seed: "lazy" "lib"]
 local CHILD = [==[
