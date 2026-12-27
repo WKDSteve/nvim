@@ -56,7 +56,16 @@ return function(H)
       local argv = { "pwsh", "-NoProfile", "-NonInteractive", "-File", path }
       vim.list_extend(argv, script.args)
       local run = vim
-        .system(argv, { text = true, env = { NVIM_MACHINE_ROLE = role.value, CLAUDECODE = "" } })
+        .system(argv, {
+          text = true,
+          -- the parameter defaults read the two folders, which a Linux runner does not have
+          env = {
+            NVIM_MACHINE_ROLE = role.value,
+            CLAUDECODE = "",
+            USERPROFILE = dir,
+            LOCALAPPDATA = dir,
+          },
+        })
         :wait(60000)
       local out = (run.stdout or "") .. (run.stderr or "")
       local what = ("%s with role %q: %s"):format(script.name, role.value, out)
