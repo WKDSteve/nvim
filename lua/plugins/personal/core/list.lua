@@ -65,14 +65,16 @@ function M.read()
   return entries, nil
 end
 
----Non-plugin repos that belong next to the plugin checkouts (the rules and the tasks vault). They are not lazy
----specs -- lazy would try to load them as plugins -- so they are not part of `read()`, which feeds the statusline
----count, `remove`, `sync` and the picker. Only `:MyPlugins clone` adds them (`read_for_clone`).
+---Non-plugin repos the config itself reads (the rules and the tasks vault). They are not lazy specs -- lazy would
+---try to load them as plugins -- so they are not part of `read()`, which feeds the statusline count, `remove`,
+---`sync` and the picker. Only `:MyPlugins clone` adds them (`read_for_clone`); every vault: `:MyVaults`.
 ---@type Plugins.Personal.Entry[]
-M.VAULTS = {
-  { repo = "WKDSteve/rules-vault", name = "rules-vault" },
-  { repo = "WKDSteve/tasks-vault", name = "tasks-vault" },
-}
+M.VAULTS = {}
+for _, vault in ipairs(require("plugins.personal.core.repo_groups").vaults) do
+  if vault.with_plugins then
+    M.VAULTS[#M.VAULTS + 1] = { repo = vault.repo, name = vault.name }
+  end
+end
 
 ---`read()` plus the vaults, for `:MyPlugins clone`.
 ---@return Plugins.Personal.Entry[]|nil entries

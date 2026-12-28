@@ -49,6 +49,18 @@ return {
     docs = "docs/NOTES/builds/maintenance.md",
   },
   {
+    id = "nvim-config.repo-groups",
+    title = ":MyVaults list / clone / fetch / jumpTo and :MyWeb list / clone / pull / open manage the vault checkouts "
+      .. "and the web pages of the apps",
+    surface = {
+      "command:MyVaults list",
+      "command:MyVaults jumpTo",
+      "command:MyWeb list",
+      "command:MyWeb open",
+    },
+    docs = "docs/BINDINGS.md",
+  },
+  {
     id = "nvim-config.myplugins-git",
     title = ":MyPlugins fetch / pull / update runs git over the listed plugin checkouts",
     surface = { "command:MyPlugins fetch", "command:MyPlugins pull", "command:MyPlugins update" },

@@ -75,6 +75,7 @@ local specs = {
   "autocmd_docs/all_args_spec.lua",
   "wkdbook_picker/wkdbook_picker_spec.lua",
   "native_repos/native_repos_spec.lua",
+  "repo_groups/repo_groups_spec.lua",
   "native_repos/workstation_spec.lua",
   "native_repos/async_spec.lua",
   "native_repos/memo_spec.lua",

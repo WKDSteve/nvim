@@ -41,6 +41,7 @@ Fallen:
 |---|---|---|---|---|---|
 | tasks-desktop | rust, msvc, node | `pnpm --dir ui install/build`, `cargo build --release --locked -p tasks-hub` | `target\release\tasks-hub.exe` | `%LOCALAPPDATA%\tasks-desktop\bin\tasks-hub.exe` (über `tasks-hub install`), Einstellungen `%APPDATA%\tasks-desktop` | `scripts\uninstall.ps1 [-PurgeSettings]` |
 | rules-desktop | rust, msvc, node | wie tasks-desktop, Paket `rules-hub` | `target\release\rules-hub.exe` | `%LOCALAPPDATA%\rules-desktop\bin\rules-hub.exe`, Einstellungen `%APPDATA%\rules-desktop` | `scripts\uninstall.ps1 [-PurgeSettings]` |
+| testing-desktop | rust, msvc, node | wie tasks-desktop, Paket `testing-hub` | `target\release\testing-hub.exe` | über `testing-hub install` | `scripts\uninstall.ps1` |
 | hub-desktop | rust, msvc, node | wie tasks-desktop, Paket `hub-desktop` | `target\release\hub-desktop.exe` | `%LOCALAPPDATA%\hub-desktop\bin\hub-desktop.exe`, Einstellungen `%APPDATA%\hub-desktop` | `scripts\uninstall.ps1 [-PurgeSettings]` |
 | docmap-desktop | rust, msvc, tauri-cli | Engine aus `standalone-latest` von docmap.nvim nach `src-tauri\binaries` und `src-tauri\resources\grammars`, dann `cargo tauri build --bundles nsis` | `src-tauri\target\release\docmap-desktop.exe` und `src-tauri\target\release\bundle\nsis\docmap-desktop_<version>_x64-setup.exe` | NSIS-Setup still (`/S`) für den Benutzer, `%LOCALAPPDATA%\docmap-desktop` (Standard von Tauri für `installMode: currentUser`) | `scripts\uninstall.ps1` (Deinstaller still) |
 | ai-desktop | cmake, mingw64 | `scripts\setup.ps1 -SkipInstall`: `third_party\` holen (SHA-256 geprüft), CMake „MinGW Makefiles“ nach `build\` | `build\ai-desktop.exe` | `%LOCALAPPDATA%\ai-desktop\app` und Starter `%LOCALAPPDATA%\ai-desktop\ai-desktop.cmd`, der Ordner kommt auf den Benutzer-PATH; das Setup des Release installiert dagegen nach `%LOCALAPPDATA%\Programs\ai-desktop` | `scripts\uninstall.ps1` (entfernt beide) |
@@ -48,6 +49,7 @@ Fallen:
 | pult | rust, msvc | `cargo build --release --locked` (beide Programme); verweigert, solange eines davon aus `target\release` läuft | `target\release\pult-app.exe` und `target\release\pult.exe` | `%LOCALAPPDATA%\pult\bin` (`PULT_INSTALL_DIR`), Startmenü-Eintrag „pult“ für `pult-app.exe`; Profile bleiben, wo sie sind | `scripts\uninstall.ps1` (Programme und Startmenü-Eintrag) |
 | streamtap | rust, msvc | `scripts\build-install.ps1 -BuildOnly` ruft `scripts\build.ps1`: `cargo build --release --locked` für Sink, Host und App; verweigert, solange eines davon läuft, setzt danach die Zeitstempel der exes | `desktop\target\release\streamtap-sink.exe` (dazu `streamtap-host.exe`, `streamtap-app.exe`) | `%LOCALAPPDATA%\streamtap` (Programme in `bin\`, Erweiterung in `extension\`), Startmenü-Eintrag und Eintrag unter Einstellungen > Apps; Daten in `%APPDATA%\io.github.wkdsteve.streamtap` bleiben | `scripts\uninstall.ps1` |
 
+telemetry.desktop hat noch kein `build-install.ps1`; `:MyNative` klont und zieht es nur, gebaut wird nach seiner README.
 appkit (Bibliothek der Apps) wird nicht gebaut. appkit kommt über die Pins in
 `Cargo.toml` und `ui/package.json` der Apps von GitHub.
 

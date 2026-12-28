@@ -50,13 +50,17 @@ function M.clone_one(entry, base_dir, on_done)
   -- entry.repo is the full "owner/repo" exactly as declared in the spec, not
   -- assembled from a hardcoded owner prefix.
   local url = "https://github.com/" .. entry.repo .. ".git"
-  system({ "git", "clone", url, target }, { text = true }, function(res)
-    if res.code ~= 0 then
-      on_done("failed", res.stderr or "git clone failed")
-    else
-      on_done("cloned", nil)
-    end
-  end)
+  system(
+    { "git", "clone", url, target },
+    { text = true },
+    vim.schedule_wrap(function(res)
+      if res.code ~= 0 then
+        on_done("failed", res.stderr or "git clone failed")
+      else
+        on_done("cloned", nil)
+      end
+    end)
+  )
 end
 
 ---Delegates to `lib.nvim.git.fetch_async` -- `changed` reports whether the
@@ -96,31 +100,36 @@ end
 
 ---Reads `git status --porcelain --branch` and reports whether it's safe to
 ---delete: no uncommitted changes, and not ahead of its upstream (a repo with
----commits made since the last push would lose real work).
+---commits made since the last push would lose real work). Answers on the main loop: a caller goes on with a pull,
+---which may not start from the exit callback of a process (E5560).
 ---@param path string
 ---@param on_done fun(safe: boolean, reason: string|nil)
 ---@return nil
 function M.check_removable(path, on_done)
-  system({ "git", "status", "--porcelain", "--branch" }, { cwd = path, text = true }, function(res)
-    if res.code ~= 0 then
-      on_done(false, "git status failed")
-      return
-    end
-    local lines = vim.split(res.stdout or "", "\n", { plain = true })
-    local branch_line = lines[1] or ""
-    if branch_line:match("%[ahead") then
-      on_done(false, "ahead of upstream (unpushed commits)")
-      return
-    end
-    -- Anything past the branch line is a dirty/untracked file.
-    for i = 2, #lines do
-      if lines[i] ~= "" then
-        on_done(false, "uncommitted changes")
+  system(
+    { "git", "status", "--porcelain", "--branch" },
+    { cwd = path, text = true },
+    vim.schedule_wrap(function(res)
+      if res.code ~= 0 then
+        on_done(false, "git status failed")
         return
       end
-    end
-    on_done(true, nil)
-  end)
+      local lines = vim.split(res.stdout or "", "\n", { plain = true })
+      local branch_line = lines[1] or ""
+      if branch_line:match("%[ahead") then
+        on_done(false, "ahead of upstream (unpushed commits)")
+        return
+      end
+      -- Anything past the branch line is a dirty/untracked file.
+      for i = 2, #lines do
+        if lines[i] ~= "" then
+          on_done(false, "uncommitted changes")
+          return
+        end
+      end
+      on_done(true, nil)
+    end)
+  )
 end
 
 ---@param path string

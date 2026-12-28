@@ -60,6 +60,13 @@ M.list = {
     needs = { "rust", "msvc", "node" },
   }),
   desktop({
+    repo = "WKDSteve/testing-desktop",
+    name = "testing-desktop",
+    artifact = "target/release/testing-hub.exe",
+    sources = { "crates", "ui", "Cargo.lock", "engine.lock" },
+    needs = { "rust", "msvc", "node" },
+  }),
+  desktop({
     repo = "WKDSteve/hub-desktop",
     name = "hub-desktop",
     artifact = "target/release/hub-desktop.exe",
@@ -107,6 +114,12 @@ M.list = {
     sources = { "src", "src-tauri", "engine.lock" },
     needs = { "rust", "msvc", "tauri-cli" },
   }),
+  -- no scripts/build-install.ps1 yet, so no command here (and no artifact: it would read "missing" for ever)
+  {
+    repo = "WKDSteve/telemetry.desktop",
+    name = "telemetry.desktop",
+    hint = "no build script yet, see Building in its README; a release has its own install.ps1",
+  },
   {
     repo = "WKDSteve/appkit",
     name = "appkit",

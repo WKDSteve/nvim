@@ -425,6 +425,25 @@ the plain-text search over the whole vault is the `plugins_book` collection (`<l
 :MyPlugins open lib.nvim backlog             " files of that one folder, in the picker
 ```
 
+### `:MyNative`, `:MyVaults`, `:MyWeb`, `:MyGit` — the other repos under `$REPOS_DIR`
+
+Docs: [`:MyNative`](../lua/bindings/usrcmds/native_repos/README.md),
+[`:MyVaults` and `:MyWeb`](../lua/bindings/usrcmds/repo_groups/README.md),
+[`:MyGit`](../lua/bindings/usrcmds/git_hooks/README.md).
+
+| Command | Effect |
+| --- | --- |
+| `:MyNative list` | Per native app: git state and whether its build is current, stale or missing |
+| `:MyNative clone\|pull [name]` | Clone the missing apps / fast-forward the clean ones |
+| `:MyNative deps\|build\|install\|uninstall [name]` | Tools, build, installation; all but `uninstall` are blocked on the workstation |
+| `:MyVaults list` | Per vault: git state and folder, or that it is not cloned |
+| `:MyVaults clone\|fetch [name]` | Clone the missing vaults / `git fetch` only (these checkouts are shared, nothing is pulled) |
+| `:MyVaults jumpTo <name>` | A new tab on the README of a vault, with its folder as the tab's working directory |
+| `:MyWeb list` | Per web page of an app: git state and folder, or that it is not cloned |
+| `:MyWeb clone\|pull [name]` | Clone the missing ones / fast-forward the clean ones |
+| `:MyWeb open <name>` | Open the page from disk in the browser |
+| `:MyGit hooks [all\|status\|repo <name>]` | Install the shared git hooks into the repos, or show their state |
+
 ### `:MyReposUpdate`, `:WhoLocks`, `:StripCoauthor` — moved out
 
 All three left `lua/bindings/usrcmds/` on 2026-09-25:

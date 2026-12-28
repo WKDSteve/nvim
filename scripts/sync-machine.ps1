@@ -38,9 +38,9 @@ if (-not $ReposDir -or -not (Test-Path $ReposDir)) {
 # Repos that matter for "latest everywhere". Plugins are discovered by the
 # *.nvim suffix; the rest is listed explicitly.
 $extra = @(
-    'tasks-vault', 'rules-vault', 'WKDBooks', 'WKDBook-Tricentis', 'Configs',
+    'tasks-vault', 'rules-vault', 'tricentis-vault', 'telemetry-vault', 'testing-results', 'WKDBooks', 'WKDBook-Tricentis', 'Configs',
     'my-zsh', 'wkd', 'FightingGame', 'Kurse',
-    'tasks-desktop', 'rules-desktop', 'hub-desktop', 'docmap-desktop', 'ai-desktop', 'appkit',
+    'tasks-desktop', 'rules-desktop', 'testing-desktop', 'hub-desktop', 'telemetry.desktop', 'docmap-desktop', 'ai-desktop', 'appkit',
     'streamtap', 'takt', 'pult'
 )
 
@@ -64,6 +64,12 @@ $natives = @{
     'rules-desktop' = @{
         Artifact = 'target\release\rules-hub.exe'
         Sources  = @('crates', 'ui', 'Cargo.lock')
+        Hint     = 'scripts\build-install.ps1 -BuildOnly   (build and install: without -BuildOnly; tools: :MyNative deps)'
+        Command  = 'powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-install.ps1 -BuildOnly'
+    }
+    'testing-desktop' = @{
+        Artifact = 'target\release\testing-hub.exe'
+        Sources  = @('crates', 'ui', 'Cargo.lock', 'engine.lock')
         Hint     = 'scripts\build-install.ps1 -BuildOnly   (build and install: without -BuildOnly; tools: :MyNative deps)'
         Command  = 'powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-install.ps1 -BuildOnly'
     }

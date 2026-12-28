@@ -2,7 +2,9 @@
 
 Sister of `:MyPlugins` for the native apps next to the plugin checkouts. The list is
 [`plugins.personal.core.natives`](../../../plugins/personal/core/natives.lua): `tasks-desktop`, `rules-desktop`,
-`ai-desktop`, `takt`, `pult`, `streamtap`, `docmap-desktop`, `appkit`. They are no lazy specs (built, not loaded), so `:MyPlugins` never sees them.
+`testing-desktop`, `hub-desktop`, `telemetry.desktop`, `ai-desktop`, `takt`, `pult`, `streamtap`, `docmap-desktop`,
+`appkit`. They are no lazy specs (built, not loaded), so `:MyPlugins` never sees them. The vaults and the web pages of
+the apps have [`:MyVaults` and `:MyWeb`](../repo_groups/README.md).
 
 ```vim
 :MyNative list               " per app: git state, build current / stale / missing
@@ -32,7 +34,8 @@ Sister of `:MyPlugins` for the native apps next to the plugin checkouts. The lis
   hands over to `scripts/setup.ps1`, which configures `build/` when it is not there (a bare `cmake --build build`
   cannot). `takt` builds and installs its headless player (phase 0), `pult` its two programs (`pult.exe`,
   `pult-app.exe` with a Start menu entry); both name a program that runs from `target\release` instead of failing in
-  cargo. `appkit` (a library) has no command and only prints its hint. `streamtap`
+  cargo. `appkit` (a library) and `telemetry.desktop` (no build script yet) have no command and
+  only print their hint. `streamtap`
   builds with `build-install.ps1 -BuildOnly`, which hands over to `scripts/build.ps1` (sink, host and app; it
   refuses while one of them runs and touches the exes, so a no-op build counts as current); the install puts the
   programs and the extension in `%LOCALAPPDATA%\streamtap`.

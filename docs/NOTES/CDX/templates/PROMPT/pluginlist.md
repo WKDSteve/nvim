@@ -62,10 +62,13 @@ tasks-desktop
 tasks-web
 tasks-mobile
 rules-desktop
+rules-web (nicht geklont, privates repo)
 docmap-desktop
 docmap-web (nicht geklont)
 testing-desktop
 testing-web
+telemetry.desktop
+telemetry.web
 casedesk-web
 ai-desktop
 
@@ -85,6 +88,7 @@ mycardlimit-redirect (nicht geklont)
 tasks-vault (privates repo)
 rules-vault (privates repo)
 tricentis-vault (privates repo)
+telemetry-vault (privates repo)
 testing-results (privates repo)
 github-stats-vault (privates repo, nicht geklont)
 

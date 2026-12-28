@@ -12,10 +12,13 @@ tasks-desktop
 tasks-web
 tasks-mobile
 rules-desktop
+rules-web (nicht geklont, privates repo)
 docmap-desktop
 docmap-web (nicht geklont)
 testing-desktop
 testing-web
+telemetry.desktop
+telemetry.web
 casedesk-web
 ai-desktop
 

@@ -1,8 +1,8 @@
 ---@module 'bindings.usrcmds.native_repos'
 ---@brief `:MyNative {list|clone|pull|deps|build|install|uninstall} [name]` - the native apps next to the plugin checkouts.
 ---@description
---- Sister of `:MyPlugins` for the native apps (tasks-desktop, rules-desktop, hub-desktop, ai-desktop, takt, pult, streamtap,
---- docmap-desktop, appkit; the list is `plugins.personal.core.natives`). They are no lazy specs, so `:MyPlugins` never
+--- Sister of `:MyPlugins` for the native apps (tasks-desktop, rules-desktop, testing-desktop, hub-desktop,
+--- telemetry.desktop, ai-desktop, takt, pult, streamtap, docmap-desktop, appkit; the list is `plugins.personal.core.natives`). They are no lazy specs, so `:MyPlugins` never
 --- sees them.
 ---
 ---  - `list`           per app: cloned or not, git state, and whether the build is current (artifact older than the
@@ -30,6 +30,7 @@ local ops = require("bindings.usrcmds.plugin_repos.ops")
 local natives = require("plugins.personal.core.natives")
 local toolchain = require("bindings.usrcmds.native_repos.toolchain")
 local workstation = require("machine_guard")
+local group_run = require("bindings.usrcmds.repo_groups.run")
 
 local M = {}
 
@@ -152,9 +153,10 @@ function M.commit_time(dir, sources, on_done)
   end)
 end
 
+---The `git:` column of one checkout (git in the background).
 ---@param dir string
 ---@param on_done fun(state: string)
-local function git_state(dir, on_done)
+function M.git_state(dir, on_done)
   run_async({ "git", "-C", dir, "status", "--porcelain", "--branch" }, function(res)
     on_done(M.git_state_text(res))
   end)
@@ -225,7 +227,7 @@ local function collect_states(base, list, with_git, on_done)
     state_of(native, dir, function(build)
       builds[native.name] = build
       if with_git and build ~= "not cloned" then
-        git_state(dir, function(git)
+        M.git_state(dir, function(git)
           gits[native.name] = git
           settle()
         end)
@@ -259,74 +261,31 @@ function M.list()
   end)
 end
 
+---@param base string
+---@return RepoGroups.RunOpts
+local function run_opts(base)
+  return {
+    dir_of = function(native)
+      return base .. "/" .. native.name
+    end,
+    changed = M.forget_commit_times,
+  }
+end
+
 ---@param only? string
 function M.clone(only)
   local base = base_dir()
-  if not base then
-    return
+  if base then
+    group_run.clone(selected(only), base, run_opts(base))
   end
-  local todo = selected(only)
-  ops.run_sequential(todo, function(native, on_done)
-    ops.clone_one({ repo = native.repo, name = native.name }, base, function(status, err)
-      M.forget_commit_times(base .. "/" .. native.name)
-      on_done(status ~= "failed", err)
-    end)
-  end, function(native)
-    return native.name
-  end, function(ok_items, failed)
-    local lines = { ("%d native repo(s) handled"):format(#ok_items) }
-    for _, f in ipairs(failed) do
-      lines[#lines + 1] = ("%s failed: %s"):format(f.item.name, f.err)
-    end
-    if #failed > 0 then
-      notify.warn(table.concat(lines, "\n"))
-    else
-      notify.info(table.concat(lines, "\n"))
-    end
-  end)
 end
 
 ---@param only? string
 function M.pull(only)
   local base = base_dir()
-  if not base then
-    return
+  if base then
+    group_run.pull(selected(only), run_opts(base))
   end
-  local notes = {}
-  ops.run_sequential(selected(only), function(native, on_done)
-    local dir = base .. "/" .. native.name
-    if not uv.fs_stat(dir) then
-      notes[#notes + 1] = native.name .. ": not cloned"
-      on_done(true)
-      return
-    end
-    ops.check_removable(dir, function(safe, reason)
-      if not safe then
-        notes[#notes + 1] = ("%s: left alone (%s)"):format(native.name, reason or "dirty or ahead")
-        on_done(true)
-        return
-      end
-      ops.pull_one(dir, function(ok, err, changed)
-        M.forget_commit_times(dir)
-        if ok then
-          notes[#notes + 1] = native.name .. (changed and ": pulled" or ": up to date")
-        end
-        on_done(ok, err)
-      end)
-    end)
-  end, function(native)
-    return native.name
-  end, function(_, failed)
-    for _, f in ipairs(failed) do
-      notes[#notes + 1] = ("%s: pull failed: %s"):format(f.item.name, f.err)
-    end
-    local text = table.concat(notes, "\n")
-    if #failed > 0 then
-      notify.warn(text)
-    else
-      notify.info(text)
-    end
-  end)
 end
 
 local running = false
