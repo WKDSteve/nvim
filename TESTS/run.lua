@@ -103,6 +103,7 @@ local specs = {
   "startup/heartbeat_spec.lua",
   "startup/bootstrap_spec.lua",
   "scripts/role_guard_spec.lua",
+  "scripts/luals_scan_compare_spec.lua",
   "repo_backup/repo_backup_spec.lua",
   "machine_once/machine_once_spec.lua",
   "casedesk_gate/casedesk_gate_spec.lua",
