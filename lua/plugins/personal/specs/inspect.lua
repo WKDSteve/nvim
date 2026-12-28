@@ -738,6 +738,25 @@ return {
     --     -- Resolve `$VAR/...` and `~/...` Markdown link targets (definition and
     --     -- hover) and drop marksman's false "non-existent document" diagnostic.
     --     env_links = true,
+    --     -- The buffer-local keys of `.astro` buffers, action -> lhs; false for an action binds none
+    --     -- for it, keys = false binds none at all. Not settable from a project file.
+    --     astro = {
+    --       keys = {
+    --         find_components = "<leader>aC",
+    --         find_layouts = "<leader>aL",
+    --         find_pages = "<leader>aP",
+    --         jump_script = "<leader>as",
+    --         jump_style = "<leader>ay",
+    --         jump_template = "<leader>at",
+    --         jump_frontmatter = "<leader>af",
+    --         next_section = "<leader>an",
+    --         next_import = "<leader>ai",
+    --         add_import = "<leader>aI",
+    --         extract_component = "<leader>ax", -- visual mode
+    --         preview = "<leader>ap",
+    --         format = "<leader>aF",
+    --       },
+    --     },
     --   },
     --
     --   -- Hand-written completion sources, read at setup time whichever

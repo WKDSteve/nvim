@@ -2579,6 +2579,26 @@ return {
       -- as well; false: not offered.
       -- tree = true,
 
+      -- The float of `:Terminal repos` (repository status). Intervals in milliseconds.
+      -- repos = {
+      --   -- How often the open float redraws itself (from 50 up); read when it opens.
+      --   refresh_ms = 15000,
+      --   -- Smallest time between two `git status` runs of one repository.
+      --   local_interval_ms = 5000,
+      --   -- Smallest time between two `gh` queries of one repository.
+      --   ci_interval_ms = 60000,
+      --   -- How long one `git` or `gh` process may run before it is stopped.
+      --   timeout_ms = 15000,
+      --   -- A string moves a key, a list binds several, false drops it, preset = false binds none.
+      --   keymaps = {
+      --     preset = true,
+      --     refresh = "r", -- ask git and gh again now
+      --     copy = "y", -- copy the approval command of the repository on the line
+      --     open = "<CR>", -- open the newest CI run of the line in the browser
+      --     close = { "q", "<Esc>" },
+      --   },
+      -- },
+
       -- COMMANDS AND KEYMAPS (reference, from terminal.nvim's docs/BINDINGS.md).
       -- Keymaps (keymaps.<action>): <A-h> toggle (count picks terminal number N),
       -- <A-+> new, <A-n> / <A-p> next / previous, <A-1>..<A-9> goto, <A-?> overview (these in the
