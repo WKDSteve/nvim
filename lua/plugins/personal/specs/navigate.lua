@@ -155,6 +155,8 @@ return {
 
       -- Truncated ("...") path resolution via a cache of known files.
       -- truncated = {
+      --   extra_roots = nil, -- string[]: folders indexed on top of the roots
+      --   excluded_paths = nil, -- string[]: full paths never indexed, as a root or below one
       --   enable = true,
       --   use_cache = true,
       --   cache_refresh_interval = 600, -- seconds between automatic refreshes
@@ -417,6 +419,11 @@ return {
         --   timeout_ms = 60000,
         --   cache_days = 7,
         -- },
+        -- Resting on a commit id shows what the commit did, only for text that can hardly be
+        -- anything else and only where that commit exists. Off: only `:Hover show` asks git.
+        -- git = {
+        --   auto = true,
+        -- },
 
         -- Video: the still, the paging-key scrub, and what `<CR>` does.
         video = {
@@ -514,6 +521,9 @@ return {
         -- in a scratch split, borrowed for every hover; a hover with no picture answers
         -- with one line.
         -- ocr_keys = { ocr = { "gO" } },
+        -- Fetch the commit a hover says is missing from the remote `origin`; borrowed only while
+        -- such a hover is up, the only way a commit hover touches the network.
+        -- git_keys = { fetch = { "gF" } },
 
         -- scroll_keys = { down = { "<M-PageDown>", "<C-Down>" }, up = { "<M-PageUp>", "<C-Up>" } },
         -- resize_keys = {
@@ -590,7 +600,19 @@ return {
       -- custom_handlers = {},
       -- Keymaps for fixed invocations (none by default): open_default and
       -- open_<handler key> (open_browser, open_split, ...), value is the lhs.
-      -- keymaps = {},
+      -- No keys are mapped by default; each name takes a lhs.
+      -- keymaps = {
+      --   open_default = nil, -- :Open (context-aware default)
+      --   open_browser = nil,
+      --   open_filemanager = nil,
+      --   open_manager = nil, -- older name of open_filemanager
+      --   open_split = nil,
+      --   open_vsplit = nil,
+      --   open_tab = nil,
+      --   open_terminal = nil,
+      --   open_image = nil,
+      --   open_notepad = nil,
+      -- },
 
       -- `filemanager` handler.
       -- filemanager = {
@@ -659,11 +681,48 @@ return {
       require("pickers").setup({
         -- Which picker engine runs. "snacks" instead of the default "auto" so every
         -- collection opens in the same UI regardless of what else is installed.
-        -- Values: "auto" | "telescope" | "fzf" | "snacks".
+        -- Values: "auto" | "telescope" | "fzf" | "snacks" | "native" (this plugin's own list).
         -- Default: "auto" (first available of telescope, fzf-lua, snacks).
         engine = "snacks",
         -- One-time "which CLI tools does this plugin want" popup on first setup().
         -- deps_popup = true,
+        -- The plugin's own list, used with `engine = "native"`; files, grep, smart, directories
+        -- and builtins go to `fallback`.
+        -- native = {
+        --   width = 0.8, -- share of the editor (0..1), or columns
+        --   height = 0.6, -- share of the editor (0..1), or lines
+        --   prompt = "top", -- "top" (best row right below it) | "bottom"
+        --   limit = 300, -- rows kept in order; further down is ordered as it is scrolled to
+        --   budget_ms = 6, -- a slice of filtering may take this long before keys get their turn
+        --   sync_ms = 300, -- <CR> waits this long for a list still being filtered
+        --   scheme = "default", -- scoring, as fzf's --scheme: "default" | "path"
+        --   fallback = "auto", -- "auto" | "telescope" | "fzf" | "snacks"
+        --   keys = {
+        --     down = { "<C-n>", "<Down>" },
+        --     up = { "<C-p>", "<Up>" },
+        --     page_down = { "<C-f>" },
+        --     page_up = { "<C-b>" },
+        --     mark = { "<Tab>" },
+        --     mark_up = { "<S-Tab>" },
+        --     confirm = { "<CR>" },
+        --     close = { "<Esc>" },
+        --     history_back = { "<C-Up>" }, -- only with history.enabled
+        --     history_forward = { "<C-Down>" },
+        --     layout = { "<M-p>" }, -- the next of `layouts`
+        --     menu = {}, -- the menu of the row, as a right click opens it
+        --   },
+        --   counter = true, -- "12/340" in the frame of the prompt
+        --   layout = "default", -- "default" (preview beside) | "vertical" (preview above) | "select"
+        --   layouts = { "default", "vertical", "select" },
+        --   select = { width = 0.5, height = 0.4 },
+        --   preview = {
+        --     width = 0.5, -- share of the list's width
+        --     height = 0.5, -- share of the list's height, in the "vertical" layout
+        --     max_bytes = 1048576, -- of a file, this much is read
+        --     max_line_len = 2000, -- of a line, this many bytes are shown
+        --     debounce_ms = 40, -- the first preview at once, a following one after this long
+        --   },
+        -- },
         -- snacks engine: double click in the preview jumps to the line (after a
         -- confirmation), right click in the preview or the list opens a context
         -- menu (split/tab, copy, gopath, copy/export the list); false: neither.
@@ -807,6 +866,7 @@ return {
         -- Fixed keymap fields. Each is an lhs or nil/false (off); `enable = false`
         -- turns the whole table off.
         keymaps = {
+          -- focus_list = nil, -- back into the prompt of an open list of the native engine
           -- enable = true,
           -- cwd_files = nil, -- find files in the cwd
           -- cwd_grep = "<leader>li", -- live grep in the cwd
@@ -1113,6 +1173,11 @@ return {
         -- Default: "auto" (first available, in that order).
         adapter = "native",
         -- adapter = "neotree",
+        -- The own tree (adapter = "native"): position, width, group_empty_dirs, icons and more
+        -- (docs/FEATURES/BACKENDS.md). nil = its defaults.
+        -- native = nil,
+        -- Decorators registered with this setup() (Filetree.Decorator[]).
+        -- decorators = nil,
         -- Show notifier.debug(...) messages (troubleshooting).
         -- debug = false,
         -- Hide common clutter (.git, node_modules, ...) from the tree.
@@ -1268,6 +1333,13 @@ return {
         -- Every feature is on by default except the few marked "opt-in" below; a
         -- feature table only needs `enabled = false` to switch one off.
         features = {
+          -- quickpick = { enabled = false, keymap = "<leader>;", keymap_cwd = "<leader>:" }, -- number the entries, open by number
+          -- term_run = { enabled = true, keymap = "<leader>." }, -- run the script under the cursor or type its path in a terminal
+          -- context_menu = { enabled = true, keymap = "<RightMouse>" }, -- right-click menu (ui.nvim)
+          -- file_clipboard = { keymap = "gy", preview_limit = 5 }, -- copy the files themselves to the OS clipboard
+          -- mdview_open = { enabled = false, keymap_open = "gM" }, -- markdown under the cursor in mdview.nvim
+          -- spotlight_node = { enabled = false, keymap = "<leader>sp" }, -- spotlight the node's name (spotlight.nvim)
+          -- sort_cycle = { enabled = false, keymap_cycle = "<leader>so", keymap_reverse = "<leader>sO" }, -- cycle the sort order
           -- layout_guard = { enabled = true, delay_ms = 50 },
           -- no_name_guard = { enabled = true }, -- redirect stray [No Name] editor windows to a real buffer
           -- The tree shares a sidebar slot with lib.nvim.ui.kit sidebars: opening one where
@@ -1581,6 +1653,8 @@ return {
           --   show_dirs = true,
           --   hl_group = "Comment",
           --   dir_async = true, -- use du / PowerShell for directory sizes
+          --   file_ttl_ms = 5000, -- how long a file's size is kept
+          --   dir_ttl_ms = 60000, -- how long a folder's size is kept
           -- },
           -- link_marker = {
           --   enabled = true,
@@ -1744,6 +1818,7 @@ return {
           --   },
           -- },
           -- marks = {
+          --   keymap_invert = "<leader>mi", -- invert the marks of all visible nodes
           --   enabled = true,
           --   indicator = "✓", -- shown before marked nodes
           --   hl_group = "DiagnosticOk",
@@ -2109,6 +2184,9 @@ return {
         -- sources. `:mksession` cannot carry the tree window. No-op without
         -- filetree.nvim or when the tree is closed at save time.
         -- restore_tree = true,
+        -- Reopen casedesk.nvim's reading copies (`:Log view`) shown in a window: log, time
+        -- column, range and filter. A no-op without casedesk.nvim.
+        -- restore_logviews = true,
 
         -- A sign in a tree view on every pinned file (decorator `pin` at
         -- lib.nvim.tree.registry, read by filetree.nvim's own tree). true: registered;

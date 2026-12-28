@@ -26,21 +26,19 @@ https://github.com/StefanBartl
 
 ## MS Office
 
-[ms office](./Bewerbung_Stefan_Bartl_3S.docx)
-
 [Pädagog_Kurzkonzept_Vorlage.docx](./Pädagog_Kurzkonzept_Vorlage.docx)
 
 ---
 
 ## Video
 
-[Rick Beato 1080p](./RickBeato_1080p.mp4)
+[Test clip 1080p](./test_1080p.mp4)
 
-[Rick Beato 720p](./RickBeato_720p.mp4)
+[Test clip 720p](./test_720p.mp4)
 
-[Rick Beato 360p](./RickBeato_360p.mp4)
+[Test clip 360p](./test_360p.mp4)
 
-[Leben_wir_in_einer_Simulation - Hochkant](./Leben_wir_in_einer_Simulation.mp4)
+[Test clip portrait](./test_portrait.mp4)
 
 ---
 

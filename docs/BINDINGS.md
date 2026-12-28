@@ -590,7 +590,7 @@ grep for `general_kitty_spacing` alone would not find it.
 | Augroup | Event(s) | Pattern | Action |
 | --- | --- | --- | --- |
 | `NoiceBufferMaps` | `FileType` | `noice*` | Set buffer-local Noice keymaps |
-| `CasedeskSlaNotify` | `FocusGained` | — | casedesk: re-check SLA clocks |
+| `CasedeskSlaNotify` | `FocusGained` | — | casedesk: re-check SLA clocks (workstation only, like the plugin) |
 
 ### Neotest — `lua/config/neotest/core/`
 

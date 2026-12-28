@@ -147,7 +147,14 @@ function Get-Plan([string] $Dir) {
 if ($LibraryOnly) { return }
 
 $ErrorActionPreference = 'Stop'
-if (($env:NVIM_MACHINE_ROLE + '') -ieq 'workstation') { Write-Output 'not on the workstation: no runner runs there'; exit 2 }
+# Private only when the role is empty or 'default'; any other value counts as the workstation (lua/machine.lua).
+$role = "$env:NVIM_MACHINE_ROLE".Trim().ToLowerInvariant()
+if ($role -and $role -ne 'default') {
+  if ($role -ne 'workstation') { Write-Output "unknown NVIM_MACHINE_ROLE '$env:NVIM_MACHINE_ROLE': treated as the workstation (valid: empty, 'default', 'workstation')" }
+  Write-Output 'not on the workstation: no runner runs there'
+  exit 2
+}
+# role guard ends here (TESTS/scripts/role_guard_spec.lua runs the script up to this line)
 if ($Action -eq 'status') {
   if (-not (Test-Path $Root)) { Write-Output "no runners: $Root"; exit 0 }
   foreach ($d in Get-ChildItem $Root -Directory | Where-Object { Test-RunnerService $_.FullName }) {

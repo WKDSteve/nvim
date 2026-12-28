@@ -52,8 +52,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Private only when the role is empty or 'default'; any other value counts as the workstation (lua/machine.lua).
 function Test-Workstation {
-  return "$env:NVIM_MACHINE_ROLE".Trim().ToLowerInvariant() -eq 'workstation'
+  $role = "$env:NVIM_MACHINE_ROLE".Trim().ToLowerInvariant()
+  return [bool] $role -and $role -ne 'default'
 }
 
 # The watchers that log into this folder, by the -OutFile of their command line (not this process: its own command
@@ -147,9 +149,11 @@ if ($Ensure -eq $Report) {
 }
 
 if (Test-Workstation) {
+  if ("$env:NVIM_MACHINE_ROLE".Trim() -ine 'workstation') { Write-Output "unknown NVIM_MACHINE_ROLE '$env:NVIM_MACHINE_ROLE': treated as the workstation (valid: empty, 'default', 'workstation')" }
   Write-Output 'window-guard: not on the workstation (a global window hook can read as an attack there)'
   exit 0
 }
+# role guard ends here (TESTS/scripts/role_guard_spec.lua runs the script up to this line)
 
 if ($Ensure) {
   $null = New-Item -ItemType Directory -Force -Path $LogDir

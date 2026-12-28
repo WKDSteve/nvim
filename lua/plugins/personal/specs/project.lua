@@ -127,6 +127,11 @@ return {
         -- Repositories to track ("owner/name"). Empty by default; in remote mode (below)
         -- the list is the data repository's config.json, not this option.
         -- repos = {},
+        -- Repositories found through `watch_users` that are not tracked: "owner/name" or a name alone,
+        -- `*` for any run of characters. Never applies to `repos`.
+        -- watch_exclude = nil,
+        -- Track forks found through `watch_users` (unset: true). Never applies to `repos`.
+        -- watch_forks = nil,
         -- Where the history lives: the private data repository whose GitHub
         -- Actions workflow collects once a day (github_stats.nvim's remote mode).
         -- Every machine only clones it (stdpath("data")/github_stats.nvim-vault)
@@ -328,6 +333,16 @@ return {
     --   keymap_opts = {
     --     silent = true,
     --     noremap = true,
+    --     nowait = false, -- true: fire at once, without waiting for a longer mapping
+    --   },
+    --   -- Per provider: `base_url` moves it to another host (GitHub Enterprise, self-hosted
+    --   -- GitLab or Forgejo); "" = the public host (env REPOSCOPE_<NAME>_BASE_URL does the
+    --   -- same). `send_token`: the token goes to the public host only; true also sends it to
+    --   -- that base_url (https only).
+    --   providers = {
+    --     github = { base_url = "", send_token = false },
+    --     gitlab = { base_url = "", send_token = false },
+    --     codeberg = { base_url = "", send_token = false },
     --   },
     --   -- Prompt-buffer keymaps; `false` or "" disables an action, a list maps several keys.
     --   prompt_keymaps = {
@@ -455,6 +470,9 @@ return {
       -- out_dir = "docs/map",
       -- Directory (relative to the root) scanned for auto-derived test coverage.
       -- tests_dir = "TESTS",
+      -- Keep the per-file extraction results under stdpath("cache")/docmap/scan, so an
+      -- unchanged file is not read again (env DOCMAP_SCAN_CACHE overrides: "off" or a folder).
+      -- scan_cache = true,
       -- Name of the map command and of the editor-side map browser.
       -- command_name = "DocMap",
       -- browse_command_name = "DocBrowse",
@@ -921,6 +939,9 @@ return {
     -- below lists every option with its default. Lists replace the default,
     -- name-keyed tables (`sla`, `state_verbs`, `keymaps`, ...) merge key by key.
     "WKDSteve/casedesk.nvim",
+    -- Case work happens on the workstation only; anywhere else neither the commands nor the SLA watcher (and its
+    -- deadline notifications) are wanted.
+    enabled = require("machine").is("workstation"),
     lazy = false,
     -- ui.nvim: casedesk.ui requires ui.kit at module load -- setup() fails
     -- without it, no fallback. ui.nvim is already loaded eagerly; the entry
@@ -1002,6 +1023,26 @@ return {
         -- An absence is written as `away` up to this long; beyond it (a night, a weekend with
         -- Neovim open) it is written as `unknown`.
         -- max_away_minutes = 120,
+        -- `:Cases worklog blocks`: a ticket post without time away before it stands for a
+        -- block of this length (0: none).
+        -- post_minutes = 10,
+        -- `:Cases worklog check` takes a post this far beside a calendar block as inside it.
+        -- check_tolerance_minutes = 2,
+        -- A case whose booked and calendar sums differ by more is marked.
+        -- booked_threshold_minutes = 30,
+        -- Hand the measured time to the tasks calendar (`tasks_calendar`) at the first start
+        -- of a day and when Neovim ends; `:Cases worklog sync` always works.
+        -- sync = true,
+        -- The last this many days (today included) every sync delivers, 1..60.
+        -- sync_days = 7,
+        -- Where `:Cases report month` writes the monthly reports; nil = `Zeit/REPORTS` of the
+        -- tricentis-vault under $REPOS_DIR, when there is one.
+        -- report_dir = nil, -- string|nil
+        -- At the first start in a new month, work out the report of the month before when missing.
+        -- report_auto = true,
+        -- From this difference in minutes (by amount) a day, case or month of the time report is
+        -- marked `over`.
+        -- report_threshold_min = 30,
       },
 
       -- Standard wordings: `:Cases clipboard <key>` copies them, `:Cases wordings <key>` opens
@@ -1075,6 +1116,25 @@ return {
       -- default_area = "SAP",
       -- Per-machine usage journal ordering `<Tab>` completion; deliberately not under repo_root.
       -- usage_path = "<stdpath('data')>/casedesk/usage.json",
+      -- One color in mdview.nvim's bars for the open files of one case (labelled with area and
+      -- case number, never the title). Needs mdview.nvim with `register_buffer_group`.
+      -- mdview_buffer_groups = true,
+      -- The vault whose calendar gets the time (`:Tricentis pto`, the worklog sync): `vault`
+      -- (folder), `area`, `cli` (argv prefix, default `tasks` on the PATH). Without vault and
+      -- area nothing is handed over.
+      -- tasks_calendar = nil, -- { vault = "<dir>", area = "<area>", cli = { ... } }
+      -- Fallbacks for the fields `tasks_calendar` does not set.
+      -- pto_tasks_vault = nil, -- string|nil
+      -- pto_tasks_area = nil, -- string|nil
+      -- pto_tasks_cli = nil, -- string[]|nil
+      -- Enlarge images before tesseract reads them: true = 2x, a number above 1 up to 8 = that
+      -- factor, false = never; nil leaves it to images.nvim's `ocr.upscale`. `--upscale` for one run.
+      -- ocr_upscale = nil, -- boolean|number|nil
+      -- The link library `:Case cite` takes its pages from, relative to repo_root.
+      -- cite_library = "Notes/DocLinks.md",
+      -- Computers `:Case cite` reads pages from without asking; another one only after a yes.
+      -- A list: setting it replaces the default.
+      -- cite_hosts = { "docs.tricentis.com" },
 
       -- Case layout.
       --
@@ -1213,6 +1273,9 @@ return {
       -- How a check reports breaches: "summary" (one message), "dashboard" (open
       -- :Cases sla dashboard on the first one of a session) or "each" (one per clock).
       -- sla_notify_style = "summary",
+      -- The first check of a session opens `:Cases sla dashboard` when a clock is under the
+      -- warning threshold. "auto" (only on the workstation) | true | false. Default: false.
+      -- sla_start_dashboard = false,
       -- `:Cases stale` idle threshold per priority, in days.
       -- sla_stale_days = { ["1"] = 1, ["2"] = 2, ["3"] = 5, ["4"] = 10 },
       -- Idle threshold for a case without a parseable priority.
@@ -1959,6 +2022,9 @@ return {
       -- `:Case activity` condenses the Virtual Agent chat of a CS stream (each answer under its
       -- question, no greetings); false files the chat as it was copied.
       -- activity_condense_chat = true,
+      -- `:Case activity read` writes actor, kind and time of an entry as one Markdown heading
+      -- instead of three lines.
+      -- activity_read_headings = false,
       -- Which engine the `:Case activity` translation uses: `"language"`
       -- (`language.nvim`, no AI) or `"ai"` (only through the `casedesk.ai`
       -- facade: data class `kunde`, its gate, allow-list and audit line).
@@ -2201,6 +2267,11 @@ return {
       --   --   help = "g?",
       --   --   icon = "<C-e>", -- pick an icon
       --   -- },
+      --   -- Buffer-local keys of the plan view (`:Tasks plan`): `follow` opens the plan or
+      --   -- task named under the cursor.
+      --   -- plan = {
+      --   --   follow = "<CR>",
+      --   -- },
       --   -- Buffer-local keys of the learning tree view (`:Tasks learn`); false = none by default.
       --   -- learning = {
       --   --   cycle = false,
@@ -2320,9 +2391,32 @@ return {
       --   "keep"             = immer stehen lassen (Ausgabe bleibt, `open` startet neu)
       -- on_exit = "close",
 
-      -- Name des Terminals, das toggle()/open() ohne Name und ohne Count nehmen. `3<A-h>` oeffnet
-      -- das Terminal "3". Default: "main".
+      -- Name of the first terminal of a project (number 1): what open() without a name and a count
+      -- means. A toggle without them is about the terminal in use (the one under the cursor, else the
+      -- one used last, else the running one with the lowest number) and starts this one only when none
+      -- runs. Default: "main".
       -- default_name = "main",
+
+      -- The bar with the name and the numbers of the project's terminals:
+      -- `main ──── 1  [2]  3*  4x  + ?` (`[ ]` the one shown, `*` new output, `x` ended, `^` a pane,
+      -- `+` a new one, `?` the overview).
+      -- tabs = {
+      --   enable = true,
+      --   float = true,      -- in the frame of a float (without a top frame line: in its winbar)
+      --   winbar = true,     -- in the winbar of a split, vsplit and tab; an own winbar stays
+      --   show_name = true,
+      --   show_hints = true, -- the `+ ?`
+      --   symbols = {
+      --     active_left = "[",
+      --     active_right = "]",
+      --     output = "*", -- printed something since you left it
+      --     exited = "x", -- its job has ended
+      --     pane = "^", -- a pane of tmux or WezTerm
+      --     left = "‹", -- there are more on this side
+      --     right = "›",
+      --     ellipsis = "…",
+      --   },
+      -- },
 
       -- Fensteroptionen, die bei TermOpen lokal auf jedes Terminal-Fenster gesetzt werden.
       -- window_options = {
@@ -2364,9 +2458,11 @@ return {
       -- gar nichts. Ein falscher Aktionsname wird gemeldet.
       keymaps = {
         -- preset = true,
-        -- Terminal umschalten (n + t). Mit Count: `3<A-h>` = Terminal "3". Default: "<A-h>".
+        -- Toggle the terminal in use (n + t). With a count: `3<A-h>` = the terminal with number 3,
+        -- whatever its name (`main` is 1; created when there is none). Default: "<A-h>".
         -- toggle = "<A-h>",
-        -- Terminal-Modus verlassen (Terminal-Normal). Default: { "<Esc>", "<C-c>" }.
+        -- Leave terminal mode. Default: { "<Esc>" }; <C-c> is not bound, it reaches the shell as
+        -- its interrupt.
         -- normal_mode = { "<Esc>" },
         -- Copy the whole terminal buffer (scrollback and screen) to the clipboard
         -- (terminal mode). Default: "<C-S-c>".
@@ -2374,6 +2470,15 @@ return {
         -- Plugin tippt `cls` / `clear` ins Terminal (nur Terminal-Modus). Default: false, denn
         -- <C-l> erreicht die Shell und leert dort den Bildschirm wie in jedem Terminal.
         -- clear = false,
+
+        -- Between the terminals of a project: only in the terminals of this plugin (n + t); `new`
+        -- also in normal mode everywhere else, as long as nothing else is mapped on its key.
+        -- A key that a global action has stays with that one. Defaults:
+        -- new = "<A-+>",       -- a new terminal with the next free number
+        -- next = "<A-n>",      -- the next number, in the same window
+        -- prev = "<A-p>",
+        -- ["goto"] = "<A-%d>", -- number 1 to 9; %d is the digit (option goto = "<A-%d>", a Lua keyword)
+        -- overview = "<A-?>",  -- number, name and state of each; a digit goes there, x closes
 
         -- Fensterwechsel aus dem TERMINAL-Modus heraus: hier AUS (false), gewuenscht ist der
         -- Wechsel nur im Normal-Modus. Defaults waeren <C-h> <C-j> <C-k>; window_right ist
@@ -2392,9 +2497,10 @@ return {
         nav_right = "<C-l>",
 
         -- Cheatsheet der Shell, die das Terminal laeuft (`:Terminal cheat`), im Normal- und im
-        -- Terminal-Modus. Default: false (nur der Befehl). Nochmal gedrueckt schliesst es. Vorschlag,
-        -- falls gewuenscht: "<A-?>".
-        -- cheatsheet = "<A-?>",
+        -- Terminal-Modus. Default: false (nur der Befehl). Nochmal gedrueckt schliesst es.
+        -- Not "<A-?>" (the overview would lose its key) and not "<A-c>" (filetree.nvim's
+        -- tree_toggle has it here).
+        -- cheatsheet = false,
       },
 
       -- Fensterwechsel ueber den Neovim-Rand hinaus: ist in der Richtung kein Fenster mehr, fokussiert
@@ -2463,8 +2569,8 @@ return {
       --   shells = {},
       -- },
 
-      -- Den Befehl `:Terminal` registrieren (toggle open hide close pin adopt list cheat send run).
-      -- Default: true.
+      -- Register the command `:Terminal` (toggle open new next prev overview hide close pin adopt
+      -- output list repos cheat send run). Default: true.
       -- commands = true,
 
       -- "Terminal here" on a node of a tree view (filetree.nvim's own tree reads it from
@@ -2474,12 +2580,14 @@ return {
       -- tree = true,
 
       -- COMMANDS AND KEYMAPS (reference, from terminal.nvim's docs/BINDINGS.md).
-      -- Keymaps (keymaps.<action>): <A-h> toggle (count picks terminal N),
-      -- <Esc> leave terminal mode, <C-S-c> copy buffer, <C-h> / <C-j> / <C-k>
-      -- window left / down / up (here off); clear, window_right, nav_*,
-      -- cheatsheet off by default.
-      -- :Terminal [sub] (unless commands = false; bare = toggle the default
-      --   terminal): toggle, open, hide, close, pin, adopt, list, cheat, send, run.
+      -- Keymaps (keymaps.<action>): <A-h> toggle (count picks terminal number N),
+      -- <A-+> new, <A-n> / <A-p> next / previous, <A-1>..<A-9> goto, <A-?> overview (these in the
+      -- plugin's terminals; new also in normal mode), <Esc> leave terminal mode, <C-S-c> copy
+      -- buffer, <C-h> / <C-j> / <C-k> window left / down / up (here off); clear, window_right,
+      -- nav_*, cheatsheet off by default.
+      -- :Terminal [sub] (unless commands = false; bare = toggle the terminal in use): toggle,
+      --   open, new, next, prev, overview, hide, close, pin, adopt, output, list, repos, cheat,
+      --   send, run.
     },
   },
 

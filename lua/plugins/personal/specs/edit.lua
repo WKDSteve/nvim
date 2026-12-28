@@ -316,7 +316,14 @@ return {
       -- ALL-mode: snapshot every file before applying so :ReplaceUndo can restore it.
       -- checkpoint = false,
       -- Callbacks around the apply pipeline; each key takes a function or a list.
-      -- hooks = {}, -- { before_apply?, after_apply?, before_write?, after_write? }
+      -- Lua callbacks around the apply pipeline; each takes a function or a list of functions.
+      -- Only `before_apply` can veto: returning false skips the file.
+      -- hooks = {
+      --   before_apply = nil, -- fun(ctx: table)
+      --   after_apply = nil,
+      --   before_write = nil,
+      --   after_write = nil,
+      -- },
       -- Overrides for the message templates (string.format), merged key by key
       -- over the built-in ones; the defaults are shown below.
       -- messages = {
@@ -563,6 +570,11 @@ return {
           --     enable = true,
           --     servers = { "harper_ls", "ltex" },
           --   },
+          --   -- The persistent sidecar ("cspell_server" in `buffer`): how long one check may take.
+          --   cspell_server = { timeout_ms = 6000 },
+          --   -- true: the codespell/cspell configuration of the checked project counts. It is
+          --   -- somebody else's file, and cspell can run code from it.
+          --   trust_project_config = false,
           --   -- Escape hatch for a spellchecker CLI without a bundled adapter: add
           --   -- "custom" to `providers.cwd` and set cmd/parse. Mirrors translate.custom.
           --   custom = nil, -- { cmd = function(scope, cfg) ... end, parse = function(out, base) ... end }
@@ -626,13 +638,12 @@ return {
           -- User-supplied session wordlists, applied like programming_dict but
           -- independent of it and of `spelllang`:
           -- { ["my-list"] = { "word1", ... } }. Here: Tricentis/TOSCA support
-          -- vocabulary from casedesk.spell_wordlists (casedesk.nvim). Loaded
-          -- unconditionally: language.nvim compiles all lists in one go (a few
-          -- ms for ~300 words), so gating them behind machine.is("workstation")
-          -- buys nothing. That only holds since language.nvim ad355be -- one
-          -- `:spellgood!` per word, as before, was 1.2 s of frozen UI per start.
+          -- vocabulary from casedesk.spell_wordlists (casedesk.nvim), which is
+          -- only there on the workstation (its spec is `enabled` there alone).
           -- Default: {}.
-          extra_wordlists = require("casedesk.spell_wordlists"),
+          extra_wordlists = require("machine").is("workstation") and require(
+            "casedesk.spell_wordlists"
+          ) or {},
           -- dictionary = {
           --   -- Persistent ignore list.
           --   ignore_file = vim.fn.stdpath("state") .. "/language/spell_ignore.txt",
@@ -675,6 +686,8 @@ return {
         -- <leader>l* (LSP/language) bindings; <leader>t* itself is already all
         -- tab-navigation here.
         translate = {
+          -- Pause between the requests of one call, in ms; nil = the engine's own (google/shell 300, others 0).
+          -- block_pause_ms = nil,
           -- "google"|"deepl"|"shell"|<custom key>.
           -- engine = "google",
           -- Engine fallback chain (graceful degradation).
@@ -697,6 +710,16 @@ return {
             -- { EN = "<leader>te", DE = "<leader>td" }. A count cannot carry
             -- the language on an operator, hence a key per language.
             -- to = {},
+            -- The keys inside the interactive window (`:Translate!`): per action a key, a list of
+            -- keys or false; `window = false` binds none.
+            -- window = {
+            --   close = { "q", "<Esc>" }, -- normal mode
+            --   close_insert = "<C-c>", -- insert mode
+            --   retarget = "<C-l>",
+            --   reverse = "<C-r>",
+            --   history = "<C-h>",
+            --   copy = "<C-y>",
+            -- },
           },
           -- Target language for anything that does not name one explicitly.
           -- "DE" instead of the default nil (= prompt). **This also changes
@@ -726,6 +749,7 @@ return {
           -- },
           -- translate_markdown(): the Markdown-safe document translation (docs/FEATURES/TRANSLATE.md).
           -- markdown = {
+          --   cache_dir = nil, -- folder of the cache file instead of stdpath("cache")/language.nvim
           --   concurrency = 3, -- requests in flight at once
           --   max_chars = 3000, -- masked bytes per request (units are batched up to this)
           --   disk_cache = true, -- keep translated units in stdpath("cache")/language.nvim across sessions
@@ -786,6 +810,9 @@ return {
         -- tree's menu and action list; { key = { check = "<lhs>", translate = "<lhs>" } }:
         -- on those keys in the tree buffer as well; false: not offered.
         -- tree = true,
+        -- A transcript media.nvim has just written: one message names the `:Translate` command
+        -- for it. Never translates by itself. false: not offered.
+        -- media = true,
 
         -- COMMANDS AND KEYMAPS (reference, from language's docs/BINDINGS.md).
         -- :Spellcheck [lang] [buffer|visible|cwd|path=<p>|clear|refresh]
@@ -947,6 +974,7 @@ return {
         --   strike = true, -- ~~strike~~
         --   comments = true, -- <!-- a comment on one line --> is dimmed
         --   math = true, -- $x$ and $$x$$ on one line: the dollars go, the formula is coloured
+        --   math_blocks = true, -- a `$$` ... `$$` block over several lines (needs `math`)
         --   footnotes = true, -- [^id] references and [^id]: definitions lose the brackets and the caret
         -- },
       },
@@ -1097,6 +1125,10 @@ return {
       -- Blockquote colors; a fixed VS Code-style green, independent of the
       -- colorscheme. `false` for marker_fg/text_fg derives them from it instead.
       -- blockquote_hl = {
+      --   link = nil, -- highlight group both marker and text link to; overrides every other field
+      --   fg = nil, -- marker color; used only with marker_fg = false
+      --   marker_bold = nil, -- boolean; unset = not bold
+      --   marker_italic = nil, -- boolean; unset = not italic
       --   marker_fg = "#6A9955", -- the `>` token
       --   text_fg = "#7EE787", -- text after `>`
       --   text_bg = "dimm", -- quoted text gets a dimmed bg derived from marker_fg
@@ -1134,6 +1166,8 @@ return {
 
       -- Highlights for inline code in fenced blocks.
       -- fenced_fix = {
+      --   enable_ts = true, -- repair the treesitter highlight groups
+      --   enable_legacy = true, -- repair the legacy `markdownCode*` groups
       --   -- Candidate groups for inline `code`; the first that exists wins.
       --   inline_base_hl = { "DiagnosticWarn", "Special", "Constant", "String" },
       --   inline_style = { italic = false, bold = false },

@@ -33,7 +33,8 @@ vim.g.lib_nvim_deps_disable_first_run = true
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
   local repo = "https://github.com/folke/lazy.nvim.git"
-  vim.fn.system({ "git", "clone", "--filter=blob:none", repo, "--branch=stable", lazypath })
+  -- pcall: without any git, vim.fn.system() throws; the check below says what is missing
+  pcall(vim.fn.system, { "git", "clone", "--filter=blob:none", repo, "--branch=stable", lazypath })
 end
 vim.opt.rtp:prepend(lazypath)
 
@@ -57,7 +58,7 @@ local libpath = require("plugins.personal.core.utils").local_dev("lib.nvim")
 local lsppath = require("plugins.personal.core.utils").local_dev("lsp.nvim")
   or (vim.fn.stdpath("data") .. "/lazy/lsp.nvim")
 if not vim.uv.fs_stat(libpath) then
-  vim.fn.system({
+  pcall(vim.fn.system, {
     "git",
     "clone",
     "--filter=blob:none",
@@ -65,6 +66,36 @@ if not vim.uv.fs_stat(libpath) then
     libpath,
   })
 end
+
+-- A fresh machine without network or git: stop with what is missing instead of "module not
+-- found" further down. Neovim then runs bare; nothing is retried until the next start.
+local missing, commands = {}, {}
+if not vim.uv.fs_stat(lazypath .. "/lua/lazy/init.lua") then
+  missing[#missing + 1] = "lazy.nvim"
+  commands[#commands + 1] = ('git clone --filter=blob:none --branch=stable %s "%s"'):format(
+    "https://github.com/folke/lazy.nvim.git",
+    lazypath
+  )
+end
+if not vim.uv.fs_stat(libpath .. "/lua/lib/nvim") then
+  missing[#missing + 1] = "lib.nvim"
+  commands[#commands + 1] = ('git clone --filter=blob:none %s "%s"'):format(
+    "https://github.com/WKDSteve/lib.nvim.git",
+    libpath
+  )
+end
+if #missing > 0 then
+  vim.notify(
+    ("Config not loaded, missing: %s (clone failed: no network or no git?).\n"):format(
+      table.concat(missing, ", ")
+    )
+      .. "Get both working and restart Neovim, or clone by hand (remove an incomplete folder first):\n  "
+      .. table.concat(commands, "\n  "),
+    vim.log.levels.ERROR
+  )
+  return
+end
+
 vim.opt.rtp:prepend(libpath)
 -- lazy.nvim installs its own module loader that does not search runtimepath
 -- entries we add here, so during the plugin spec-import phase `require("lib.*")`

@@ -261,6 +261,7 @@ return {
     --   tabline-style, tabline-styles, kit-preset, kit-presets,
     --   kit-playground, modules, progress, status, help (bare :UI opens the
     --   option float).
+    -- :Theme [{name}] -- shortcut for `:UI theme [{name}]`.
   },
 
   {
@@ -638,6 +639,7 @@ return {
         --     wheel_in = "<M-ScrollWheelUp>",
         --     wheel_out = "<M-ScrollWheelDown>",
         --     drag = "<MiddleMouse>", -- the press; its drag and release events are derived from it
+        --     load = "<CR>", -- in the zen window: ask for a picture from the net that stands as its address
         --     -- Selecting a part: drag with `select_drag`, or `select` and then hjkl/HJKL,
         --     -- <CR> opens, <Esc> drops. The part opens in a zen window stacked on this
         --     -- one; `back` returns to it, q closes the whole stack.
@@ -901,6 +903,13 @@ return {
         -- deps_popup = true,
 
         browser = {
+          -- A folder the case icon of the group bar opens the file explorer in (e.g. "~/Cases"); nil = no icon.
+          -- case_dir = nil,
+          -- Show the preview in another language (e.g. "en"; needs language.nvim, whose engine gets the text).
+          -- display_lang = nil,
+          -- display_lang_source = nil, -- source language of the buffer; nil = the engine detects it
+          -- display_lang_engine = nil, -- nil = the engine configured in language.nvim
+          -- transform = nil, -- fun(lines, ctx, cb): async hook between buffer and preview, same number of lines back
           -- "default" = your normal browser as a new tab (no programmatic
           -- close); "isolated" = a separate mdview browser profile/window
           -- (auto-close works, no extensions).
@@ -965,6 +974,10 @@ return {
           -- buffer_bar = false,
           -- A bar of the Neovim tabs, each with its buffers (`:MDView groupbar`); false leaves it out.
           -- group_bar = true,
+          -- Same color strip in the bars for files that belong together: false (only providers) |
+          -- "project" (per repository) | a list of folders (each direct subfolder is a group) |
+          -- function(path) -> { key, label } | "off" (no colors at all, providers included).
+          -- buffer_colors = false,
           -- Reload the buffer in front when its file changes on disk behind Neovim's back (Claude, a
           -- formatter, git); a buffer with unsaved changes is never touched.
           -- auto_reload = true,
@@ -1021,7 +1034,9 @@ return {
 
         -- Opt-in keymaps: mdview maps nothing unless a lhs is set here (see
         -- docs/BINDINGS.md#keymaps); `write` = `:MDView write toggle`.
-        -- keymaps = {},
+        -- keymaps = {
+        --   write = nil, -- lhs for `:MDView write toggle`; nil/false maps nothing
+        -- },
 
         -- One relay + one preview tab for all Neovim instances; off = each instance
         -- runs its own relay and tab (docs/FEATURES/SHARED_RELAY.md).
@@ -1285,6 +1300,7 @@ return {
 
       -- `<leader>M` group; each key accepts a string, a list, or false.
       keymaps = {
+        -- enable = nil, -- false binds nothing, the family's spelling of preset = false
         -- false binds nothing at all. Equals the default, set explicitly.
         preset = true,
         -- probe = "<leader>Mp",

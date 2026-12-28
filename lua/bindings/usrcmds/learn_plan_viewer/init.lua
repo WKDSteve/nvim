@@ -129,11 +129,16 @@ local function open_week(n)
     { desc = "Lernplan: Woche im Browser öffnen (mdview.nvim)" }
   ))
 
+  -- A hidden week buffer comes back here again: replace its handlers, do not stack them.
+  local group = vim.api.nvim_create_augroup("LearnPlanViewer", { clear = false })
+  vim.api.nvim_clear_autocmds({ group = group, buffer = bufnr })
   vim.api.nvim_create_autocmd("BufWritePost", {
+    group = group,
     buffer = bufnr,
     callback = statusline.invalidate,
   })
   vim.api.nvim_create_autocmd("BufWipeout", {
+    group = group,
     buffer = bufnr,
     once = true,
     callback = function()
@@ -145,7 +150,11 @@ end
 function M.enable()
   usercmd.create("LearnPlanViewer", function(args)
     local fargs = args.fargs
-    if fargs[1] == "week" and fargs[2] then
+    if #fargs > 2 or (fargs[1] and fargs[1] ~= "week") then
+      notify.error("Aufruf: :LearnPlanViewer [week N]")
+      return
+    end
+    if fargs[2] then
       -- A non-numeric argument gives nil; open_week's valid_week() guard reports it.
       open_week(tonumber(fargs[2]) --[[@as integer]])
       return

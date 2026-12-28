@@ -1,0 +1,36 @@
+name: spec-options
+
+# Once a day: does `main` of every public own plugin offer an option that its install spec does not name? A finding
+# turns only this run red; no push of a plugin is held back. casedesk and my are private and stay with the local run
+# (TESTS/spec_options_spec.lua), which checks them too.
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: install specs name every option
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: rhysd/action-setup-vim@6bdd3f21930f4d3603cae241f2addd0df566dad8 # v1.6.2
+        with:
+          neovim: true
+          version: stable
+      - name: Fetch main of the public plugins
+        run: |
+          mkdir -p "$RUNNER_TEMP/repos"
+          python3 scripts/spec-options/fetch.py . "$RUNNER_TEMP/repos" --omit casedesk,my
+      - name: Audit
+        # Also after a failed fetch: the gaps of the plugins that are there are worth seeing.
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/spec-options/audit.py . "$RUNNER_TEMP/repos" \
+            --lib "$RUNNER_TEMP/repos/lib.nvim" --omit casedesk,my --require-checkouts --strict --deadline 600

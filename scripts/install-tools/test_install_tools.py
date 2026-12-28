@@ -307,6 +307,12 @@ class WorkstationTest(unittest.TestCase):
             shutil.rmtree(root)
         self.assertEqual(it.skip_reason(tools["whisper-cli"]), "workstation: ai family")
 
+    def test_only_an_empty_or_default_role_is_private(self):
+        for value in (None, "", "  ", "default", " Default "):
+            self.assertFalse(it.locked_role(value), repr(value))
+        for value in ("workstation", " WorkStation ", "wrkstation", "private", "x"):
+            self.assertTrue(it.locked_role(value), repr(value))
+
     def test_main_does_not_refuse_on_the_workstation(self):
         old = os.environ.get("NVIM_MACHINE_ROLE")
         os.environ["NVIM_MACHINE_ROLE"] = "workstation"

@@ -150,7 +150,7 @@ end
 ---The table `build()` returns (mirrors `RA.Telemetry.LazyOpts`).
 ---@class Config.Telemetry.Built
 ---@field plugins table<string, Config.Telemetry.PluginOpts>
----@field lib_nvim table|false   # { profile_args?, timing? }, or false when lib.nvim is excluded
+---@field lib_nvim table|false   # { profile_args?, timing?, deep?, factories? }, or false when lib.nvim is excluded
 ---@field extra Config.Telemetry.ExtraTarget[]
 ---@field export { dir: fun(): string|nil, exclude: string[] }   # where `:RATelemetry export-all` writes without an argument, and what it leaves out
 ---@field retention_days integer   # days of per-day timing every instance keeps
@@ -177,17 +177,22 @@ function M.machine_folder()
   return host ~= "" and host or "PC"
 end
 
----Where `:RATelemetry export-all` writes without an argument: the vault archive
----`$REPOS_DIR/tasks-vault/_Telemetry/<machine>/<YYYY-MM-DD>` (`M.machine_folder`). nil (the command then wants an
----argument, as it always did) without `REPOS_DIR` or without the vault: a target that would create the vault by
----itself is no target.
+---Where `:RATelemetry export-all` writes without an argument: `<vault>/<machine>/<YYYY-MM-DD>`
+---(`M.machine_folder`). The vault is `$TELEMETRY_VAULT`, without it `$REPOS_DIR/tasks-vault/_Telemetry`. nil (the
+---command then wants an argument, as it always did) without either variable or when the folder is not there: a target
+---that would create the vault by itself is no target, and a set `TELEMETRY_VAULT` never falls back to another place.
 ---@return string|nil
 function M.export_dir()
-  local repos = vim.env.REPOS_DIR
-  if not repos or repos == "" then
-    return nil
+  local archive = vim.env.TELEMETRY_VAULT
+  if archive and archive ~= "" then
+    archive = vim.fs.normalize(archive)
+  else
+    local repos = vim.env.REPOS_DIR
+    if not repos or repos == "" then
+      return nil
+    end
+    archive = vim.fs.normalize(repos) .. "/tasks-vault/_Telemetry"
   end
-  local archive = vim.fs.normalize(repos) .. "/tasks-vault/_Telemetry"
   if vim.fn.isdirectory(archive) == 0 then
     return nil
   end
@@ -242,6 +247,19 @@ function M.build(opts)
     lib_nvim = {
       profile_args = opts.lib_profile_args or nil,
       timing = opts.lib_timing or nil,
+      -- also lib.nvim's own modules (namespace "lib.nvim.modules"), not only the require("lib") facade
+      deep = true,
+      -- Objects of these lib.nvim factories are measured per class (methods and closures, never per instance).
+      -- The list is what plugins call directly; none of them builds an object per keystroke.
+      factories = {
+        -- not new_with_counter: it wraps the handle of `new`, a call would count twice
+        ["lib.nvim.debounce"] = { "new" },
+        ["lib.nvim.debounce.buffer"] = { "new" },
+        ["lib.lua.memo.lru"] = { "new" },
+        ["lib.lua.memo.memo"] = { "memoize", "memoize2" },
+        ["lib.nvim.patterns.throttle"] = { "new" },
+        ["lib.nvim.hooks"] = { "new" },
+      },
     }
   end
 

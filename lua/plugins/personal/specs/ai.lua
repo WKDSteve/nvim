@@ -244,6 +244,15 @@ return {
         --   report = false,
         --   host = false,
         -- },
+        -- Folders with more agent presets as Markdown files (`<name>.md` or `<name>/SKILL.md`,
+        -- frontmatter + system prompt); `agents` wins on a clash, `~` is expanded. Empty = none.
+        -- agent_dirs = {},
+        -- ai-desktop only: `project = true` names the current buffer's project in a request, and
+        -- ai-desktop puts its AGENTS.md (else CLAUDE.md) and USER.md ahead of the system text. Off:
+        -- those files instruct the model and go to a cloud model too when ai-desktop routes there.
+        -- ai_desktop = {
+        --   project = false,
+        -- },
 
         -- COMMANDS AND KEYMAPS (reference, from ai.nvim's docs/BINDINGS.md).
         -- Keymaps (under keymaps.prefix; default prefix <leader>a, here

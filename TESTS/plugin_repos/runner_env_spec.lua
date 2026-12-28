@@ -1,5 +1,5 @@
 -- TESTS/plugin_repos/runner_env_spec.lua -- scripts/runner_env.ps1: the .env of a runner gets the longer wait
--- for its worker and the cargo job limit, without touching what is already there.
+-- for its worker, the cargo job limit and the faster start of Go programs, without touching what is already there.
 
 ---@param path string
 ---@return string
@@ -37,18 +37,19 @@ return function(H)
   local own = vim.fs.joinpath(root, "own", ".env")
   local set = vim.fs.joinpath(root, "set", ".env")
   local set_by_hand = "CARGO_BUILD_JOBS=2\nGITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=600\n"
-    .. "ACTIONS_RUNNER_HOOK_JOB_COMPLETED=C:\\own\\hook.ps1\n"
+    .. "ACTIONS_RUNNER_HOOK_JOB_COMPLETED=C:\\own\\hook.ps1\nGODEBUG=madvdontneed=1\n"
   write(hooked, hook)
   write(own, "GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=120\n")
   write(set, set_by_hand)
   -- our job-completed hook of before 2026-11-27: its line goes, the rest stays
   local retired = vim.fs.joinpath(root, "retired", ".env")
-  local retired_keep = "GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=300\nCARGO_BUILD_JOBS=4\n"
+  local retired_keep =
+    "GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=300\nCARGO_BUILD_JOBS=4\nGODEBUG=asyncpreemptoff=1\n"
   write(
     retired,
     "GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=300\n"
       .. "ACTIONS_RUNNER_HOOK_JOB_COMPLETED=C:\\cfg\\scripts\\runner_job_completed.ps1\n"
-      .. "CARGO_BUILD_JOBS=4\n"
+      .. "CARGO_BUILD_JOBS=4\nGODEBUG=asyncpreemptoff=1\n"
   )
   -- A folder where the file belongs: neither readable nor writable as a file, and it comes first.
   vim.fn.mkdir(vim.fs.joinpath(root, "broken", ".env"), "p")
@@ -104,14 +105,17 @@ return function(H)
   eq(code, 1, "-Check fails while a .env lacks a setting")
   ok(
     said:find(
-      "missing  hooked lacks GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT, CARGO_BUILD_JOBS in",
+      "missing  hooked lacks GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT, CARGO_BUILD_JOBS, GODEBUG in",
       1,
       true
     ),
     said
   )
   ok(said:find("missing  empty lacks", 1, true), "a runner without .env lacks everything")
-  ok(said:find("missing  own lacks CARGO_BUILD_JOBS in", 1, true), "names only what is missing")
+  ok(
+    said:find("missing  own lacks CARGO_BUILD_JOBS, GODEBUG in", 1, true),
+    "names only what is missing"
+  )
   ok(said:find("ok       set", 1, true), "a .env set by hand is ok")
   eq(read(hooked), hook, "-Check writes nothing")
 
@@ -125,12 +129,13 @@ return function(H)
     ),
     "a new .env gets no job-completed hook"
   )
-  local lines = "GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=300\nCARGO_BUILD_JOBS=4\n"
+  local lines =
+    "GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=300\nCARGO_BUILD_JOBS=4\nGODEBUG=asyncpreemptoff=1\n"
   eq(read(hooked), hook .. "\n" .. lines, "the hook stays and the settings join it")
   eq(read(vim.fs.joinpath(root, "empty", ".env")), lines, "a runner without .env gets one")
   eq(
     read(own),
-    "GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=120\nCARGO_BUILD_JOBS=4\n",
+    "GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=120\nCARGO_BUILD_JOBS=4\nGODEBUG=asyncpreemptoff=1\n",
     "a value set by hand stays, the missing settings join it"
   )
   eq(read(set), set_by_hand, "a .env set by hand stays as it is, its own job-completed hook too")
@@ -140,10 +145,17 @@ return function(H)
     "says that the hook went: " .. first
   )
   ok(
-    first:find("hooked now waits 300 s for its worker and builds with 4 cargo jobs", 1, true),
+    first:find(
+      "hooked now waits 300 s for its worker and builds with 4 cargo jobs and starts gh faster",
+      1,
+      true
+    ),
     "says what changed"
   )
-  ok(first:find("own now builds with 4 cargo jobs", 1, true), "and only what was missing")
+  ok(
+    first:find("own now builds with 4 cargo jobs and starts gh faster", 1, true),
+    "and only what was missing"
+  )
   ok(not first:find("set now", 1, true), "and nothing for a runner that had it all")
   ok(
     first:find("warning: broken", 1, true),

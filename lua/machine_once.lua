@@ -129,9 +129,12 @@ function M.run(ctx)
     return {}
   end
   local host = ctx.host or vim.env.COMPUTERNAME or vim.uv.os_gethostname() or ""
-  local is_role = ctx.is_role or function(role)
-    return require("machine").is(role)
-  end
+  local is_role = ctx.is_role
+    or function(role)
+      -- an unknown role counts as workstation only for the locks, never to set a machine up
+      local machine = require("machine")
+      return machine.is(role) and not machine.unknown()
+    end
   local say = ctx.notify or function(msg, level)
     notify.notify(msg, level)
   end

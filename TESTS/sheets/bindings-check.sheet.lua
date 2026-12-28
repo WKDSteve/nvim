@@ -1,8 +1,8 @@
 -- Live check: `:Bindings check` runs on the installed config and opens its drift report. The number of findings is in
 -- the title (`Bindings — check (N)`). The number depends on what is loaded when the check runs: casedesk.nvim, which
 -- the config loads on its own at some point after start, brings about 30 more commands without a cheatsheet row, and
--- autocmds register as the plugins get used. Measured on 2026-12-17 (about 20 runs): 70 to 129 findings. So the sheet loads
--- casedesk.nvim first (one state instead of two) and allows 170: a number far above that (a past bug reported 218 for
+-- autocmds register as the plugins get used. Measured on 2026-12-17 (about 20 runs): 70 to 129 findings. So where the
+-- config has casedesk.nvim (the workstation only) the sheet loads it first (one state instead of two), and it allows 170: a number far above that (a past bug reported 218 for
 -- one plugin) points at the tool rather than at the bindings. Whether a reported keymap really is missing from the
 -- notes tree is a judgement (below).
 return {
@@ -18,13 +18,18 @@ return {
     },
     { wait = "package.loaded['lazy'] ~= nil", timeout = 10000, note = "the config is up" },
     {
-      lua = "pcall(function() require('lazy').load({ plugins = { 'casedesk.nvim' } }) end)",
+      -- a disabled plugin is not in the list, and asking lazy to load it is an error
+      lua = [[
+        if require('lazy.core.config').plugins['casedesk.nvim'] then
+          require('lazy').load({ plugins = { 'casedesk.nvim' } })
+        end
+      ]],
       note = "casedesk.nvim is loaded before the check: the count must not depend on when the config loads it",
     },
     {
-      wait = "(require('lazy.core.config').plugins['casedesk.nvim'] or { _ = {} })._.loaded ~= nil",
+      wait = "(require('lazy.core.config').plugins['casedesk.nvim'] or { _ = { loaded = false } })._.loaded ~= nil",
       timeout = 30000,
-      note = "casedesk.nvim is loaded",
+      note = "casedesk.nvim is loaded, or this machine does not have it",
     },
     {
       lua = [[

@@ -27,10 +27,14 @@ $ErrorActionPreference = 'Stop'
 $TaskName = 'nvim-config Rauchmelder'
 
 # Same guard as runner_service.ps1: no scheduled task and no sheet run on the workstation (FALCON-11, MASCHINE-02).
-if (($env:NVIM_MACHINE_ROLE + '') -ieq 'workstation') {
+# Private only when the role is empty or 'default'; any other value counts as the workstation (lua/machine.lua).
+$role = "$env:NVIM_MACHINE_ROLE".Trim().ToLowerInvariant()
+if ($role -and $role -ne 'default') {
+  if ($role -ne 'workstation') { Write-Output "unknown NVIM_MACHINE_ROLE '$env:NVIM_MACHINE_ROLE': treated as the workstation (valid: empty, 'default', 'workstation')" }
   Write-Output 'not on the workstation: the smoke detector runs on the private machines only'
   exit 2
 }
+# role guard ends here (TESTS/scripts/role_guard_spec.lua runs the script up to this line)
 
 if ($Install) {
   $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument "-NoProfile -NonInteractive -File `"$PSCommandPath`""

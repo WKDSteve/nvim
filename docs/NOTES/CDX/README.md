@@ -79,6 +79,9 @@ Ordner muesste man Regeln/Settings auf jedem Rechner von Hand nachpflegen.
   nvim-Config und von den Claude-Regeln (`MASCHINE-01` bis `MASCHINE-06`,
   Kurzfassung im Abschnitt „Maschine“ von `CLAUDE.global.md`) gelesen und
   entscheidet über die Task-Tags `on-workstation` / `not-on-workstation`.
+  `$GODEBUG` bekommt unter Windows `asyncpreemptoff=1`, außer auf der Workstation: `gh` (auch der Anmeldehelfer von
+  git) startet damit auf einer vollen Maschine in Sekunden statt in einer halben Minute. Andere Einträge und ein von
+  Hand gesetztes `asyncpreemptoff` bleiben. Die `.env` der Runner bekommt es von `scripts/runner_env.ps1`.
   - **Windows**: als User-Env-Var gesetzt
     (`[Environment]::SetEnvironmentVariable(..., 'User')`) - gilt in neu
     gestarteten Shells/der Claude-Code-App.

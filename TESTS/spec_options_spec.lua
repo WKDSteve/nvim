@@ -1,13 +1,15 @@
 -- TESTS/spec_options_spec.lua -- drift guard for the install specs of the own plugins: every option of a plugin's
 -- `config/DEFAULTS.lua` has to be named in its spec in `lua/plugins/personal/specs/<category>.lua` (set, or commented
--- with its default; the convention is tasks-vault TOOLS/spec-full-options.md). The check itself is the vault's
--- `TOOLS/scripts/spec-options/audit.py --strict`, run against this checkout and the plugin checkouts below $REPOS_DIR.
+-- with its default; the convention is tasks-vault TOOLS/spec-full-options.md). The check itself is
+-- `scripts/spec-options/audit.py --strict`, run against this checkout and the plugin checkouts below $REPOS_DIR; the
+-- daily workflow spec-options.yml runs the same against `main` of the public plugins. The exceptions of the private
+-- plugins come from the tasks-vault file private-skips.json, when it is there.
 -- --strict also fails on a value, command or keymap of a plugin that its spec does not name (`Werte:`, `Befehle:`,
 -- `Keymaps:`), on a key the spec assigns that the plugin no longer has (`Veraltet:`) and on a plugin segment without
 -- its COMMANDS AND KEYMAPS block (`Block:`).
 --
 -- A gap FAILS this spec (decided 2026-11-17): the fix is a comment line in this repository, and the failure names
--- the missing paths. It says n/a and passes where it cannot judge: no $REPOS_DIR, no vault script or no python
+-- the missing paths. It says n/a and passes where it cannot judge: no $REPOS_DIR or no python
 -- (CI), and on the workstation, whose plugins come from lazy and whose $REPOS_DIR checkouts may be old.
 --
 -- Each missing option carries, as a hint only, the plugin commit that last changed how often its key occurs in
@@ -150,10 +152,10 @@ return function(H)
 
   local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h"):gsub("\\", "/")
   local repos = vim.env.REPOS_DIR
-  -- $SPEC_OPTIONS_AUDIT names another audit.py (a vault worktree), e.g. to try a change of the tool.
+  -- $SPEC_OPTIONS_AUDIT names another audit.py, e.g. to try a change of the tool in another worktree.
   local script = vim.env.SPEC_OPTIONS_AUDIT ---@type string|nil
-  if (not script or script == "") and repos and repos ~= "" then
-    script = repos .. "/tasks-vault/TOOLS/scripts/spec-options/audit.py"
+  if not script or script == "" then
+    script = root .. "/scripts/spec-options/audit.py"
   end
   -- The first interpreter that answers: on Windows `python3` (and `python`) can be the Microsoft Store stub, which
   -- is on PATH but runs nothing.
@@ -174,8 +176,8 @@ return function(H)
     print("n/a  workstation: the plugin checkouts below $REPOS_DIR are not what lazy loads")
     return
   end
-  if not script or vim.fn.filereadable(script) ~= 1 or python == "" or not repos or repos == "" then
-    print("n/a  no $REPOS_DIR/tasks-vault audit.py or no python: the spec-options audit cannot run")
+  if vim.fn.filereadable(script) ~= 1 or python == "" or not repos or repos == "" then
+    print("n/a  no $REPOS_DIR or no python: the spec-options audit cannot run")
     return
   end
 
@@ -183,7 +185,23 @@ return function(H)
   -- The audit stops its own children (30 s each, process tree included) and starts none after its
   -- --deadline; waiting 20 s longer than that never leaves a child behind, and both stay under the
   -- 120 s file limit of .testing.lua.
-  local argv = { python, script, root, repos, "--lib", lib, "--strict", "--deadline", "90" }
+  local argv = {
+    python,
+    script,
+    root,
+    repos,
+    "--lib",
+    lib,
+    "--strict",
+    "--deadline",
+    "90",
+    "--hint-budget",
+    "0",
+  }
+  local skips = repos .. "/tasks-vault/TOOLS/scripts/spec-options/private-skips.json"
+  if vim.fn.filereadable(skips) == 1 then
+    vim.list_extend(argv, { "--private-skips", skips })
+  end
   local t0 = vim.uv.hrtime()
   local res = vim.system(argv, { text = true }):wait(110000)
   local out = (res.stdout or "") .. (res.stderr or "")

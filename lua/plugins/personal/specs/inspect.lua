@@ -283,6 +283,7 @@ return {
       --   -- (live, paginated) when ui.nvim is installed, a static
       --   -- lib.nvim.output.viewer dump otherwise.
       --   recent = {
+      --     wrap_width = nil, -- text width of an unfolded message; nil = min(100, columns - 12), at least 30
       --     window_s = 10, -- seconds of history shown on open; <C-j> extends by the same amount
       --     -- ...but never fewer than this many entries on open, however old (0 = strictly window_s).
       --     min_entries = 5,
@@ -533,6 +534,9 @@ return {
     --     separator = " › ",
     --     chips = true, -- rounded coloured chips; false = one flat string
     --     align = "left", -- "left" | "right" | "center"
+    --     -- Mouse on the folder and file parts: per button "copy" (copy path or name),
+    --     -- "menu" (context menu) or false.
+    --     click = { enable = true, left = "copy", right = "menu" },
     --     -- Symbols allowed after the file, per filetype; false lifts a cap.
     --     -- Markdown is capped at one so headings do not read as a table of contents.
     --     max_symbols = { markdown = 1 }, -- table<string, integer|false>
@@ -812,6 +816,7 @@ return {
     -- :Lsp {sub}: status, servers, info, health, doctor, start, stop, restart,
     --   force-restart, recover, format, diag, workspace, root, hints,
     --   lightbulb, winbar, implement, peek, help, autorestart, log.
+    -- :LspMobileDiagnostics -- report on the mobile development toolchain.
     -- Legacy aliases (usrcmds.legacy_aliases): :LspStatus, :LspInfo, :LspLog,
     --   :LspRecover, :LspForceRestart, :LspStartHere, :LspFormat,
     --   :LspFormatOn, :LspFormatStatus, :LspFormatWhich,

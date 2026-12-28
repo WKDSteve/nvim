@@ -57,7 +57,14 @@ param(
 
 $ErrorActionPreference = 'Stop'
 # Same guard as runner_service.ps1: no runner runs on the workstation (MASCHINE-02, FALCON-11), whatever the action.
-if (($env:NVIM_MACHINE_ROLE + '') -ieq 'workstation') { Write-Output 'not on the workstation: no runner runs there'; exit 2 }
+# Private only when the role is empty or 'default'; any other value counts as the workstation (lua/machine.lua).
+$role = "$env:NVIM_MACHINE_ROLE".Trim().ToLowerInvariant()
+if ($role -and $role -ne 'default') {
+  if ($role -ne 'workstation') { Write-Output "unknown NVIM_MACHINE_ROLE '$env:NVIM_MACHINE_ROLE': treated as the workstation (valid: empty, 'default', 'workstation')" }
+  Write-Output 'not on the workstation: no runner runs there'
+  exit 2
+}
+# role guard ends here (TESTS/scripts/role_guard_spec.lua runs the script up to this line)
 if ($Action -eq 'check') {
   & (Join-Path $PSScriptRoot 'runner_tools_check.ps1') -Owner $Owner
   exit $LASTEXITCODE
