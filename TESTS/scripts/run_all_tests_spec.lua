@@ -483,8 +483,12 @@ return function(H)
   )
   ok(not lock_after, "the slot is given back at the end")
 
-  -- the script for real (one repo without specs: nothing is run), on a lock file of its own so that it never waits
+  -- the script for real (one repo, an empty folder: nothing is run), on a lock file of its own so that it never waits
   -- for this machine's queue: it must take the queue, not fall back to "every repo queues on its own"
+  local empty_repos = H.tmpdir()
+  vim.fn.mkdir(vim.fs.joinpath(empty_repos, "replacer.nvim"), "p")
+  local lib_dir =
+    vim.api.nvim_get_runtime_file("lua/lib/nvim", false)[1]:gsub("[/\\]lua[/\\]lib[/\\]nvim[/\\]?$", "")
   local real = vim
     .system({
       vim.v.progpath,
@@ -505,6 +509,8 @@ return function(H)
         TESTING_QUEUE_FILE = vim.fs.joinpath(H.tmpdir(), "real.lock"),
         TESTING_NVIM_DIR = testing_dir,
         NVIM_CONFIG_DIR = vim.fn.getcwd(),
+        REPOS_DIR = empty_repos,
+        LIB_NVIM_DIR = lib_dir,
         NVIM = "",
         NVIM_LISTEN_ADDRESS = "",
       },
@@ -516,6 +522,8 @@ return function(H)
       and not real_out:find("testing.nvim not found", 1, true),
     "the real script loads testing.queue (lib.nvim is on its runtimepath first):\n" .. real_out
   )
+  -- replacer.nvim was listed as a repo without specs long after it had some: every run passed over them in silence
+  H.has(real_out, "no runner (no scripts/test.sh)", "replacer.nvim is judged like every other repo")
 
   local none_said = {}
   local q2, h2 = lib.take_queue(vim.fs.joinpath(H.tmpdir(), "no-testing"), function(s)

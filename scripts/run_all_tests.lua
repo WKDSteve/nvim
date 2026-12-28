@@ -36,13 +36,10 @@
 -- Exceptions, on purpose:
 --   * lib.nvim keeps its own runner (decision of 2026-10-06, "Bootstrap circle"): `TESTS/run.lua`,
 --     verdict by exit code and the sentinel `LIB_TESTS_OK`.
---   * replacer.nvim has no specs: listed as such, not as a failure.
 
 local uv = vim.uv or vim.loop
 local is_windows = vim.fn.has("win32") == 1
 
---- Repos that have no tests at all (not an infrastructure error).
-local NO_SPECS = { ["replacer.nvim"] = true }
 --- Repos whose suite runs on its own runner, not on testing.nvim.
 local OWN_RUNNER = { ["lib.nvim"] = "LIB_TESTS_OK" }
 
@@ -322,7 +319,7 @@ end
 
 ---@class RunRow
 ---@field repo string
----@field kind "ok"|"red"|"infra"|"none"
+---@field kind "ok"|"red"|"infra"
 ---@field counts table<string, integer|string>
 ---@field secs number
 ---@field note string
@@ -850,7 +847,7 @@ local function main()
       end
       local row
       local env, problem, at_sha
-      if pool and not NO_SPECS[p.name] then
+      if pool then
         local w = pool.get(p.name)
         if w.err then
           problem = w.err
@@ -877,8 +874,6 @@ local function main()
       end
       if problem then
         row = { repo = p.name, kind = "infra", counts = {}, secs = 0, note = problem }
-      elseif NO_SPECS[p.name] then
-        row = { repo = p.name, kind = "none", counts = {}, secs = 0, note = "no specs" }
       elseif OWN_RUNNER[p.name] then
         row = run_own(p, OWN_RUNNER[p.name], timeout_ms, bash)
       elseif not exists(p.dir .. "/scripts/test.sh") then
@@ -942,7 +937,7 @@ local function main()
     die("no repo to run: export.projects() is empty", 3)
   end
 
-  local labels = { ok = "green", red = "RED", infra = "INFRA", none = "-" }
+  local labels = { ok = "green", red = "RED", infra = "INFRA" }
   local head_cells = {}
   for _, st in ipairs(STATUSES) do
     head_cells[#head_cells + 1] = ("%5s"):format(st)
