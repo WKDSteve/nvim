@@ -487,8 +487,9 @@ return function(H)
   -- for this machine's queue: it must take the queue, not fall back to "every repo queues on its own"
   local empty_repos = H.tmpdir()
   vim.fn.mkdir(vim.fs.joinpath(empty_repos, "replacer.nvim"), "p")
-  local lib_dir =
-    vim.api.nvim_get_runtime_file("lua/lib/nvim", false)[1]:gsub("[/\\]lua[/\\]lib[/\\]nvim[/\\]?$", "")
+  local lib_dir = vim.api
+    .nvim_get_runtime_file("lua/lib/nvim", false)[1]
+    :gsub("[/\\]lua[/\\]lib[/\\]nvim[/\\]?$", "")
   local real = vim
     .system({
       vim.v.progpath,
