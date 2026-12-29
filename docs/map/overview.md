@@ -3,7 +3,7 @@
 > **Generated** by `docmap`. Do not edit by hand — run `:DocMap`
 > (or `nvim --headless -l scripts/gen_map.lua`) to regenerate.
 
-**41 modules** · 155 namespaces · 126 helper files
+**41 modules** · 155 namespaces · 132 helper files
 
 The [interactive map](index.html) has filtering, full descriptions and
 source links; this page is the version the code host renders directly.
@@ -127,21 +127,21 @@ flowchart LR
 | &nbsp;&nbsp;&nbsp;&nbsp;`utils` |  |  |  |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`bindings.mappings.utils.window_zoom` | Toggle maximize current window and restore previous layout sizes. | 4 | [README](../../lua/bindings/mappings/utils/window_zoom/README.md) · [src](../../lua/bindings/mappings/utils/window_zoom/init.lua) |
 | &nbsp;&nbsp;`bindings.usrcmds` |  |  | [README](../../lua/bindings/usrcmds/README.md) · [src](../../lua/bindings/usrcmds/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.autocmd_docs` | `bindings/autocmd/` and `bindings/usercmd/` markdown from what `lib.nvim.bindings.autocmd` actually registered this session. | 2 | [src](../../lua/bindings/usrcmds/autocmd_docs/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.bindings_audit` | `:LibKeymapConflicts` and `:BindingsRuntimeChecklist` — cross-registry checks over whatever this session actually loaded: keymap action vs. | 1 | [src](../../lua/bindings/usrcmds/bindings_audit/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.autocmd_docs` | `:LibAutocmdDocs[Check\|All]` and `:LibUsercmdDocs[Check]` — generate `bindings/autocmd/` and `bindings/usercmd/` markdown from what… | 2 | [src](../../lua/bindings/usrcmds/autocmd_docs/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.bindings_audit` | `:LibBindingsAudit[Keys\|Gaps\|Prefixes\|Naming\|Checklist]`, `:LibKeymapConflicts` and `:BindingsRuntimeChecklist` — cross-registry checks over whatever this… | 1 | [src](../../lua/bindings/usrcmds/bindings_audit/init.lua) |
 | &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.bindings_explorer` | `:Bindings` — the composer verb + route table over the BINDINGS corpus (extern cheatsheets under docs/NOTES/ExternPlugins/Bindings + each personal plugin's… | 19 | [README](../../lua/bindings/usrcmds/bindings_explorer/README.md) · [src](../../lua/bindings/usrcmds/bindings_explorer/init.lua) |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`doc` |  |  |  |
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`docs` |  |  |  |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.cdx` | The templates live in `docs/NOTES/CDX/templates/PROMPT/` of this config and are pasted into Claude Code by hand all day, so this saves the detour through a… | 10 | [src](../../lua/bindings/usrcmds/cdx/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.clipboard` | The report and handover folders under `docs/ROADMAP/` are pasted into Claude Code prompts, shells and file dialogs all day, so this saves the detour through a… | 9 | [src](../../lua/bindings/usrcmds/clipboard/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.cdx` | `:Cdx prompt <name>` / `:Cdx open prompt <name>` -- copy a CDX prompt template to the clipboard or open its file for editing. | 13 | [src](../../lua/bindings/usrcmds/cdx/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.clipboard` | `:Clipboard [path] {target}` / `:Clipboard {snippet}` -- copy a well-known directory path or a ready-made Ex command to the clipboard. | 9 | [src](../../lua/bindings/usrcmds/clipboard/init.lua) |
 | &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.context_open` | `M-o` / `M-O` / `:ContextOpen` -- one dispatcher unifying "open the thing under the cursor" across gopath.nvim (gF), markdown.nvim (TableView), images.nvim,… | 5 | [README](../../lua/bindings/usrcmds/context_open/README.md) · [src](../../lua/bindings/usrcmds/context_open/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.execute` | Text in a buffer is often a command: a note that says `` `:set wrap` ``, a README block with `git status`, a line of Lua. | 6 | [README](../../lua/bindings/usrcmds/execute/README.md) · [src](../../lua/bindings/usrcmds/execute/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.git_hooks` | Front end for `scripts/git-hooks/install.sh` (the single source of truth for what a hook looks like): | 18 | [README](../../lua/bindings/usrcmds/git_hooks/README.md) · [src](../../lua/bindings/usrcmds/git_hooks/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.execute` | `:Execute` -- run the text you point at (a selection, a `code` span, a fenced block, a line). | 6 | [README](../../lua/bindings/usrcmds/execute/README.md) · [src](../../lua/bindings/usrcmds/execute/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.git_hooks` | `:MyGit hooks` - install the git hooks of `scripts/git-hooks/` into the repos under `$REPOS_DIR`. | 18 | [README](../../lua/bindings/usrcmds/git_hooks/README.md) · [src](../../lua/bindings/usrcmds/git_hooks/init.lua) |
 | &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.learn_plan_viewer` | `:LearnPlanViewer [week N]` — standalone viewer for the CLI-Lernplan week pages (`docs/ROADMAP/CLI_Lernplan/week-NN.md`). | 6 | [src](../../lua/bindings/usrcmds/learn_plan_viewer/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.native_repos` | Sister of `:MyPlugins` for the native apps (tasks-desktop, rules-desktop, hub-desktop, ai-desktop, takt, pult, streamtap, docmap-desktop, appkit; the list is… | 24 | [README](../../lua/bindings/usrcmds/native_repos/README.md) · [src](../../lua/bindings/usrcmds/native_repos/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.plugin_repos` | source mode of the personal plugin list — plus an interactive picker, a dashboard and the wkdbook task commands. | 20 | [README](../../lua/bindings/usrcmds/plugin_repos/README.md) · [src](../../lua/bindings/usrcmds/plugin_repos/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.profile` | Without an argument it shows the active profile and where it came from. | 1 | [src](../../lua/bindings/usrcmds/profile/init.lua) |
-| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.telemetry_nvim_config` | aliases for `:RATelemetry setup nvim-config` / `:RATelemetry full nvim-config`. | 1 | [README](../../lua/bindings/usrcmds/telemetry_nvim_config/README.md) · [src](../../lua/bindings/usrcmds/telemetry_nvim_config/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.native_repos` | `:MyNative {list\|clone\|pull\|deps\|build\|install\|uninstall} [name]` - the native apps next to the plugin checkouts. | 24 | [README](../../lua/bindings/usrcmds/native_repos/README.md) · [src](../../lua/bindings/usrcmds/native_repos/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.plugin_repos` | Clone, remove, fetch, pull, update, reclone, list or switch the source mode of the personal plugin list — plus an interactive picker, a dashboard and the… | 20 | [README](../../lua/bindings/usrcmds/plugin_repos/README.md) · [src](../../lua/bindings/usrcmds/plugin_repos/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.profile` | `:Profile [full\|enterprise]` -- show or switch the config profile (see lua/profile.lua). | 1 | [src](../../lua/bindings/usrcmds/profile/init.lua) |
+| &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.telemetry_nvim_config` | `:RATelemetryNvimConfig` / `:RATelemetryNvimConfigFull` -- flat aliases for `:RATelemetry setup nvim-config` / `:RATelemetry full nvim-config`. | 1 | [README](../../lua/bindings/usrcmds/telemetry_nvim_config/README.md) · [src](../../lua/bindings/usrcmds/telemetry_nvim_config/init.lua) |
 | &nbsp;&nbsp;&nbsp;&nbsp;`bindings.usrcmds.wkdbook_picker` | `:WKDBook [private\|tricentis]`: pick a note of a WKDBook repository. | 4 | [src](../../lua/bindings/usrcmds/wkdbook_picker/init.lua) |
 | `config` |  |  |  |
 | &nbsp;&nbsp;`config.fzf` | fzf-lua configuration. | 1 | [README](../../lua/config/fzf/README.md) · [src](../../lua/config/fzf/init.lua) |
@@ -316,85 +316,92 @@ flowchart LR
 
 ## Drift
 
-0 errors · 63 warnings · 40 info
+1 errors · 6 warnings · 105 info
 
 | Severity | Check | Message |
 |---|---|---|
-| warn | `dead-readme-link` | PerformancePrüfung_6Gruppen.md links to 'E:/repos/tasks-vault/ALL/Performance-Pruefung-Orchestrator-Brief.md' which does not exist |
-| warn | `dead-readme-link` | docs/ROADMAP/CLI_Lernplan/Lernplan_CLI.md links to 'LONG_RUN/learn-cli.nvim.md' which does not exist |
-| warn | `dead-readme-link` | docs/ROADMAP/CLI_Lernplan/Lernplan_CLI.md links to 'CLI_Lernplan/week-01.md' which does not exist |
-| warn | `dead-readme-link` | docs/ROADMAP/Rust-Apps-Lernplan.md links to 'Kompetenzmatrix.md' which does not exist |
-| warn | `dead-readme-link` | docs/ROADMAP/Rust-Apps-Lernplan.md links to 'Lernplan.md' which does not exist |
-| warn | `dead-readme-link` | docs/ROADMAP/reports/design-pattern-index-2026-10-31.md links to 'value' which does not exist |
-| warn | `dead-readme-link` | docs/ROADMAP/reports/design-pattern-index-2026-10-31.md links to 'ctx' which does not exist |
-| warn | `dead-readme-link` | docs/ROADMAP/reports/startup/startup-und-config-optimierung-analyse-konzept-2026-09-26.md links to '../../NOTES/ARCHITECTURE/startup.md' which does not exist |
-| warn | `dead-readme-link` | docs/ROADMAP/reports/startup/startup-und-config-optimierung-analyse-konzept-2026-09-26.md links to '../../../scripts/startup-probe/README.md' which does not exist |
-| warn | `dead-readme-link` | lua/bindings/usrcmds/plugin_repos/README.md links to '../../../../TESTS/tasks/tasks_dash_picker_spec.lua' which does not exist |
-| warn | `dead-readme-link` | lua/bindings/usrcmds/plugin_repos/README.md links to '../../../../TESTS/tasks/tasks_frecency_spec.lua' which does not exist |
-| warn | `dead-readme-link` | lua/bindings/usrcmds/plugin_repos/README.md links to '../../../../TESTS/tasks/tasks_dash_refresh_spec.lua' which does not exist |
-| warn | `dead-readme-link` | lua/bindings/usrcmds/plugin_repos/README.md links to '../../../../TESTS/tasks/tasks_dash_watch_spec.lua' which does not exist |
-| warn | `dead-readme-link` | lua/bindings/usrcmds/plugin_repos/README.md links to '../../../../TESTS/tasks/tasks_dash_spec.lua' which does not exist |
-| warn | `dead-readme-link` | lua/bindings/usrcmds/plugin_repos/README.md links to '../../../../TESTS/tasks/tasks_routes_spec.lua' which does not exist |
-| warn | `doc-references-missing` | docs/BINDINGS.md:189 references 'bindings.mappings.terminal', but bindings.mappings has no 'terminal' |
+| error | `missing-module-tag` | lua/plugins/personal/health.lua has no ---@module annotation |
+| warn | `doc-references-missing` | docs/BINDINGS.md:190 references 'bindings.mappings.terminal', but bindings.mappings has no 'terminal' |
 | warn | `doc-references-missing` | docs/NOTES/ExternPlugins/Bindings/Keymaps/NeoTree.md:312 references 'config.neotree.keymaps.tests', but config.neotree.keymaps has no 'tests' |
 | warn | `missing-summary` | lua/bindings/autocmds/general/defaults.lua has no description line |
 | warn | `missing-summary` | lua/bindings/autocmds/git/defaults.lua has no description line |
 | warn | `missing-summary` | lua/bindings/autocmds/text/defaults.lua has no description line |
 | warn | `missing-summary` | lua/bindings/usrcmds/init.lua has no description line |
-| warn | `placeholder-readme-link` | docs/LearningPaths/Kompetenzmatrix.md links to '$REPOS_DIR/Literatur/Beschaffungsliste.md', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Autocmds/Noice.md links to '$REPOS_DIR/lib.nvim/lua/lib/nvim/bindings/autocmd/init.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/Conform.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/languages/documentation/markdown.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/Conform.md links to '$REPOS_DIR/filetree.nvim/lua/filetree/features/ui/context_menu/init.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/Conform.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/languages/webdev/astro/keymaps.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/Gitsigns.md links to '$REPOS_DIR/tasks-vault/my.nvim/FEATURES.md', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/Gitsigns.md links to '$REPOS_DIR/diff.nvim/lua/diff/features/gitsigns_peek.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/IncRename.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/integrations/inc_rename/setup.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/IncRename.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/pack/ui.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/NeoTree.md links to '$REPOS_DIR/filetree.nvim/lua/filetree/adapter/neotree.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/Trouble.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/pack/ui.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Keymaps/Trouble.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/integrations/trouble.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/Conform.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/formatter/conform.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/Conform.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/init.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/Conform.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/formatter/init.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/Conform.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/pack/core.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/Conform.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/usercmds/formatter.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/Conform.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/languages/documentation/markdown.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/Puppeteer.md links to '$REPOS_DIR/cascade.nvim/docs/FEATURES/STRINGS.md', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/WorkspaceDiagnostics.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/init.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/WorkspaceDiagnostics.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/core/workspace_diagnostics.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/NOTES/ExternPlugins/Bindings/Usercmds/WorkspaceDiagnostics.md links to '$REPOS_DIR/lsp.nvim/lua/lsp/usercmds/workspace_diagnostics.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/00_ROADMAP.md links to '$REPOS_DIR/takt', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/00_ROADMAP.md links to '$NVIM_CONFIG_DIR/docs/ROADMAP/Final_Checks/Checks-Blocker_0610.md', which starts with the placeholder $NVIM_CONFIG_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/Final_Checks/PLUGIN_ROADMAPS_TESTPLAN.md links to '$REPOS_DIR/tasks-vault/ALL/Backlog/FEATURES/ROADMAPS/PLUGIN_ROADMAPS_FINISHED.md', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/Final_Checks/PLUGIN_ROADMAPS_TESTPLAN.md links to '$REPOS_DIR/tasks-vault/ALL/Backlog/FEATURES/ROADMAPS/PLUGIN_ROADMAPS.md', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/Final_Checks/ai/live-testing-plan.md links to '$REPOS_DIR/ai.nvim/lua/ai/providers/ollama.lua', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/Final_Checks/bild-viewport-zen-live-tests-2026-10-20.md links to '$NVIM_CONFIG_DIR/docs/ROADMAP/Final_Checks/assets/bild-viewport-zen-live-tests-2026-10-20-1792582929.png', which starts with the placeholder $NVIM_CONFIG_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/_Analyse.md links to '$REPOS_DIR/dap.nvim/README.md', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/_Analyse.md links to '$NVIM_CONFIG_DIR/after', which starts with the placeholder $NVIM_CONFIG_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/_Analyse.md links to '$NVIM_CONFIG_DIR/lua/plugins/git.lua', which starts with the placeholder $NVIM_CONFIG_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/_Analyse.md links to '$REPOS_DIR/ui.nvim/lua/ui/tabline', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/_Analyse.md links to '$REPOS_DIR/buffer-ctx.nvim/docs/FEATURES/MARK.md', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/_Analyse.md links to '$REPOS_DIR/gitsuite.nvim', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/_Analyse.md links to '$REPOS_DIR/insights.nvim/README.md', which starts with the placeholder $REPOS_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/_Analyse.md links to '$NVIM_CONFIG_DIR/lua/autocmds/git', which starts with the placeholder $NVIM_CONFIG_DIR: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/blueprint.nvim.md links to '$RULES_VAULT/rulesets/lua/archiv/Arch&Coding-Regeln.md', which starts with the placeholder $RULES_VAULT: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/blueprint.nvim.md links to '$RULES_VAULT/rulesets/lua/archiv/Checklist.md', which starts with the placeholder $RULES_VAULT: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/blueprint.nvim.md links to '$RULES_VAULT/rulesets/lua/archiv/Zentrale-Prinzipien.md', which starts with the placeholder $RULES_VAULT: no Markdown viewer expands it |
-| warn | `placeholder-readme-link` | docs/ROADMAP/IDEAS/IDEAS/blueprint.nvim.md links to '$RULES_VAULT/rulesets/lua/gates/NEW_PROJECT.md', which starts with the placeholder $RULES_VAULT: no Markdown viewer expands it |
-| warn | `test-references-missing` | TESTS/native_repos/workstation_spec.lua:50 references 'runner._terminal', but bindings.usrcmds.plugin_repos.runner has no '_terminal' |
-| warn | `test-references-missing` | TESTS/ui_open/debug_export_spec.lua:41 references 'M._orig_open', but config.ui_open has no '_orig_open' |
 
 <details>
-<summary>40 informational findings</summary>
+<summary>105 informational findings</summary>
 
 
 | Check | Message |
 |---|---|
 | `missing-readme` | lua/config/ui_statusline has no README.md |
 | `missing-readme` | lua/multicursor has no README.md |
+| `orphaned-class-alias` | alias Fn2 is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Getter is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias FunMap is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias FnN is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Git.Command is declared in lua/@types/git.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias KeymapOpts is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias HighlightGroup is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Git.ModeChar is declared in lua/@types/git.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Fn1 is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias KeymapCallback is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Fn0 is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias AutocmdOpts is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias EventCallback is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class DebugSetupOpts is declared in lua/@types/archive.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class DebugDumpOpts is declared in lua/@types/archive.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Comparator is declared in lua/@types/functional.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class ExtmarkLeakEntry is declared in lua/@types/archive.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class EnableConfig is declared in lua/@types/types.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias BufOrNil is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class BytePosition is declared in lua/@types/tsnode.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias AnyMap is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias LogLevel is declared in lua/@types/log.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Mapper is declared in lua/@types/functional.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias ModuleConfig is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias ModuleFlag is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias TimerCallback is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class TableSliceOptions is declared in lua/@types/functional.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias StringList is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Setter is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Url is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias VoidCallback is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias UserCmdCallback is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class uv.uv_connect_t is declared in lua/@types/vim_uv.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias WinOrNil is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class SafeCallResult is declared in lua/@types/safe.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias TabOrNil is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Predicate is declared in lua/@types/functional.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class ModuleSizeRow is declared in lua/@types/archive.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias OptionToggle is declared in lua/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias MoveDirectionDbg is declared in lua/@types/archive.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Reducer is declared in lua/@types/functional.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class AutoCmds.General.MD.GotoFile.Opts is declared in lua/bindings/autocmds/general/@types/init.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class NoiceConfig is declared in lua/config/@types/noice.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class Cfg.Neotest.Position is declared in lua/config/neotest/@types/init.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class Cfg.Neotest.AdapterConfig is declared in lua/config/neotest/@types/init.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class Cfg.Neotest.Result is declared in lua/config/neotest/@types/init.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class Cfg.Neotest.RunOpts is declared in lua/config/neotest/@types/init.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias NeoTest.Consumers is declared in lua/config/neotest/@types/neotest.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class NeoTest.StrategyResult is declared in lua/config/neotest/@types/neotest.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class NeoTest.RunArgs is declared in lua/config/neotest/@types/neotest.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.Sources.IconVariantKey is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.Sources.IconLength is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.IconFamily is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.OutputFormat is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.FileOperation is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.DeleteMode is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.Backend is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.Actions.PickerType is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.Sources.IconFamily is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.IconVariant is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | alias Cfg.NeoTree.NameLength is declared in lua/config/neotree/@types/aliases.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class snacks.picker.Item is declared in lua/config/snacks/@types/init.lua and referenced by nothing in the tree |
+| `orphaned-class-alias` | class Cfg.Snacks is declared in lua/config/snacks/@types/init.lua and referenced by nothing in the tree |
 | `param-name-mismatch` | bmap: @param #2 is documented as 'lhs' but the signature declares 'rhs' at that position |
 | `param-name-mismatch` | bmap: @param #1 is documented as 'mode' but the signature declares 'lhs' at that position |
-| `undocumented-param` | recheck_when_settled has 1 parameter(s) but only 0 @param line(s) |
+| `undocumented-param` | recheck_when_settled: parameters declared 1, with an @param line 0 |
 | `unreferenced-module` | bindings.autocmds is required by no other file in the tree |
 | `unreferenced-module` | bindings.autocmds.explorer-singleton.smoke is required by no other file in the tree |
 | `unreferenced-module` | bindings.mappings is required by no other file in the tree |
@@ -402,7 +409,9 @@ flowchart LR
 | `unreferenced-module` | bindings.usrcmds.git_hooks is required by no other file in the tree |
 | `unreferenced-module` | bindings.usrcmds.native_repos is required by no other file in the tree |
 | `unreferenced-module` | bindings.usrcmds.plugin_repos is required by no other file in the tree |
+| `unreferenced-module` | config.exe_from_cwd is required by no other file in the tree |
 | `unreferenced-module` | config.lazy is required by no other file in the tree |
+| `unreferenced-module` | config.lazydev_root is required by no other file in the tree |
 | `unreferenced-module` | config.neotest.autocmds.auto_discovery is required by no other file in the tree |
 | `unreferenced-module` | config.neotest.init.checks.adapter is required by no other file in the tree |
 | `unreferenced-module` | config.repo_backup is required by no other file in the tree |
