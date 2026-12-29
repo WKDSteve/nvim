@@ -263,6 +263,80 @@ return function(H)
   )
   eq(lib.test_deps(H.tmpdir()), {}, "no scripts/test.sh: no dependencies")
 
+  -- the personal plugins only its test sheets load: scripts/test.sh does not name them, and without a worktree the suite
+  -- took the shared checkout in $REPOS_DIR, however old (images.nvim with a filetree.nvim 121 commits behind)
+  H.write(
+    repo .. "/TESTS/minimal_init.lua",
+    table.concat({
+      "-- beside 'commented.nvim'",
+      "local DEPS = {",
+      '  "testing.nvim", "lib.nvim", "ui.nvim",',
+      '  "filetree.nvim", -- not "commented.nvim"',
+      '  "snacks.nvim",',
+      "}",
+      "for _, soft in ipairs({ { name = 'rules.nvim' } }) do end",
+    }, "\n")
+  )
+  H.write(
+    repo .. "/.testing.lua",
+    'return { env_allow = { "PICKERS_NVIM_DIR", "TELESCOPE_NVIM_DIR", "REPOS_DIR" } } -- "COMMENTED_NVIM_DIR"\n'
+  )
+  local personal = {
+    "commented.nvim",
+    "ui.nvim",
+    "testing.nvim",
+    "rules.nvim",
+    "pickers.nvim",
+    "other.nvim",
+    "lib.nvim",
+    "filetree.nvim",
+  }
+  eq(
+    lib.sheet_deps(repo, personal),
+    { "filetree.nvim", "pickers.nvim", "rules.nvim" },
+    "named in minimal_init.lua or let through by env_allow; not what test.sh has, a comment, or a third-party plugin"
+  )
+  eq(lib.sheet_deps(H.tmpdir(), personal), {}, "neither file: none")
+
+  -- how they reach the suite: a worktree each, as $<NAME>_DIR; an optional one never costs the row its verdict
+  local states = {
+    ["testing.nvim"] = { path = "/wt/testing.nvim" },
+    ["lib.nvim"] = { path = "/wt/lib.nvim" },
+    ["ui.nvim"] = { external = true },
+    ["filetree.nvim"] = { path = "/wt/filetree.nvim" },
+    ["pickers.nvim"] = { external = true },
+    ["rules.nvim"] = { err = "git fetch failed: x" },
+  }
+  local fake_pool = {
+    get = function(name)
+      return states[name]
+    end,
+  }
+  local env, used, problem, notes = lib.dep_env(fake_pool, "demo.nvim", repo, personal)
+  eq(problem, nil, "an optional dependency without a worktree is no problem of the run")
+  eq(env, {
+    TESTING_NVIM_DIR = "/wt/testing.nvim",
+    LIB_NVIM_DIR = "/wt/lib.nvim",
+    FILETREE_NVIM_DIR = "/wt/filetree.nvim",
+  }, "each worktree as $<NAME>_DIR, nothing for one that is not there")
+  eq(
+    used,
+    { "testing.nvim", "lib.nvim", "ui.nvim", "filetree.nvim", "pickers.nvim", "rules.nvim" },
+    "all of them are kept for later repos"
+  )
+  eq(
+    notes,
+    { "no worktree of rules.nvim (git fetch failed: x)" },
+    "the row says which one has no worktree, and why"
+  )
+  states["lib.nvim"] = { err = "no origin/main" }
+  problem = select(3, lib.dep_env(fake_pool, "demo.nvim", repo, personal))
+  eq(problem, "dependency lib.nvim: no origin/main", "one that test.sh requires is a problem")
+  states["lib.nvim"] = { path = "/wt/lib.nvim" }
+  env, used = lib.dep_env(fake_pool, "filetree.nvim", repo, personal)
+  eq(env.FILETREE_NVIM_DIR, nil, "a repo that names itself asks for no second worktree")
+  ok(not vim.tbl_contains(used, "filetree.nvim"), "and is not kept as a dependency of itself")
+
   -- the label a waiting session sees says how long a whole run normally takes
   H.has(lib.QUEUE_LABEL, "not hung", "the queue label says a long wait is normal")
   H.has(lib.QUEUE_LABEL, "min", "and how long")
@@ -490,34 +564,34 @@ return function(H)
   local lib_dir = vim.api
     .nvim_get_runtime_file("lua/lib/nvim", false)[1]
     :gsub("[/\\]lua[/\\]lib[/\\]nvim[/\\]?$", "")
-  local real = vim
-    .system({
-      vim.v.progpath,
-      "-n",
-      "--clean",
-      "--headless",
-      "-u",
-      "NONE",
-      "-l",
-      script,
-      "--only=replacer.nvim",
-    }, {
-      text = true,
-      cwd = vim.fn.getcwd(),
-      env = {
-        TESTING_QUEUE = "",
-        TESTING_HEAVY_RUN = "",
-        TESTING_QUEUE_FILE = vim.fs.joinpath(H.tmpdir(), "real.lock"),
-        TESTING_NVIM_DIR = testing_dir,
-        NVIM_CONFIG_DIR = vim.fn.getcwd(),
-        REPOS_DIR = empty_repos,
-        LIB_NVIM_DIR = lib_dir,
-        NVIM = "",
-        NVIM_LISTEN_ADDRESS = "",
-      },
-    })
-    :wait(120000)
-  local real_out = (real.stdout or "") .. (real.stderr or "")
+  ---@param repos string the `$REPOS_DIR` of the run
+  ---@param args string[]
+  ---@return string output
+  local function run_script(repos, args)
+    local cmd = { vim.v.progpath, "-n", "--clean", "--headless", "-u", "NONE", "-l", script }
+    vim.list_extend(cmd, args)
+    local real = vim
+      .system(cmd, {
+        text = true,
+        cwd = vim.fn.getcwd(),
+        env = {
+          TESTING_QUEUE = "",
+          TESTING_HEAVY_RUN = "",
+          TESTING_QUEUE_FILE = vim.fs.joinpath(H.tmpdir(), "real.lock"),
+          TESTING_NVIM_DIR = testing_dir,
+          NVIM_CONFIG_DIR = vim.fn.getcwd(),
+          REPOS_DIR = repos,
+          LIB_NVIM_DIR = lib_dir,
+          FILETREE_NVIM_DIR = "",
+          XDG_STATE_HOME = H.tmpdir(), -- the IR of a red row
+          NVIM = "",
+          NVIM_LISTEN_ADDRESS = "",
+        },
+      })
+      :wait(120000)
+    return (real.stdout or "") .. (real.stderr or "")
+  end
+  local real_out = run_script(empty_repos, { "--only=replacer.nvim" })
   ok(
     not real_out:find("cannot load testing.queue", 1, true)
       and not real_out:find("testing.nvim not found", 1, true),
@@ -525,6 +599,58 @@ return function(H)
   )
   -- replacer.nvim was listed as a repo without specs long after it had some: every run passed over them in silence
   H.has(real_out, "no runner (no scripts/test.sh)", "replacer.nvim is judged like every other repo")
+
+  -- `--at=origin` for real: the filetree.nvim that only the TESTS/minimal_init.lua of images.nvim names is behind its
+  -- origin/main in $REPOS_DIR; the suite of images.nvim must get the new one
+  if vim.fn.executable("git") ~= 1 then
+    print("n/a  git is not on PATH: a run of --at=origin is not checked")
+  else
+    local no_hooks = H.tmpdir()
+    local function git(dir, args)
+      local cmd = { "git", "-c", "core.hooksPath=" .. no_hooks, "-C", dir }
+      vim.list_extend(cmd, { "-c", "user.name=T", "-c", "user.email=t@example.com" })
+      vim.list_extend(cmd, args)
+      local res = vim.system(cmd, { text = true }):wait(60000)
+      assert(res.code == 0, table.concat(cmd, " ") .. ": " .. (res.stderr or ""))
+    end
+    local repos, sources = H.tmpdir(), H.tmpdir()
+    ---@param name string
+    ---@param files table<string, string>
+    local function commit(name, files)
+      local src = vim.fs.joinpath(sources, name)
+      if not vim.uv.fs_stat(src) then
+        vim.fn.mkdir(src, "p")
+        git(src, { "init", "-q", "-b", "main" })
+      end
+      for file, text in pairs(files) do
+        H.write(src .. "/" .. file, text)
+      end
+      git(src, { "add", "." })
+      git(src, { "commit", "-q", "-m", "x" })
+      return src
+    end
+    commit("filetree.nvim", { ["lua/filetree/init.lua"] = "return 'old'\n" })
+    commit("images.nvim", {
+      ["TESTS/minimal_init.lua"] = 'local DEPS = { "filetree.nvim", "gopath.nvim" }\n',
+      ["scripts/test.sh"] = table.concat({
+        "#!/usr/bin/env bash",
+        'if grep -q new "$FILETREE_NVIM_DIR/lua/filetree/init.lua" && [ -z "${GOPATH_NVIM_DIR:-}" ]; then',
+        [[  printf '%s' '{"summary":{"pass":1}}' > "$2"; exit 0]],
+        "fi",
+        [[printf '%s' '{"summary":{"fail":1}}' > "$2"; exit 1]],
+      }, "\n") .. "\n",
+    })
+    for _, name in ipairs({ "filetree.nvim", "images.nvim" }) do
+      git(repos, { "clone", "-q", vim.fs.joinpath(sources, name), name })
+    end
+    commit("filetree.nvim", { ["lua/filetree/init.lua"] = "return 'new'\n" })
+    local out = run_script(repos, { "--at=origin", "--only=images.nvim" })
+    H.has(out, "ALL GREEN", "the sheet dependency is at origin/main, a missing one is left out")
+    ok(
+      vim.uv.fs_stat(vim.fs.joinpath(repos, ".run_all_tests-origin")) == nil,
+      "the worktree of the sheet dependency is removed with the others"
+    )
+  end
 
   local none_said = {}
   local q2, h2 = lib.take_queue(vim.fs.joinpath(H.tmpdir(), "no-testing"), function(s)

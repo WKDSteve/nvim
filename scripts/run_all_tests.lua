@@ -25,7 +25,12 @@
 -- at `$REPOS_DIR/.run_all_tests-origin/<run>/<name>` (below the trusted root of testing.nvim: a worktree in the temp folder
 -- would be refused as untrusted, and widening `$TESTING_TRUST_ROOTS` is not this script's call; without `$REPOS_DIR`
 -- the temp folder), and so is every dependency its `scripts/test.sh` lists
--- (`DEPS=(...)`), handed over as `$<NAME>_DIR` (which test.sh looks at first). The shared checkouts are not touched
+-- (`DEPS=(...)`), handed over as `$<NAME>_DIR` (which test.sh looks at first). So is every other personal plugin its
+-- `TESTS/minimal_init.lua` names or whose `$<NAME>_DIR` its `.testing.lua` lets through to the specs (`sheet_deps`):
+-- what only a test sheet loads. Those are optional: one that is not on this machine is left out, one that gets no
+-- worktree is a note on the row, not an INFRA row. Third-party plugins stay as installed. A plugin that only a spec
+-- or sheet names is not looked for (`TESTS/crossfeature_catalog_spec.lua` of lib.nvim reads such ones from
+-- `$REPOS_DIR` when they are not beside it). The shared checkouts are not touched
 -- (other sessions work in them); a worktree is removed after use with `git worktree remove` (never `--force`: one the
 -- suite left dirty stays and is named). Each run has a folder `<run>` of its own (`origin_base`): what an earlier run
 -- left behind is never in its way, and what a run killed hard left (its process is gone) is cleared at the start of
@@ -131,6 +136,52 @@ local function test_deps(dir)
   for name in (list or ""):gmatch("[%w%._%-]+") do
     out[#out + 1] = name
   end
+  return out
+end
+
+--- The text of a Lua file without its line comments ("" when there is none).
+---@param path string
+---@return string
+local function lua_code(path)
+  local f = io.open(path, "rb")
+  if not f then
+    return ""
+  end
+  local text = f:read("*a")
+  f:close()
+  return (text:gsub("%-%-[^\n]*", ""))
+end
+
+--- The personal plugins a repo's suite takes when they are there, besides those of `test_deps`: `scripts/test.sh` does
+--- not know them, so without a worktree of their own the lookup of `TESTS/minimal_init.lua` ends at the shared checkout
+--- in `$REPOS_DIR`, however old (images.nvim, 2026-12: two sheets red for a filetree.nvim 121 commits behind). Read as
+--- text, nothing of the repo runs: a name quoted in `TESTS/minimal_init.lua` (`DEPS` and `SHEETS_ONLY` there, the soft
+--- ones of docmap.nvim), or a `"<NAME>_DIR"` quoted in `.testing.lua` (`env_allow`: the only variables that reach a
+--- spec's editor, where `TESTS/sheets/_helpers.lua` and the like look first).
+---@param dir string
+---@param own string[] the names of the personal plugins; any other name (telescope.nvim) stays as installed
+---@return string[] names sorted
+local function sheet_deps(dir, own)
+  local quoted = {}
+  for _, file in ipairs({ "TESTS/minimal_init.lua", ".testing.lua" }) do
+    for name in lua_code(vim.fs.joinpath(dir, file)):gmatch("[\"']([%w%._%-]+)[\"']") do
+      quoted[file .. ":" .. name] = true
+    end
+  end
+  local required = test_deps(dir)
+  local out = {}
+  for _, name in ipairs(own) do
+    if
+      not vim.tbl_contains(required, name)
+      and (
+        quoted["TESTS/minimal_init.lua:" .. name]
+        or quoted[".testing.lua:" .. env_name_of(name)]
+      )
+    then
+      out[#out + 1] = name
+    end
+  end
+  table.sort(out)
   return out
 end
 
@@ -784,6 +835,44 @@ local function worktree_pool(checkouts, base)
   return pool
 end
 
+--- The dependencies of the repo `name` at `dir` (its worktree) as worktrees of `pool`, handed over as `$<NAME>_DIR`.
+--- One that `scripts/test.sh` requires and that gets no worktree is a problem; one only the sheets use is a note.
+---@param pool table
+---@param name string
+---@param dir string
+---@param own string[] the names of the personal plugins
+---@return table<string, string> env
+---@return string[] used the names asked for: their worktrees serve later repos too
+---@return string|nil problem
+---@return string[] notes
+local function dep_env(pool, name, dir, own)
+  local env, used, notes = {}, {}, {}
+  for _, dep in ipairs(test_deps(dir)) do
+    if dep == name then
+      env[env_name_of(dep)] = dir
+    else
+      used[#used + 1] = dep
+      local d = pool.get(dep)
+      if d.err then
+        return env, used, "dependency " .. dep .. ": " .. d.err, notes
+      end
+      env[env_name_of(dep)] = d.path -- nil for one that is not ours
+    end
+  end
+  for _, dep in ipairs(sheet_deps(dir, own)) do
+    if dep ~= name then
+      used[#used + 1] = dep
+      local d = pool.get(dep)
+      if d.err then
+        notes[#notes + 1] = ("no worktree of %s (%s)"):format(dep, d.err)
+      else
+        env[env_name_of(dep)] = d.path
+      end
+    end
+  end
+  return env, used, nil, notes
+end
+
 local function main()
   local only, timeout_ms, fetch, at_origin = parse_args()
   local bash = find_bash()
@@ -808,10 +897,12 @@ local function main()
   end)
 
   local pool
+  local own = {} ---@type string[]
   if at_origin then
     local checkouts = {}
     for _, p in ipairs(list) do
       checkouts[p.name] = p.dir
+      own[#own + 1] = p.name
     end
     local stamp = ("%d-%d"):format(uv.os_getpid(), os.time())
     local base = origin_base(vim.env.REPOS_DIR, uv.os_tmpdir(), stamp)
@@ -847,6 +938,7 @@ local function main()
       end
       local row
       local env, problem, at_sha
+      local dep_notes = {} ---@type string[]
       if pool then
         local w = pool.get(p.name)
         if w.err then
@@ -854,21 +946,10 @@ local function main()
         else
           at_sha = w.sha
           p = { name = p.name, repo = p.repo, dir = w.path }
-          env = {}
-          for _, dep in ipairs(test_deps(w.path)) do
-            if dep ~= p.name then
-              is_dep[dep] = true
-              local d = pool.get(dep)
-              if d.err then
-                problem = "dependency " .. dep .. ": " .. d.err
-                break
-              end
-              if not d.external then
-                env[env_name_of(dep)] = d.path
-              end
-            else
-              env[env_name_of(dep)] = w.path
-            end
+          local used
+          env, used, problem, dep_notes = dep_env(pool, p.name, w.path, own)
+          for _, dep in ipairs(used) do
+            is_dep[dep] = true
           end
         end
       end
@@ -891,6 +972,9 @@ local function main()
       if pool then
         if at_sha then
           add_note(row, "origin/main " .. at_sha)
+        end
+        for _, note in ipairs(dep_notes) do
+          add_note(row, note)
         end
         if not is_dep[p.name] then
           local left = pool.drop(p.name)
@@ -1031,6 +1115,8 @@ if rawget(_G, "RUN_ALL_TESTS_AS_LIBRARY") then
     behind_upstream = behind_upstream,
     env_name_of = env_name_of,
     test_deps = test_deps,
+    sheet_deps = sheet_deps,
+    dep_env = dep_env,
     origin_worktree = origin_worktree,
     origin_base = origin_base,
     remove_worktree = remove_worktree,
