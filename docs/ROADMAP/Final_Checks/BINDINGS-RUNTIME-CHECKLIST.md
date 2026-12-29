@@ -586,7 +586,13 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 - [x] `:Case clipboard` -- Copy fields of the case to the clipboard: number, title, header (123456 - Title), snow, link, snowurl, resolveurl, path, status, summary, solution, tags, the wordings (firstResponse greets the case's contact), ... (comma- or space-separated, plus an optional case number); a multi-select if none is named; --labels prefixes each value with its name, --sep joins them, --edit also opens the file of a copied wording _(auto 2026-10-29: casedesk.nvim/TESTS/clipboard_spec.lua grün, casedesk.nvim/TESTS/clipboard_wordings_spec.lua grün)_
 - [x] `:Case versions` -- Curated version digest from ToscaSupportInfo*.txt (EXTRACTION.md); a component copies its version, --all lists everything, --raw opens the file _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
 - [x] `:Case links` -- docs.tricentis.com links (Activity Streams + Replies) pointing at a different Tosca version than the customer's own _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
-- [ ] `:Case anonymize` -- Best-effort PII scrub of the newest Activity Stream (actor names, emails, S-user ids, Account/Contact/Opened by) - copies the result and shows what got redacted; not a guarantee against names only mentioned in free prose
+- [ ] `:Case anonymize` -- Anonymize pasted text side by side: plain text on the left (a scratch buffer, never saved), the redacted result on the right (read-only, redone as you type), the overview below it (people with every form replaced, companies, e-mail addresses and domains, what else got replaced, words still in plain text in a name position; O toggles it); keys to copy, paste, clear, send to the AI, ? for the cheatsheet. With a case number its Activity Stream and .case.json are used too
+- [ ] `:Case activitystream` -- Open the newest Activity Stream file of the case (without a number: the current case)
+- [ ] `:Case activitystream new` -- A new Activity Stream of the case: the anonymize view with the clipboard on the left; Ctrl+Enter files the redacted result
+- [ ] `:Case activitystream update` -- Update the case's filed Activity Stream: the anonymize view with the clipboard on the left; Ctrl+Enter asks whether the text is the whole stream (replace) or only its new entries (put on top, [Person N] numbered on from the filed mapping), suggesting what the time stamps say; it warns when entries between are missing; the old files stay as .bak (or replace without .bak: the text is the whole stream anew)
+- [ ] `:Case activitystream scrub` -- Best-effort PII scrub of the newest Activity Stream file of the case (actor names, emails, S-user ids, Account/Contact/Opened by) - copies the result and shows what got redacted; not a guarantee against names only mentioned in free prose. For text that is in no file use `:Case anonymize`
+- [ ] `:Case anonymize update` -- Old name of `:Case activitystream update`
+- [ ] `:Case anonymize diff` -- Old name of `:Case anonymize` (the same view)
 - [ ] `:Case files` -- Fuzzy-find files in this case's own folder (pickers.nvim)
 - [ ] `:Case grep` -- Live-grep this case's own folder (pickers.nvim)
 - [x] `:Case history` -- The git history of the case folder — newest commits with the files they changed (the real history, unlike :Case timeline's file times) _(auto 2026-12-07: casedesk.nvim/TESTS/sheets/bindings-case-views.sheet.lua grün)_
@@ -1970,6 +1976,7 @@ Checkbox convention: `- [ ]` open, `- [x]` verified.
 
 ### :Replace
 
+- [ ] `:Anonymize` -- Replace secrets, e-mail addresses, phone numbers, profile paths, hosts and IP/MAC addresses by placeholders, in the range or the whole buffer (names in running text are not found)
 - [ ] `:Replace` -- (no description)
 
 ### :ReplaceBatch
