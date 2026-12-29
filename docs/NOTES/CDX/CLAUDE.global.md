@@ -60,48 +60,19 @@ Stack-spezifische Regeln (Lua/Nvim, Rust, C++, Web/Tauri) stehen in der
 
 ## Env-Variablen
 
-Gesetzt von `setup-claude-code.ps1` pro Maschine (User-Scope); Bedeutung:
-`MASCHINE-08`.
+Gesetzt von `setup-claude-code.ps1`; Liste und Bedeutung: `MASCHINE-08`. Ohne Vault gilt:
 
-- `$REPOS_DIR` (Wurzel aller Repos), `$NVIM_CONFIG_DIR` (nvim-Config; der
-  alte Name `$NVIM_CONFIG` wird mit demselben Wert weiter gesetzt),
-  `$RULES_VAULT` (gesetzt, wenn `$REPOS_DIR/rules-vault` existiert; sonst
-  Repo klonen und das Setup-Skript erneut laufen lassen),
-  `$TESTING_TRUST_ROOTS` (ohne sie enden lokale testing.nvim-Läufe mit
-  Exit 2; die CI vertraut über `CI=true`), `$TESTING_ALLOWED_SIGNERS`, `PATH` +=
-  `$REPOS_DIR/{testing,tasks,rules}.nvim/bin` (Befehle `testing`, `tasks`,
-  `rules`). Die Befehle der nativen Apps (`hub-desktop`, `tasks-desktop`, …)
-  legt deren `install` in `%LOCALAPPDATA%\appkit-family\bin` an.
-- Zustand außerhalb von AppData: `$XDG_STATE_HOME` (`%USERPROFILE%\.local\state`,
-  `stdpath('state')` jedes Neovim), `$TESTING_METRICS_FILE` und
-  `$TESTING_EXPORT_DIR` (unter `.local\share\testing`). Grund: die
-  Claude-Desktop-App leitet neue Dateien ihrer Sitzungen unter
-  `%LOCALAPPDATA%` in ihren eigenen Ordner um; Programme außerhalb (Hub,
-  Terminal, Runner) sehen sie nie. Nichts, was Sitzungen und solche
-  Programme teilen, unter `%LOCALAPPDATA%` ablegen oder von dort aus einer
-  Sitzung installieren.
-- `$TESTING_SNAPSHOT_DIR`: Basis der Snapshots von testing.nvim
-  (`ci commit`, `ci --snapshot`); das Skript legt sie auf das lokale
-  Laufwerk außer C: mit dem meisten Platz (`<X>:\testing-snap`), ohne
-  solches bleibt sie leer (Vorgabe `%TEMP%`). Grund: C: lief voll.
-- `$NVIM_MACHINE_ROLE` setzt das Skript nie, es zeigt sie nur an: auf einer
-  (neuen) Workstation einmal von Hand setzen (`setx NVIM_MACHINE_ROLE
-  workstation`, `WORKFLOW.md` Abschnitt 4) und die App neu starten.
+- `$REPOS_DIR` = Wurzel aller Repos, `$NVIM_CONFIG_DIR` = nvim-Config, `$RULES_VAULT` = Regel-Vault (fehlt sie: Repo
+  klonen, Setup-Skript erneut laufen lassen).
+- Lokale testing.nvim-Läufe brauchen `$TESTING_TRUST_ROOTS` (sonst Exit 2).
+- Was Sitzungen der Claude-App und Programme außerhalb teilen, nie unter `%LOCALAPPDATA%` ablegen oder dorthin aus
+  einer Sitzung installieren (die App leitet es um).
+- `$NVIM_MACHINE_ROLE` setzt kein Skript: auf einer Workstation von Hand (`WORKFLOW.md` Abschnitt 4).
 
 ## Git
 
-- Kein Co-Author-Trailer von Claude (`GIT-02`).
-- Commits immer signiert: kein `-c commit.gpgsign=false`, kein
-  `--no-gpg-sign`; scheitert das Signieren, melden (`GIT-03`).
-- **`WKDBook-Tricentis` und `tricentis-vault` nie pushen**, nur committen;
-  den pre-push-Hook nie mit `--no-verify` umgehen (`GIT-04`).
-- Geteilte Checkouts: in den Repos unter `$REPOS_DIR` arbeiten oft mehrere
-  Sitzungen. Fremde uncommittete Änderungen nie committen, zurücksetzen,
-  formatieren oder stashen (nur `pull --rebase --autostash` legt sie sofort
-  zurück); nur eigene Dateien mit Pfad stagen und mit Pfad committen
-  (`git commit -m … -- <pfade>`: der Index ist geteilt), nie `git add -A`/`.`
-  oder `commit -a` (`GIT-05`, Flotte: `GIT-07`).
-- Am Ende jeder Ausgabe eine laufende Liste aller Commits des Chats (Repo,
-  SHA, kurze Beschreibung); grüner Haken = mit Reasoning über `normal`
-  reviewed (reine Doku ohne Review), Stern = zusätzlich durch `ultracode`;
-  nicht gepushte Commits als solche markiert (`REVIEW-01`).
+- Kein Co-Author-Trailer von Claude (`GIT-02`); Commits immer signiert, scheitert es, melden (`GIT-03`).
+- **`WKDBook-Tricentis` und `tricentis-vault` nie pushen**; den pre-push-Hook nie umgehen (`GIT-04`).
+- Geteilte Checkouts: fremde uncommittete Änderungen nie anfassen; nur eigene Dateien mit Pfad stagen und committen,
+  nie `git add -A` oder `commit -a` (`GIT-05`).
+- Am Ende jeder Ausgabe die Commit-Liste des Chats mit Review-Zeichen (`REVIEW-01`).
