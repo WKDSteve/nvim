@@ -12,6 +12,12 @@ end
 -- Before the first program: none is taken from the open project (Windows)
 require("config.exe_from_cwd").setup()
 
+-- netrw stays off. On Neovim 0.13 (seen on Windows) `:Explore` wipes the wrong buffer and drops its unsaved text without
+-- asking. lazy's `disabled_plugins` already keeps plugin/netrwPlugin.vim out; these two also stop it where lazy does
+-- not decide (a `:packadd netrw`, a start where lazy.nvim is missing). Directories open in neo-tree.
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
 -- Bootstrap lazy.nvim
 vim.g.mapleader = " "
 

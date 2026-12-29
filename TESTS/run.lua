@@ -82,6 +82,7 @@ local specs = {
   "git_hooks/git_hooks_spec.lua",
   "lazydev_root/lazydev_root_spec.lua",
   "dialogs_spec.lua",
+  "netrw_off/netrw_off_spec.lua",
   "prefix_collisions_spec.lua",
   "noice/routes_spec.lua",
   "plugins_nui_spec.lua",
