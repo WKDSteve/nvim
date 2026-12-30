@@ -233,7 +233,7 @@ return function(H)
     end
   end
   -- The versioned skills load into sessions as well. Only the sources in this repo: a copy under ~/.claude is not
-  -- versioned, and the lua-nvim skill has no versioned source yet (it lives only in ~/.claude/skills).
+  -- versioned, and the wkd-lua-nvim skill has no versioned source yet (it lives only in ~/.claude/skills).
   local skills = cdx .. "/skills"
   local n_skills = 0
   for name, kind in vim.fs.dir(skills) do
@@ -242,7 +242,7 @@ return function(H)
       n_skills = n_skills + 1
     end
   end
-  ok(n_skills >= 2, "the versioned skills (commit-review, roadmap-review) are checked")
+  ok(n_skills >= 2, "the versioned skills (wkd-commit-review, wkd-roadmap-review) are checked")
   for _, f in ipairs(files) do
     f.body = H.read(f.path)
     ok(f.body ~= nil, "readable: " .. f.path)

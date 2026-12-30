@@ -50,7 +50,7 @@ Wie `wkd-task`, Vault `dev`, dazu:
 
 Ohne dieses Wort endet der Skill nach Abschnitt 3. Mit ihm:
 
-1. `CLAUDE.md` des Repos lesen, bei Lua den Skill `lua-nvim`, bei Web-Oberflächen `DOKU-06`. Vor dem Start `MASCHINE-02` bis
+1. `CLAUDE.md` des Repos lesen, bei Lua den Skill `wkd-lua-nvim`, bei Web-Oberflächen `DOKU-06`. Vor dem Start `MASCHINE-02` bis
    `MASCHINE-06` beachten.
 2. Task claimen (`TASKS-06`), bauen, testen, Doku und Bindings mitziehen (`DOKU-02`), pushen (`GIT-01`), reviewen (`REVIEW-02`).
 3. Mit `tasks done` abschließen (`TASKS-07`).

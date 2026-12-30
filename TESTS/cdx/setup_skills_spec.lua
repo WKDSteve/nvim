@@ -27,8 +27,8 @@ return function(H)
     end
   end
   ok(
-    vim.uv.fs_stat(cdx .. "/skills/lua-nvim/SKILL.md") ~= nil,
-    "the lua-nvim skill has a versioned source"
+    vim.uv.fs_stat(cdx .. "/skills/wkd-lua-nvim/SKILL.md") ~= nil,
+    "the wkd-lua-nvim skill has a versioned source"
   )
   ok(n_skills >= 3, "the versioned skills are found")
 

@@ -1,5 +1,5 @@
 ---
-name: commit-review
+name: wkd-commit-review
 description: Review commits of this chat (or given SHAs/range/feature) for bugs, security and performance issues and fix them immediately, with a proven test per fix. Use when the user says "checke/review alle commits", "commits reviewen", "Commit-Review", "auf Bugs/Security/Performance prüfen", gives SHAs to review, or mentions ultracode review. Not for pure docs commits and not for reviewing a pending diff (that is /code-review).
 ---
 

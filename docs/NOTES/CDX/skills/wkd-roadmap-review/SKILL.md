@@ -1,5 +1,5 @@
 ---
-name: roadmap-review
+name: wkd-roadmap-review
 description: Work through a roadmap file or area step by step - read the first items, working modes and next recommended step, explain each step (what, why, user benefit, effort/value, recommendation), let the user decide, implement, then archive the finished item and analyze the next one. Use when the user says "Roadmap durchgehen", "nächster empfohlener Schritt", "Roadmap-Review", "plugin roadmap", names a ROADMAP/*.md or an area like lsp.nvim and wants the next step handled.
 ---
 
@@ -67,5 +67,5 @@ nächsten Punkt der Liste nehmen und wieder bei 2 anfangen.
 - Immer sagen, was gerade passiert und ob es etwas Interessantes gab.
 - Am Ende jeder Ausgabe die laufende Commit-Liste (Kurztext + Repository).
   Grüner Haken nur bei Docs-only-Commits oder nach ultracode-Review; für
-  Code-Commits bei Bedarf `commit-review` bzw. `/code-review ultra <SHA>`
+  Code-Commits bei Bedarf `wkd-commit-review` bzw. `/code-review ultra <SHA>`
   anbieten.

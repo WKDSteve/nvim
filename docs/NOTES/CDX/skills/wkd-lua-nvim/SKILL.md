@@ -1,5 +1,5 @@
 ---
-name: lua-nvim
+name: wkd-lua-nvim
 description: Use when writing, reviewing, or starting Lua/Neovim code (plugins, config, lib.nvim usage), when a LuaLS diagnostic appears, or before merge/release of a .nvim repo. Routes to the canonical rules in $RULES_VAULT/rulesets/lua instead of restating them.
 ---
 

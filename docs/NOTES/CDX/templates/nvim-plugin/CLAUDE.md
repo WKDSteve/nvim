@@ -9,7 +9,7 @@ Die allgemeinen Arbeitsregeln laden aus `~/.claude/rules/rules-vault-arbeit-*.md
   `$REPOS_DIR/repos/<name>`; Specs in `$NVIM_CONFIG_DIR/lua/plugins/personal/init.lua`).
 - Code muss luacheck- und stylua-clean sein, bevor er als fertig gilt; neue Features nach Möglichkeit im plugin-eigenen
   `TESTS/`-Ordner testen (`REVIEW-04`; luacheck/stylua erzwingt zusätzlich der globale Hook `check-hook.js`).
-- Regelwerke: `$RULES_VAULT/rulesets/lua/regeln/LUA_NVIM.md` und `PERFORMANCE.md` (Skill `lua-nvim`), `lib.nvim` nutzen
+- Regelwerke: `$RULES_VAULT/rulesets/lua/regeln/LUA_NVIM.md` und `PERFORMANCE.md` (Skill `wkd-lua-nvim`), `lib.nvim` nutzen
   (`DOKU-04`); Lua-Tools: `$REPOS_DIR/tasks-vault/TOOLS/lua-plugin-tools.md`.
 - Keybinding geändert oder neu: ggf. `$NVIM_CONFIG_DIR/docs/NOTES/BINDINGS` nachziehen (`DOKU-02`).
 - Bootstrap-Dateien (`scripts/test.sh`, `TESTS/minimal_init.lua`) nur über `testing init --update` (`CI-15`); ein hier
