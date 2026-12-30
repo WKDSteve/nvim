@@ -17,6 +17,9 @@ local M = {}
 --- Widest line of a description.
 M.width = 90
 
+--- The folder of the personal skills.
+M.personal = "~/.claude/skills"
+
 ---@class Config.SkillsSlot.Skill
 ---@field name string
 ---@field description string
@@ -101,8 +104,10 @@ end
 ---@return { title: string, dir: string }[]
 function M.sources()
   local found = {}
+  local personal = vim.fs.normalize(M.personal)
   local project = vim.fs.find(".claude/skills", { upward = true, type = "directory" })[1]
-  if project then
+  -- Below the home folder the search ends at the personal skills: those are no project's.
+  if project and vim.uv.fs_realpath(project) ~= vim.uv.fs_realpath(personal) then
     found[1] = { title = "This project", dir = project }
   end
   local root = vim.env.REPOS_DIR
@@ -112,7 +117,7 @@ function M.sources()
       dir = vim.fs.joinpath(root, "WKDBook-Tricentis", ".claude/skills"),
     }
   end
-  found[#found + 1] = { title = "Everywhere", dir = vim.fs.normalize("~/.claude/skills") }
+  found[#found + 1] = { title = "Everywhere", dir = personal }
 
   local out, seen = {}, {}
   for _, source in ipairs(found) do

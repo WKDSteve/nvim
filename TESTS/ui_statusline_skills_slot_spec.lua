@@ -73,6 +73,18 @@ return function(H)
   local found = slot.sources()
   vim.cmd.cd(vim.fn.fnameescape(cwd))
   local outside = slot.sources()
+  -- below the home folder the way up ends at the personal skills: they are not "this project"
+  local personal = slot.personal
+  slot.personal = base .. "/home/.claude/skills"
+  skill(slot.personal, "wkd-d", "name: wkd-d\ndescription: d")
+  vim.fn.mkdir(base .. "/home/work", "p")
+  vim.cmd.cd(vim.fn.fnameescape(base .. "/home/work"))
+  local at_home = vim.tbl_map(function(source)
+    return source.title
+  end, slot.sources())
+  vim.cmd.cd(vim.fn.fnameescape(cwd))
+  slot.personal = personal
+  eq(at_home, { "WKDBook-Tricentis", "Everywhere" }, "the personal skills keep their own header")
   vim.env.REPOS_DIR = repos
   eq(found[1].title, "This project", "the skills of the project")
   local n = 0
