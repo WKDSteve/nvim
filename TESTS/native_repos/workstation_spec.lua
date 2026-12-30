@@ -202,7 +202,23 @@ return function(H)
     eq(mdview.build, false, "mdview builds nothing on the workstation")
 
     local tsp = assert(lazy_spec("lua/plugins/treesitter.lua", "nvim-treesitter/nvim-treesitter"))
-    eq(tsp.build, false, "nvim-treesitter runs no :TSUpdate build hook on the workstation")
+    -- a function: lazy calls it after an install or update, a string it would run
+    eq(
+      type(tsp.build),
+      "function",
+      "nvim-treesitter runs no :TSUpdate build hook on the workstation"
+    )
+    messages = {}
+    local ts_updates = 0
+    vim.api.nvim_create_user_command("TSUpdate", function()
+      ts_updates = ts_updates + 1
+    end, { nargs = "*" })
+    tsp.build({ name = "nvim-treesitter" })
+    vim.api.nvim_del_user_command("TSUpdate")
+    eq(ts_updates, 0, "...the hook does not run it either")
+    eq(#messages, 1, "...it says one thing")
+    eq(messages[1].level, vim.log.levels.WARN, "...a warning")
+    ok(messages[1].msg:find("Run :TSUpdate by hand", 1, true), "...that :TSUpdate is left to do")
 
     -- uninstall stays allowed: it asks its question as everywhere
     local answer_cb

@@ -34,7 +34,7 @@ Weitere Befehle: `:MyNative list` (Git- und Build-Stand), `:MyNative build [name
 `:MyPlugins runner start` und `runner autostart on` mit einer Fehlermeldung ab, weil CrowdStrike Falcon dort eigene
 unsignierte Programme meldet (ein Runner baut die nativen Apps in seinen CI-Jobs). `list`, `clone`, `pull`,
 `uninstall`, `runner stop|status` und `runner autostart off|status` bleiben erlaubt. Auch die lazy.nvim-`build`-Hooks
-bauen dort nichts Natives: nvim-treesitter führt kein `:TSUpdate` aus und installiert beim Start keine Injection-Parser (`:TSUpdate` und `:TSInstall` von Hand gehen), telescope-fzf-native wird nicht gebaut (Telescope lädt dann die `fzf`-Erweiterung nicht),
+bauen dort nichts Natives: nvim-treesitter führt kein `:TSUpdate` aus, erinnert nach einem Update aber mit einer Warnung daran, und installiert beim Start keine Injection-Parser (`:TSUpdate` und `:TSInstall` von Hand gehen), telescope-fzf-native wird nicht gebaut (Telescope lädt dann die `fzf`-Erweiterung nicht),
 mdview.nvim baut dort nicht über lazy (`npm run build` mit wasm-pack kompiliert und startet native Build-Skripte
 und lädt `wasm-bindgen.exe`/`wasm-opt.exe`). Von Hand bauen ist seit 2026-11-12 erlaubt und nötig, weil das Release
 hinter `main` liegt (`:MDView edit` fehlt dort): [mdview.md](mdview.md).

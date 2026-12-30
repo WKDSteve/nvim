@@ -48,9 +48,15 @@ plugins.add({
 
     lazy = false,
 
-    -- Compiles parsers: left out on the workstation (EDR, see machine_guard). `:TSUpdate` by hand
-    -- stays possible there.
-    build = require("machine_guard").lazy_build(":TSUpdate"),
+    -- Compiles parsers: left out on the workstation (EDR, see machine_guard), where the message
+    -- takes its place. An update brings new queries, and with the old parsers they are an error
+    -- ("Impossible pattern") in every new session, in the command line too.
+    build = require("machine_guard").lazy_build(":TSUpdate", function()
+      notify.warn(
+        "nvim-treesitter was updated, its parsers were not (nothing is compiled unasked on the "
+          .. "workstation). Run :TSUpdate by hand, or its queries and the old parsers do not fit."
+      )
+    end),
 
     -- Was pinned to main@f873ec29 (2026-04-01) because the next commit,
     -- c82bf96f ("feat!: drop support for Nvim 0.11"), rewrote
