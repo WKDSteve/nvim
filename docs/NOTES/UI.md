@@ -24,6 +24,8 @@ Verstanden: `_` ist die Toggle-Taste für **Slots**, die Marks bleiben unveränd
 | --- | --- |
 | `_` | Slot-Leiste ein/aus |
 | `<leader>_1` … `<leader>_9` | Slot 1–9 ausführen |
+| `<leader>_8` | Claude-Skills auf- und zuklappen (Name, Eingabe, wofür; eigene mit `wkd-` zuerst) |
+| `<leader>_9` | Akronyme auf- und zuklappen |
 | `<leader>_a` | aktuelle Datei in den nächsten freien Slot |
 | `<leader>_p` | Slot-Panel öffnen |
 

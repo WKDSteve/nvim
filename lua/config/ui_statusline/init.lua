@@ -163,6 +163,15 @@ function M.setup()
         slots = {
           -- Acronyms of WKDBook-Tricentis as a foldable float (kind `expand`;
           -- config/ui_statusline/acronyms_slot.lua). 9: `add` fills from 1.
+          -- 8: the Claude Code skills at hand (config/ui_statusline/skills_slot.lua).
+          [8] = {
+            kind = "expand",
+            title = "Claude skills",
+            ft = "markdown",
+            fn = function()
+              return require("config.ui_statusline.skills_slot").lines()
+            end,
+          },
           [9] = {
             kind = "expand",
             title = "Acronyms",
