@@ -749,10 +749,10 @@ return {
         -- `:Git dashboard` fetches the page it opens with, each repository as soon as its
         -- row is read, and redraws the row once its fetch is through (the `gf` most
         -- openings are followed by, without asking). Off: opening never reaches the network.
-        -- Off on the workstation until its Falcon check (task
-        -- gitsuite.nvim/abnahme-dashboard-fetch-on-open-und-cli-mit-echten-repos-che) passes.
-        -- Values: true | false. Default: false (here: on, except on the workstation).
-        fetch_on_open = not require("machine").is("workstation"),
+        -- On the workstation too: its Falcon check passed on 2026-12-30 (task
+        -- gitsuite.nvim/abnahme-dashboard-fetch-on-open-und-cli-mit-echten-repos-che).
+        -- Values: true | false. Default: false (here: on).
+        fetch_on_open = true,
         -- `gf` and fetch on open ask GitHub first (one GraphQL query per page) and fetch
         -- only the repositories whose default branch moved; needs a token (`gh auth
         -- login`, or github_stats' token variable). Other branches, repositories
@@ -768,7 +768,7 @@ return {
         -- runs git, never fetches): the dashboard shows `⇣` behind a clone GitHub is ahead
         -- of, and a fetch reuses a verdict that is at most one interval old. Pauses while
         -- Neovim is out of focus; backs off after failures. Off on the workstation (no
-        -- background network traffic there until the Falcon check of fetch_on_open passes).
+        -- background network traffic there: the Falcon check covered fetch_on_open only).
         -- Values: true | false. Default: false (here: on, except on the workstation).
         fetch_poll = not require("machine").is("workstation"),
         -- Seconds between two background checks. Values: 60 to 86400. Default: 900.
