@@ -85,7 +85,7 @@ Task `gitsuite.nvim/plugins-report-ui-live-check`. Code: `gitsuite.nvim@015747b`
       die Preview; oben die Legende (`<CR> open │ D digest │ …`) _(auto 2026-10-29: gitsuite.nvim/TESTS/gitsuite/plugins_report_window_spec.lua grün)_
 - [x] Erste Zeile ist die Zusammenfassung; Breaking-Plugins stehen oben, jeder Zustand mit Symbol
       **und** Wort (`! breaking`, `↑ updated`, `✗ error`) _(auto 2026-10-29: gitsuite.nvim/TESTS/gitsuite/plugins_report_ui_spec.lua grün)_
-- [ ] Farben: Breaking rot, `updated` grün, Hashes als Zahl, Gedimmtes grau — passend zu deinem
+- [x] Farben: Breaking rot, `updated` grün, Hashes als Zahl, Gedimmtes grau — passend zu deinem
       Farbschema; nach `:colorscheme <anderes>` noch farbig
 - [x] `<CR>` auf einem Plugin: Detail mit BREAKING / GROUPED / OTHER; mit `j` über die Commits:
       Preview zeigt Nachricht und die geänderten Dateien (bei lazy-Klonen **ohne** `+/-`-Zahlen,
@@ -95,10 +95,10 @@ Task `gitsuite.nvim/plugins-report-ui-live-check`. Code: `gitsuite.nvim@015747b`
 - [x] `D`: Breaking-Digest über alle Plugins; `]b` springt zum nächsten ungesehenen _(auto 2026-10-29: gitsuite.nvim/TESTS/gitsuite/plugins_report_window_spec.lua + plugins_report_seen_spec.lua grün)_
 - [x] `m` auf einem Commit, dann auf einem Plugin: „unseen“-Zähler sinkt; `q`, `:Git plugins`:
       Marken sind noch da, Cursor steht wieder auf derselben Zeile _(auto 2026-10-29: gitsuite.nvim/TESTS/gitsuite/plugins_report_seen_spec.lua + plugins_report_review_spec.lua + plugins_report_window_spec.lua grün)_
-- [ ] `o` auf einem Commit: Browser öffnet die Commit-Seite; auf einem Plugin die Compare-Seite
+- [x] `o` auf einem Commit: Browser öffnet die Commit-Seite; auf einem Plugin die Compare-Seite
 - [x] `S`: Status-Popup des Klons; `C`: CHANGELOG im vorigen Tab, schreibgeschützt;
       `Q`: Breaking-Commits in der Quickfix-Liste (im vorigen Tab); `F`: Picker springt zu Commit _(auto 2026-10-29: gitsuite.nvim/TESTS/gitsuite/plugins_report_actions_spec.lua grün)_
-- [ ] `?`: alle Tasten, nichts abgeschnitten; `O`: Menü der Aktionen
+- [x] `?`: alle Tasten, nichts abgeschnitten; `O`: Menü der Aktionen
 - [x] `:tabonly` in einem anderen Tab, dann `:Git plugins`: Tab kommt wieder, gleiche Sicht _(auto 2026-10-29: gitsuite.nvim/TESTS/gitsuite/plugins_report_window_spec.lua grün)_
 - [x] Neovim neu starten, `:Git plugins`: zeigt den letzten gespeicherten Report ohne Scan _(auto 2026-10-29: gitsuite.nvim/TESTS/gitsuite/plugins_report_review_spec.lua + plugins_report_spec.lua grün)_
 
