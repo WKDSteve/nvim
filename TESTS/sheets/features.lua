@@ -100,6 +100,12 @@ return {
     perf = "manual:starts the real self-hosted GitHub runners (and registers a logon task); a hand run on STEVESPC",
   },
   {
+    id = "nvim-config.skills-slot",
+    title = "<leader>_8 lists the Claude Code skills at hand, the own ones first, and closes the list again",
+    surface = { "keymap:<leader>_8" },
+    docs = "docs/NOTES/CDX/README.md",
+  },
+  {
     id = "nvim-config.repo-backup",
     title = "Weekly at startup: a git bundle of the repos without a remote (WKDBook-Tricentis), verified, then "
       .. "renamed",
