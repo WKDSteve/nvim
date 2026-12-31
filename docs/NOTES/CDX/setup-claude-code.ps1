@@ -136,8 +136,7 @@ if ($mergedRoots -ne $trustRoots) {
 # testing-desktop, das Neovim im Terminal, Runner) sehen sie nie, und eine Sitzung sieht spaetere Laeufe von aussen
 # nicht mehr. XDG_STATE_HOME legt stdpath('state') jedes Neovim (testing.nvim: last.json, ci.json, Sperren) nach
 # %USERPROFILE%\.local\state\nvim-data, die Messwerte und den Export von testing.nvim nach .local\share\testing.
-# Neovim liest die Variable auch unter Windows; scripts/test.sh setzt sie fuer die Specs selbst um. Einmal umziehen:
-# node docs/NOTES/CDX/move-state-out-of-appdata.mjs (tasks-vault testing-desktop/hub-zeigt-alte-lokale-laeufe-...).
+# Neovim liest die Variable auch unter Windows; scripts/test.sh setzt sie fuer die Specs selbst um.
 # Eine schon gesetzte Variable bleibt stehen, solange sie nicht unter %LOCALAPPDATA% zeigt.
 $stateHome = Join-Path $HOME '.local\state'
 $testingShare = Join-Path $HOME '.local\share\testing'
