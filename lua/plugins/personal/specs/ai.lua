@@ -135,6 +135,13 @@ return {
         --   -- "<server>/<tool>" entries a `context.mcp` call may name. Empty = no
         --   -- restriction; a malformed value refuses every call.
         --   mcp_allowed = {},
+        --   web = false, -- adds a web search (needs `searxng.url`); the search words leave this machine
+        -- },
+        -- A SearXNG instance for `context.web`: `https`, or `http` for this machine; false = no web search.
+        -- searxng = {
+        --   url = false,
+        --   max_results = 5,
+        --   timeout_ms = 10000,
         -- },
 
         -- Ghost-text completion at the cursor (see docs/configuration.md in the
