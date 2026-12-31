@@ -170,6 +170,7 @@ return function(H)
   local shared = base .. "/shared-hooks"
   vim.fn.mkdir(shared, "p")
   H.write(base .. "/gitconfig", "[core]\n\thooksPath = " .. shared .. "\n")
+  local repos_dir = vim.env.REPOS_DIR
   vim.env.GIT_CONFIG_GLOBAL = base .. "/gitconfig"
   local done, result
   vim.env.REPOS_DIR = base
@@ -216,4 +217,5 @@ return function(H)
   eq(vim.uv.fs_stat(lone .. "/.git/hooks/pre-commit"), nil, "no pre-commit hook without the script")
   vim.env.GITSUITE_NVIM_DIR = nil
   vim.env.GIT_CONFIG_GLOBAL = nil
+  vim.env.REPOS_DIR = repos_dir -- the specs after this one look for the plugins there
 end
