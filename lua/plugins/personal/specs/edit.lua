@@ -694,6 +694,8 @@ return {
           -- fallback = { "google" },
           -- Where the result goes: "popup"|"replace"|"buffer"|"vsplit"|"split"|"tab"|"insert"|"clipboard"|"notify".
           -- default_output = "popup",
+          -- Border of the `:Translate!` windows; "" follows 'winborder'.
+          -- border = "rounded",
           -- Where the text comes from: "selection"|"clipboard"|"input".
           -- default_input = "selection",
           -- default_langs = { "EN", "DE", "FR", "ZH", "JA" },
@@ -805,6 +807,23 @@ return {
         -- One-time "which CLI tools does this plugin want, and why" popup on
         -- first setup() after install (via lib.nvim.deps); false disables it.
         -- deps_popup = true,
+
+        -- Dictation (`:Dictate`): off while `input` is nil. Linux: { "-f", "pulse", "-i", "default" }.
+        -- dictate = {
+        --   input = nil,         -- string[]; the microphone as ffmpeg takes it
+        --   ffmpeg = "ffmpeg",
+        --   max_seconds = 300,
+        --   lang = nil,          -- "de", ...; nil = as media.nvim is configured
+        --   model = nil,         -- "small", ...; nil = as media.nvim is configured
+        --   engine = nil,        -- nil = as media.nvim is configured
+        --   ai = {
+        --     enable = false,    -- true: every dictation goes through ai.nvim
+        --     provider = nil,    -- nil = ai.nvim's own choice
+        --     model = nil,
+        --     prompt = "...",    -- the system text of that request
+        --   },
+        --   keymaps = { toggle = false, cancel = false }, -- e.g. toggle = "<leader>di"
+        -- },
         -- "Spell check this" and "Translate this" on a node of a tree view
         -- (filetree.nvim's own tree reads them from lib.nvim's registry). true: in the
         -- tree's menu and action list; { key = { check = "<lhs>", translate = "<lhs>" } }:

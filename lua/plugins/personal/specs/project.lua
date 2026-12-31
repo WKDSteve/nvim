@@ -233,6 +233,7 @@ return {
         --   trend_window_days = 7,
         --   -- Width between the header box's borders, and of a row's daily sparkline.
         --   header_width = 72,
+        --   border = "rounded", -- the dashboard window; "" follows 'winborder'
         --   sparkline_width = 24,
         --   -- Minimum time between dashboard renders, in ms.
         --   render_debounce_ms = 50,
@@ -375,6 +376,9 @@ return {
     --   notify_messages = true,
     --   -- After a search, pre-cache the READMEs of this many top results (0 disables).
     --   readme_precache_count = 5,
+    --   -- Borders: a name or a list of pieces; nil = single (viewer), rounded (stats), or 'winborder' when set.
+    --   readme_viewer = { border = nil },
+    --   stats = { border = nil },
     -- }
 
     -- COMMANDS AND KEYMAPS (reference, from reposcope's docs/BINDINGS.md).
@@ -2477,6 +2481,12 @@ return {
         -- new = "<A-+>",       -- a new terminal with the next free number
         -- next = "<A-n>",      -- the next number, in the same window
         -- prev = "<A-p>",
+        -- Plain keys in NORMAL mode of a terminal of this plugin; `false` gives one back.
+        -- tab_new = "+",
+        -- tab_close = "-",         -- asks first while something still runs
+        -- tab_help = "?",          -- the cheatsheet of the shell
+        -- tab_new_named = "<C-+>", -- asks for a name first
+        -- tab_help_insert = { "<C-?>", "<C-S-/>", "<C-S-ß>" }, -- the cheatsheet from TERMINAL mode
         -- ["goto"] = "<A-%d>", -- number 1 to 9; %d is the digit (option goto = "<A-%d>", a Lua keyword)
         -- overview = "<A-?>",  -- number, name and state of each; a digit goes there, x closes
 

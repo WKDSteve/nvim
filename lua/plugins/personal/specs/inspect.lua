@@ -348,6 +348,8 @@ return {
       --   ctxlen = 3, -- context lines per hunk
       --   -- Word/char-level DiffText highlighting in view=inline/float.
       --   word_diff = true,
+      --   -- Border of the view=float window: a name or a list of pieces; nil = rounded, or 'winborder' when set.
+      --   border = nil,
       --   -- Timeout for http(s):// sources/targets, in ms.
       --   url_timeout_ms = 10000,
       --   -- Byte cap for http(s):// sources/targets (curl --max-filesize), so a

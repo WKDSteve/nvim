@@ -144,6 +144,8 @@ return {
       --   -- (`git show` in a read-only buffer) or "web" (the commit page of the
       --   -- remote, in the browser).
       --   open = "float",
+      --   -- Border of that float: a name or a list of pieces; nil = rounded, or 'winborder' when set.
+      --   border = nil,
       -- },
 
       -- Offer to create a resolved-but-missing file instead of erroring
@@ -1231,7 +1233,7 @@ return {
         refs = {
           -- enabled = true,
           -- Languages taking part; a third-party provider counts as on unless false.
-          -- providers = { markdown = true, lua = true, python = true, ts_js = false },
+          -- providers = { markdown = true, lua = true, python = true, ts_js = false, c = true, go = true },
           -- What happens once references are found: "ask" (chooser) | "auto" (update
           -- everything) | "off" (do not scan).
           -- on_rename = "ask",
@@ -1285,6 +1287,8 @@ return {
           -- scan = {
           --   root = "project", -- "project" (nearest root) | "cwd"
           --   respect_gitignore = true,
+          --   -- Files that stay as they are, e.g. { "vendor/", "*.min.js" }.
+          --   ignore = nil,
           --   max_files = 5000, -- cap for the ripgrep-free fallback walk
           --   timeout_ms = 3000,
           -- },
