@@ -856,10 +856,11 @@ return {
         -- ascii = false,
         -- The report tab's preview of the commit under the cursor: the share of the tab it
         -- takes ("auto" = 0.55, beside the list less where the list needs the room), and from
-        -- how many columns on it is beside the list instead of below it.
-        -- Values: share "auto" | a number from 0.2 to 0.8; beside_from a whole number.
-        -- Defaults: "auto" and 140.
-        -- preview = { share = "auto", beside_from = 140 },
+        -- how many columns on it is beside the list instead of below it. The line between the
+        -- two: "strong" = heavy, in the colour of GitSuitePluginsSeparator; "theme" = the colorscheme's.
+        -- Values: share "auto" | a number from 0.2 to 0.8; beside_from a whole number;
+        -- separator "strong" | "theme". Defaults: "auto", 140 and "strong".
+        -- preview = { share = "auto", beside_from = 140, separator = "strong" },
         -- After `:Lazy sync`: "off" = nothing (no listener), "toast" = build and
         -- store the `updated` report and show a toast that never takes focus,
         -- "open" = also open the report.
