@@ -672,6 +672,21 @@ return {
         neogit = false,
       },
 
+      -- The window of `:Git ui lazygit`: who gets `<Esc>` in it. false = lazygit, where it means "back";
+      -- true = Neovim, which leaves terminal mode (`<C-\><C-n>` leaves it either way).
+      -- Values: true | false. Default: false.
+      -- lazygit = {
+      --   map_esc = false,
+      -- },
+
+      -- The colours of a merge conflict in a buffer: the hue of each side, and how much of it is mixed into
+      -- the background. "auto" picks what is clear on the colorscheme's background.
+      -- Values: ours/theirs "auto" | "green" | "blue" | "violet" | "magenta" | "amber" | "#rrggbb";
+      -- strength "auto" | a number from 0.05 to 1. Default: "auto" for all three.
+      -- conflict = {
+      --   colors = { ours = "auto", theirs = "auto", strength = "auto" },
+      -- },
+
       -- Toggle whole feature families off; a disabled family registers no routes
       -- at all (`:Git conflict ours` then fails like an unknown scope).
       -- Values: true | false for each. Default: all true.
@@ -843,6 +858,13 @@ return {
         -- (^ v x @ *) for a terminal or font without them; the words stay.
         -- Values: true | false. Default: false.
         -- ascii = false,
+        -- The report tab's preview of the commit under the cursor: the share of the tab it
+        -- takes ("auto" = 0.55, beside the list less where the list needs the room), and from
+        -- how many columns on it is beside the list instead of below it. The line between the
+        -- two: "strong" = heavy, in the colour of GitSuitePluginsSeparator; "theme" = the colorscheme's.
+        -- Values: share "auto" | a number from 0.2 to 0.8; beside_from a whole number;
+        -- separator "strong" | "theme". Defaults: "auto", 140 and "strong".
+        -- preview = { share = "auto", beside_from = 140, separator = "strong" },
         -- After `:Lazy sync`: "off" = nothing (no listener), "toast" = build and
         -- store the `updated` report and show a toast that never takes focus,
         -- "open" = also open the report.
