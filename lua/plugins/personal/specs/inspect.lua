@@ -1420,6 +1420,13 @@ return {
       --   swatch = "  ", -- text painted in the spotlight's colors as the row's chip
       -- },
 
+      -- Aligned columns.
+      -- columns = {
+      --   enable = true,
+      --   align = "center", -- "left" | "center": where a word shorter than its column is shown
+      --   padding = 1, -- spaces shown at both edges of a cell, 0 to 10
+      -- },
+
       -- Occurrence density in the sign column.
       -- map = {
       --   -- Painted in the spotlight's own group; at most 2 display cells.
